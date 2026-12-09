@@ -1965,6 +1965,7 @@
       <button class="mod" data-panel="hints" type="button"><span class="t">Hints and Tips</span><span class="s">Ways to make words stick.</span></button>
       <button class="mod" id="notesBtn" type="button" title="Notes" aria-label="Notes"><span class="modicon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h5M9 16h3"/></svg></span><span class="t">Notes</span><span class="s">A quick place to write things down.</span></button>
       <button class="mod" data-panel="prompts" type="button"><span class="t">Prompt Cards</span><span class="s">Things to talk about, together.</span></button>
+      <button class="mod" data-panel="carer" type="button"><span class="t">Parent / Carer</span><span class="s">Progress, the reading record, and how it fits together.</span></button>
     </div>
   </div>
 
@@ -2249,7 +2250,8 @@ var MODICONS = {
   resources:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
   goals:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>',
   hints:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.7.6 1.1 1.2 1.3 2.1h4.4c.2-.9.6-1.5 1.3-2.1A6 6 0 0 0 12 3z"/></svg>',
-  prompts:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg>'
+  prompts:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg>',
+  carer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3.4"/><path d="M3.2 20c.8-3.8 2.9-5.6 5.8-5.6 1 0 2 .2 2.8.7"/><path d="M17.3 19.4s-3.8-2.3-3.8-4.6c0-1.3 1-2.2 2.1-2.2.7 0 1.3.3 1.7.8.4-.5 1-.8 1.7-.8 1.1 0 2.1.9 2.1 2.2 0 2.3-3.8 4.6-3.8 4.6z"/></svg>'
 };
 Array.prototype.forEach.call(document.querySelectorAll(".mod[data-panel]"), function(b){
   var t = b.querySelector(".t");
@@ -2534,6 +2536,7 @@ var PANELS = {
   goals:{title:"Learning Goals", sub:"What I am working towards."},
   hints:{title:"Hints and Tips", sub:"Ways to make words stick."},
   prompts:{title:"Prompt Cards", sub:"Things to talk about, together."},
+  carer:{title:"Parent / Carer", sub:"For the parent or carer who oversees this family's learning."},
   helper:{title:"Your Helper", sub:"A helping hand for words and learning."},
   contact:{title:"Feedback, art, requests, collabs, questions, IT help", sub:"Write to NAISEMA from here."}
 };
@@ -4101,6 +4104,73 @@ RENDER.prompts = function(body){
     c.prompts.forEach(function(p){ h += '<p style="margin:0 0 8px">' + esc(p) + '</p>'; });
     h += '<div class="navrow" style="justify-content:flex-start;margin:2px 0 0"><button type="button" class="smallbtn" data-openpanel="' + c.sec + '">Open ' + label + '</button></div></div>';
   });
+  body.innerHTML = h;
+  var bs = body.querySelectorAll("[data-openpanel]");
+  for(var i=0;i<bs.length;i++){ bs[i].addEventListener("click", function(){ openPanel(this.getAttribute("data-openpanel")); }); }
+};
+/* ================= PARENT / CARER (2026-12-10) ================= */
+/* The carer's own space, at the end of the My Space rail. The family
+   overview is counted fresh, each time the panel opens, from the
+   same on-device state the Reading Checklist and Learning Goals
+   sections themselves keep (S.grid, S.counts, S.goals) — nothing is
+   stored separately for it, and nothing is made up. The account
+   model wording is the user's settled model of 2026-12-10: one
+   registration per family, up to 14 child profiles and 4 adult
+   profiles, adult profiles for adults only, each child's space
+   their own, the carer's oversight part of holding the account,
+   and family information saved to the account when registration
+   opens. This area is for adults; profile locking arrives with
+   registration (Stage 2 with Taia). */
+RENDER.carer = function(body){
+  /* ---- Family overview, counted from the real stored state ---- */
+  var stamped = 0;
+  for(var gn in S.grid){ if(S.grid[gn]) stamped++; }
+  var itemsDone = 0, totalReads = 0;
+  CHECK_ITEMS.forEach(function(it){ var c = S.counts[it.id]; if(c && c.n > 0){ itemsDone++; totalReads += c.n; } });
+  var goalsDone = 0;
+  S.goals.forEach(function(g){ if(g.done) goalsDone++; });
+
+  var h = '<p>This is the space for the parent or carer who oversees this family\'s learning — your child\'s progress, the reading record, and how everything fits together, in one place.</p>';
+
+  h += '<h3 style="color:var(--maroon);margin:18px 0 6px">Family overview</h3>';
+  h += '<div class="hintcard">';
+  h += '<p style="margin:0 0 8px"><b>Parent reading record:</b> ' + stamped + ' of 50 days stamped.</p>';
+  h += '<p style="margin:0 0 8px"><b>Reading checklist:</b> ' + itemsDone + ' of ' + CHECK_ITEMS.length + ' items under way · ' + totalReads + ' reading' + (totalReads === 1 ? '' : 's') + ' counted altogether.</p>';
+  if(S.goals.length){
+    h += '<p style="margin:0 0 4px"><b>Learning goals</b> — ' + goalsDone + ' of ' + S.goals.length + ' reached:</p>';
+    S.goals.forEach(function(g){ h += '<p style="margin:0 0 4px">' + (g.done ? '✓ ' : '• ') + esc(g.text) + '</p>'; });
+  } else {
+    h += '<p style="margin:0"><b>Learning goals:</b> none set yet.</p>';
+  }
+  h += '</div>';
+  h += '<div class="navrow" style="justify-content:flex-start;margin:0 0 4px"><button type="button" class="toolbtn" data-openpanel="checklist">Open the Reading Checklist</button><button type="button" class="toolbtn alt" data-openpanel="goals">Open Learning Goals</button></div>';
+  h += '<p class="savednote">This overview is counted from what is saved on this device, and it changes as the record and the goals change.</p>';
+
+  h += '<h3 style="color:var(--maroon);margin:18px 0 6px">How it fits together</h3>';
+  h += '<div class="hintcard">'
+    + '<p style="margin:0 0 8px">One NAISEMA registration covers the whole family. The parent or carer holds the account.</p>'
+    + '<p style="margin:0 0 8px">Each person has their own profile — up to 14 children and up to 4 adults on one account.</p>'
+    + '<p style="margin:0 0 8px">Adult profiles are for adults only. Each child has their own private learning space: their journal or scrapbook and their progress are theirs.</p>'
+    + '<p style="margin:0 0 8px">A parent or carer who is learning too uses their own adult profile, like any other learner.</p>'
+    + '<p style="margin:0 0 8px">The parent or carer can see how the children are going. That oversight is part of holding the account.</p>'
+    + '<p style="margin:0 0 8px">For now, everything is saved on this device. When NAISEMA registration opens, your family\'s information will be saved to your account, so it follows you if you change phones — and you will be able to keep a copy of your own records.</p>'
+    + '<p style="margin:0">This area is for adults. Profile locking arrives with registration.</p>'
+    + '</div>';
+
+  h += '<h3 style="color:var(--maroon);margin:18px 0 6px">Working with your child</h3>';
+  h += '<p>Sit together in this space. The learning is made to be shared — talking, asking and listening together, not a child alone with a screen.</p>';
+  h += '<div class="hintcard">'
+    + '<p style="margin:0 0 8px">The <b>Prompt Cards</b> hold a card of talking points for every section.</p>'
+    + '<p style="margin:0 0 8px"><b>Elders and family are the sources of family knowledge.</b> <b>Where I\'m From</b> is where it is gathered, and whoever holds a missing piece can fill it in.</p>'
+    + '<p style="margin:0 0 8px">For a learning partner, see <b>Tutors</b> — your family\'s own conversation partner, or NAISEMA\'s verified tutors.</p>'
+    + '<p style="margin:0">And <b>Hints and Tips</b> holds ways to make the words stick.</p>'
+    + '</div>';
+  h += '<div class="navrow" style="justify-content:flex-start;margin:0 0 4px"><button type="button" class="toolbtn" data-openpanel="prompts">Prompt Cards</button><button type="button" class="toolbtn alt" data-openpanel="identity">Where I\'m From</button><button type="button" class="toolbtn alt" data-openpanel="tutors">Tutors</button><button type="button" class="toolbtn alt" data-openpanel="hints">Hints and Tips</button></div>';
+
+  h += '<h3 style="color:var(--maroon);margin:18px 0 6px">Questions?</h3>';
+  h += '<p>Questions, feedback, IT help and the rest — write to NAISEMA from here.</p>';
+  h += '<div class="navrow" style="justify-content:flex-start;margin:0"><button type="button" class="toolbtn" data-openpanel="contact">Contact NAISEMA</button></div>';
+
   body.innerHTML = h;
   var bs = body.querySelectorAll("[data-openpanel]");
   for(var i=0;i<bs.length;i++){ bs[i].addEventListener("click", function(){ openPanel(this.getAttribute("data-openpanel")); }); }
