@@ -1145,32 +1145,33 @@
     html.maximised .centre{min-height:calc(100vh - 208px);min-height:calc(100dvh - 208px)}
     html.maximised .panel{inset:6px}
   }
-  /* ---------- YouTube player in Maximise (2026-12-10): the whole video
-     fits the space it is given ----------
-     In Maximise a 100%-wide 16:9 frame grows by width alone and can end
-     up taller than the panel body can show (measured: 651px of video in
-     a 560px-tall panel body at 1280x800), so the video looks cut off
-     and has to be scrolled to. Here the frame's width is ALSO capped by
-     the height actually available — viewport height minus the top bar,
-     the panel head and the player's own header and note (about 360px
-     on a wide screen; about 420px under 980px, where the top bar wraps
-     taller). The 16:9 ratio comes from the frame's own aspect-ratio,
-     and the frame centres itself in the player box.
-     (100dvh - 360px) x 16/9 is written as 177.78dvh - 640px.
-     Normal view is untouched: the frame keeps its plain 100% width. */
-  html.maximised #ytFrame{width:min(100%,max(220px,calc(177.78dvh - 690px))) !important;display:block;margin-left:auto;margin-right:auto}
-  @media (max-width:980px){
-    html.maximised #ytFrame{width:min(100%,max(220px,calc(177.78dvh - 797px))) !important}
-  }
+  /* ---------- YouTube player in Maximise (2026-12-10, reworked later
+     the same day): the video fills the space it is given ----------
+     The first version capped the frame's width from the viewport
+     height with a fixed allowance for the chrome around it
+     (177.78dvh minus ~690px). On a tall, wide desktop that allowance
+     was far too big, so the video sat small in a much wider panel
+     with empty space all around it — the fixed guess was the fault,
+     not the screen. The cap is gone. Instead ytFitFrame() (with the
+     player code below) MEASURES the real space: the panel body's
+     visible height less the player card's own header, speed row and
+     note, and the card's content width — and sets the frame to the
+     largest 16:9 box that fits, centred by the auto margins here.
+     The whole video is then visible without scrolling, and as large
+     as its allocated space allows, at any screen size.
+     Normal view is untouched: the frame keeps its plain 100% width
+     and 16:9 aspect-ratio, and ytFitFrame clears its inline size. */
+  html.maximised #ytFrame{margin-left:auto;margin-right:auto}
   /* Media Space YouTube player (2026-12-10): the player is built by
      YouTube's IFrame Player API on the youtube-nocookie host, so the
      base frame styles live here, not inline — the API swaps the
-     placeholder div for its iframe and keeps the id, and the maximised
-     caps above then apply to that iframe. The extra ~28px of reserved
-     height in the caps is the speed row: 0.5x / 0.75x / Normal buttons
-     in the player card, for slowing a song, sermon or talk down to
-     catch the words. They sit in the card in normal AND maximised
-     view, so they never disappear when the video grows. */
+     placeholder div for its iframe and keeps the id, and ytFitFrame's
+     measured Maximise sizing then applies to that iframe. The speed
+     row — 0.5x / 0.75x / Normal buttons in the player card, for
+     slowing a song, sermon or talk down to catch the words — is part
+     of the card chrome ytFitFrame measures, so the buttons stay in
+     the card in normal AND maximised view, above the video, and
+     never disappear when the video grows. */
   #ytFrame{width:100%;aspect-ratio:16/9;border:1.5px solid #e2d7ba;border-radius:9px;background:#000;display:block}
   .ytspeed.active{background:var(--teal);border-color:var(--teal);color:#fff}
   /* Voice notes (2026-12-10): the recording state for the microphone
@@ -1330,6 +1331,113 @@
     background-attachment:local}
   .jfoot{margin-top:14px;border-top:2px dashed #c9b98d;padding-top:12px}
   @media (max-width:480px){ .jspine{flex-basis:22px} .jpage-main{padding:12px 12px 12px 10px} }
+  /* ---------- The Learning Scrapbook (children's journal, 2026-12-10) ----------
+     For the two children's age groups the journal becomes a scrapbook:
+     a spiral-bound page in the spirit of a hand-drawn notebook — rings
+     down the left edge, soft paper, wonky hand-drawn borders, taped
+     boxes, a few small doodles of our own, and one big empty cloud in
+     the middle to fill. The handwriting feel comes from an offline-safe
+     font stack only — no webfonts are loaded for it. */
+  .sb-book{--sbink:#3d4652}
+  .sb-hand,.sb-title,.sb-boxlab{font-family:"Segoe Print","Bradley Hand","Comic Sans MS","Comic Neue",cursive}
+  .sb-title{font-size:30px;font-weight:700;color:var(--teal);text-align:center;
+    transform:rotate(-1.2deg);margin:2px 0 2px;letter-spacing:.01em}
+  .sb-title .sb-star{color:#b57f16;font-size:23px}
+  .sb-date{text-align:center;font-size:14.5px;color:#7a6a4f;margin:0 0 10px}
+  .sb-page{position:relative;display:flex;border:2.5px solid #d8cba6;
+    border-radius:8px 18px 18px 8px;
+    background-color:#fffaf0;
+    background-image:
+      repeating-linear-gradient(45deg,rgba(94,18,32,.022) 0 9px,transparent 9px 18px),
+      repeating-linear-gradient(-45deg,rgba(20,102,94,.022) 0 9px,transparent 9px 18px),
+      linear-gradient(165deg,#fffef8 0%,#fdf6e0 80%,#f9edcb 100%);
+    box-shadow:0 0 0 1px var(--cyan),0 16px 34px rgba(20,60,50,.16)}
+  .sb-spiral{flex:0 0 34px;position:relative;z-index:3;margin-right:-13px;padding:18px 0 8px}
+  .sb-ring{display:block;width:29px;height:29px;margin:0 auto 21px;border:4px solid #46505c;border-radius:50%;
+    background:transparent;box-shadow:1px 2px 2px rgba(30,30,30,.25),inset 1px 1px 1px rgba(255,255,255,.55)}
+  .sb-holes{position:absolute;top:0;bottom:0;left:19px;width:12px;pointer-events:none;
+    background-image:radial-gradient(circle,rgba(61,50,30,.32) 4px,transparent 5.2px);
+    background-size:12px 54px;background-position:center 27px;background-repeat:repeat-y}
+  .sb-main{flex:1;min-width:0;padding:16px 16px 18px 27px;position:relative}
+  .sb-sub{text-align:center;margin:0 0 8px;color:#5a4632;font-size:16.5px}
+  .sb-cloudwrap{position:relative;margin:4px 0 2px}
+  .sb-cloudwrap canvas.draw{display:block;width:100%;border-radius:24px}
+  .sb-cloudsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+  .sb-pens{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0 2px}
+  .sb-pens .sb-penlab{font-weight:700;color:#5a4632;font-size:14.5px}
+  .sb-pen{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(61,70,82,.45);cursor:pointer;padding:0}
+  .sb-pen.active{box-shadow:0 0 0 3.5px var(--teal)}
+  .sb-box{position:relative;background:#fffef9;border:2.5px solid var(--sbink);
+    border-radius:255px 18px 225px 18px/18px 225px 18px 255px;
+    padding:18px 14px 12px;margin:24px 0 6px;transform:rotate(-.4deg)}
+  .sb-box.alt{border-radius:18px 255px 18px 225px/225px 18px 255px 18px;transform:rotate(.5deg)}
+  .sb-tape{position:absolute;width:92px;height:26px;background:rgba(247,226,155,.82);
+    box-shadow:0 1px 3px rgba(60,50,20,.18);top:-13px;z-index:2;pointer-events:none;
+    border-left:2px dashed rgba(120,100,40,.25);border-right:2px dashed rgba(120,100,40,.25)}
+  .sb-tape.l{left:20px;transform:rotate(-38deg)}
+  .sb-tape.r{right:20px;transform:rotate(38deg)}
+  .sb-boxlab{font-size:19px;color:var(--maroon);margin:0 0 8px}
+  .sb-boxlab svg{vertical-align:-4px;margin-right:6px}
+  textarea.sb-text{width:100%;box-sizing:border-box;border:none;background:transparent;resize:vertical;
+    font-family:"Segoe Print","Bradley Hand","Comic Sans MS","Comic Neue",cursive;color:#263238;padding:2px}
+  textarea.sb-text:focus{outline:2px dashed rgba(20,102,94,.4);outline-offset:2px}
+  .sb-voice{margin-top:20px}
+  .sb-voice .sb-boxlab{color:var(--teal)}
+  .sb-foot{margin-top:16px;border-top:2px dashed #c9b98d;padding-top:12px}
+  /* Ages 2 to 6: everything bigger, drawing and voice first. */
+  .sb-young .sb-title{font-size:37px}
+  .sb-young .sb-sub{font-size:19px}
+  .sb-young .sb-pen{width:43px;height:43px}
+  .sb-young .sb-boxlab{font-size:24px}
+  .sb-young textarea.sb-text{font-size:21px;line-height:31px}
+  .sb-young .toolbtn{font-size:19.5px;padding:14px 24px;border-radius:999px}
+  .sb-young .smallbtn{font-size:15.5px;padding:9px 16px}
+  /* Ages 6 to 11: a bigger lined writing box. */
+  .sb-older textarea.sb-text{font-size:17.5px;line-height:26px;
+    background-image:repeating-linear-gradient(180deg,transparent 0 25px,rgba(20,102,94,.16) 25px,rgba(20,102,94,.16) 26px);
+    background-attachment:local}
+  @media (max-width:480px){ .sb-main{padding:13px 10px 15px 21px} .sb-title{font-size:26px} .sb-young .sb-title{font-size:32px} .sb-tape{width:72px} }
+  /* Scrapbook refinements (user, 2026-12-10): layered pages beneath,
+     stamps, and a landscape form with the rings along the top. */
+  .sb-spiral{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly}
+  .sb-page{z-index:0;margin:0 12px 14px 0}
+  .sb-page::before,.sb-page::after{content:"";position:absolute;inset:0;z-index:-1;
+    border:2.5px solid #d8cba6;border-radius:8px 18px 18px 8px}
+  .sb-page::before{transform:translate(6px,7px);background:#fbf0d2}
+  .sb-page::after{transform:translate(12px,14px);background:#f7e9c8}
+  .sb-stamps{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:9px 0 2px}
+  .sb-stampbtn{width:52px;height:52px;border-radius:14px;border:2.5px solid rgba(61,70,82,.5);
+    background:#fffef9;cursor:pointer;padding:5px;display:flex;align-items:center;justify-content:center}
+  .sb-stampbtn svg{width:100%;height:100%}
+  .sb-stampbtn.armed{border-color:var(--teal);box-shadow:0 0 0 3px rgba(20,102,94,.35);background:#eefaf6}
+  .sb-young .sb-stampbtn{width:64px;height:64px}
+  .sb-cheer{display:inline-block;vertical-align:-9px;margin-left:7px}
+  /* Landscape (wider screens): a top-bound notebook — rings along the
+     top edge, page spread wide like an A5 pad. */
+  @media (min-width:760px){
+    .sb-page{flex-direction:column}
+    .sb-spiral{flex:0 0 34px;flex-direction:row;align-items:center;justify-content:space-evenly;
+      margin-right:0;margin-bottom:-13px;padding:0 18px}
+    .sb-ring{margin:0}
+    .sb-holes{left:0;right:0;top:19px;bottom:auto;width:auto;height:12px;
+      background-image:radial-gradient(circle,rgba(61,50,30,.32) 4px,transparent 5.2px);
+      background-size:54px 12px;background-position:27px center;background-repeat:repeat-x}
+    .sb-main{padding:27px 20px 18px 18px}
+  }
+  .sb-title{line-height:1.2}
+  .sb-young .toolbtn{font-size:18px;padding:12px 20px;border-radius:16px}
+  .sb-spiral{justify-content:flex-start}
+  @media (min-width:760px){ .sb-spiral{justify-content:space-evenly} .sb-ring:nth-child(n+10){display:none} }
+  @media (max-width:480px){
+    .sb-spiral{flex-basis:28px}
+    .sb-ring{width:24px;height:24px;border-width:3.5px}
+    .sb-holes{left:15px}
+    .sb-main{padding:13px 8px 15px 18px}
+    .sb-young .sb-title{font-size:27px}
+    .sb-tape{width:60px;height:22px;top:-11px}
+    .sb-tape.l{left:2px;transform:rotate(-30deg)}
+    .sb-tape.r{right:2px;transform:rotate(30deg)}
+  }
 </style>
 </head>
 <body>
@@ -1555,7 +1663,7 @@ var HINTS = [
 var KEY = "naisema-learning-environment-v1";
 var S = {name:"", age:"6-11", skin:"steel", scene:"yard", max:false, icons:false,
   journalText:"", journalImg:"", postcardImg:"", savedMessages:[], spotKind:"postcard", noteText:"", spotImg:"",
-  resources:[], goals:[], messages:[], counts:{}, signer:"", grid:{}, mapping:{}, identity:{}, familytree:{}, tutor:null, tutoringFile:[], ytSongs:[], quickNotes:[], notePad:"", notePadInk:"", journalAudio:[]};
+  resources:[], goals:[], messages:[], counts:{}, signer:"", grid:{}, mapping:{}, identity:{}, familytree:{}, tutor:null, tutoringFile:[], ytSongs:[], quickNotes:[], notePad:"", notePadInk:"", journalAudio:[], scrap26:{text:"", img:"", audio:[]}, scrap611:{text:"", img:"", audio:[]}};
 try{ var saved = JSON.parse(localStorage.getItem(KEY)||"null"); if(saved){ for(var k in S){ if(saved[k]!==undefined) S[k]=saved[k]; } } }catch(e){}
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 /* ---- Frames (finalised 2026-12-09): seven options. The Coral Reef
@@ -1571,6 +1679,8 @@ if(!Array.isArray(S.quickNotes)) S.quickNotes = [];
 if(typeof S.notePad !== "string") S.notePad = "";
 if(typeof S.notePadInk !== "string") S.notePadInk = "";
 if(!Array.isArray(S.journalAudio)) S.journalAudio = [];
+function normScrap(o){ if(!o || typeof o !== "object") return {text:"", img:"", audio:[]}; if(typeof o.text !== "string") o.text = ""; if(typeof o.img !== "string") o.img = ""; if(!Array.isArray(o.audio)) o.audio = []; return o; }
+S.scrap26 = normScrap(S.scrap26); S.scrap611 = normScrap(S.scrap611);
 /* ---- Maximise (replaces "Widen the view", 2026-12-09): one mechanism in
    the top bar. On: the activity window fills the space under the top panel,
    out close to the frame's inner edge, and every other control sits behind
@@ -1582,7 +1692,8 @@ function applyMax(){
   var b = $("maxBtn");
   if(b){ b.setAttribute("aria-pressed", S.max ? "true" : "false"); b.textContent = S.max ? "Restore" : "Maximise"; }
   var yp = $("ytPlayer");
-  if(yp && yp.style.display !== "none"){ setTimeout(function(){ try{ yp.scrollIntoView({block:"start"}); }catch(e){} }, 60); }
+  if(yp && yp.style.display !== "none"){ setTimeout(function(){ try{ yp.scrollIntoView({block:"start"}); }catch(e){} ytFitFrame(); }, 60); }
+  ytFitFrame();
 }
 /* ---- Icons only (2026-12-09): the rail buttons shrink to icons alone, for
    families who know where everything is and want the space. Off by default;
@@ -2224,6 +2335,7 @@ function drawQuiz(body){
 "use strict";
 /* ================= JOURNAL ================= */
 RENDER.journal = function(body){
+  if(S.age === "2-6" || S.age === "6-11"){ renderScrapbook(body); return; }
   /* The journal is dressed as a real NAISEMA notebook, not a plain app
      canvas (the user's direction, 2026-12-09): a tabbed journal header with
      a date chip, a stitched bound edge down the left of the page, warm
@@ -2294,6 +2406,178 @@ RENDER.journal = function(body){
   });
 };
 var journalRecObj = null;
+/* ================= THE LEARNING SCRAPBOOK (children, 2026-12-10) =================
+   For the two children's age groups, the journal opens as a Learning
+   Scrapbook instead: a spiral-bound page in the spirit of a hand-drawn
+   notebook — rings down the left edge, taped boxes, a few small doodles
+   of our own, and one big empty cloud in the middle that IS the drawing
+   canvas. Nothing here copies anyone else's artwork or words; the
+   layout idea is the user's, the page is NAISEMA's own. Ages 2 to 6 get
+   the bigger version (drawing and voice first, few words); ages 6 to 11
+   get the cloud plus a bigger lined writing box. Each age band keeps
+   its own page on this device, in its own corner of the saved state
+   (scrap26 / scrap611), so the grown-ups' journal is never touched.
+   Voice notes ride the same recorder and the same IndexedDB store
+   ("naisema-media") as the journal's. */
+var scrapRecObj = null;
+function scrapStore(){ return S.age === "2-6" ? S.scrap26 : S.scrap611; }
+/* Mini stamps for the scrapbook (user, 2026-12-10): a turtle, a comb
+   and a flower drawn in the spirit of her own masi frame motifs, plus
+   a star and a smiley face — all simple original line drawings made
+   for this page. A stamp is picked up with one tap, then tapping the
+   cloud sticks it onto the page; it is drawn onto the page picture
+   itself, so it saves exactly like a drawing does. */
+function stampSVG(kind){
+  var open = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="none" stroke="#3d4652" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  if(kind === "turtle") return open
+    + '<ellipse cx="50" cy="55" rx="29" ry="23" fill="#dff0e4"/>'
+    + '<ellipse cx="50" cy="55" rx="17" ry="12"/>'
+    + '<path d="M50 43 L50 67 M33 55 L67 55"/>'
+    + '<circle cx="50" cy="23" r="8" fill="#dff0e4"/>'
+    + '<path d="M23 39 C13 33 9 39 14 46 M77 39 C87 33 91 39 86 46 M25 73 C17 80 20 86 28 83 M75 73 C83 80 80 86 72 83"/></svg>';
+  if(kind === "comb") return open
+    + '<rect x="16" y="17" width="68" height="11" rx="5.5"/>'
+    + '<path d="M36 22.5 L50 18 L64 22.5"/>'
+    + '<path d="M25 28 L21 78 M37 28 L35 80 M49 28 L49 81 M61 28 L63 80 M73 28 L77 78"/></svg>';
+  if(kind === "flower") return open
+    + '<ellipse cx="50" cy="29" rx="11" ry="19" fill="#fdeec9"/>'
+    + '<ellipse cx="50" cy="29" rx="11" ry="19" fill="#fdeec9" transform="rotate(72 50 48)"/>'
+    + '<ellipse cx="50" cy="29" rx="11" ry="19" fill="#fdeec9" transform="rotate(144 50 48)"/>'
+    + '<ellipse cx="50" cy="29" rx="11" ry="19" fill="#fdeec9" transform="rotate(216 50 48)"/>'
+    + '<ellipse cx="50" cy="29" rx="11" ry="19" fill="#fdeec9" transform="rotate(288 50 48)"/>'
+    + '<circle cx="50" cy="48" r="6" fill="#f6c453"/></svg>';
+  if(kind === "star") return open
+    + '<polygon points="50,8 62,39 94,39 68,59 77,91 50,71 23,91 32,59 6,39 38,39" fill="#f6c453"/></svg>';
+  return open
+    + '<circle cx="50" cy="50" r="36" fill="#fff3b0"/>'
+    + '<circle cx="37" cy="42" r="4" fill="#3d4652" stroke="none"/>'
+    + '<circle cx="63" cy="42" r="4" fill="#3d4652" stroke="none"/>'
+    + '<path d="M33 60 C41 70 59 70 67 60"/></svg>';
+}
+function renderScrapbook(body){
+  var young = S.age === "2-6";
+  var st = scrapStore();
+  $("panelTitle").textContent = "My Learning Scrapbook";
+  $("panelSub").textContent = young ? "Draw in the cloud. Say it in your voice. Keep your words here." : "Your own pages — draw, write, and say it in your voice.";
+  var rings = "";
+  for(var ri = 0; ri < 40; ri++) rings += '<span class="sb-ring"></span>';
+  var cloudPath = "M172,438 C98,438 56,386 70,326 C40,278 64,206 130,190 C124,118 196,64 282,80 C316,18 432,4 506,46 C566,8 690,16 732,76 C826,54 916,116 906,202 C972,236 982,320 936,372 C952,442 876,488 796,466 C756,532 640,548 574,496 C504,552 388,542 344,490 C294,536 216,516 172,438 Z";
+  var cloud = '<div class="sb-cloudwrap"><canvas class="draw" id="sbCanvas" height="' + (young ? 460 : 400) + '"></canvas>'
+    + '<svg class="sb-cloudsvg" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">'
+    + '<path d="' + cloudPath + '" transform="translate(10 8)" fill="none" stroke="rgba(70,80,92,.32)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
+    + '<path d="' + cloudPath + '" fill="none" stroke="#46505c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
+  var pens = '<div class="sb-pens"><span class="sb-penlab">Pens:</span>';
+  for(var pi = 0; pi < PEN_COLORS.length; pi++){ pens += '<button type="button" class="sb-pen' + (pi === 0 ? " active" : "") + '" data-sbpen="' + PEN_COLORS[pi][0] + '" style="background:' + PEN_COLORS[pi][0] + '" title="' + PEN_COLORS[pi][1] + ' pen" aria-label="' + PEN_COLORS[pi][1] + ' pen"></button>'; }
+  pens += '<button type="button" class="smallbtn" data-sbpen="__erase">Eraser</button></div>';
+  var stampKinds = [["turtle","Turtle"],["comb","Comb"],["flower","Flower"],["star","Star"],["smiley","Smiley face"]];
+  var stamps = '<div class="sb-stamps"><span class="sb-penlab">Stamps:</span>';
+  for(var si = 0; si < stampKinds.length; si++){ stamps += '<button type="button" class="sb-stampbtn" data-stamp="' + stampKinds[si][0] + '" title="' + stampKinds[si][1] + ' stamp" aria-label="' + stampKinds[si][1] + ' stamp">' + stampSVG(stampKinds[si][0]) + '</button>'; }
+  stamps += '</div>';
+  var writeBox = '<div class="sb-box' + (young ? "" : " alt") + '"><span class="sb-tape l"></span><span class="sb-tape r"></span>'
+    + '<p class="sb-boxlab"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><rect x="2.5" y="3" width="25" height="16" rx="2.5" fill="none" stroke="#46505c" stroke-width="2"/><path d="M4 5.5 L15 13 L26 5.5" fill="none" stroke="#46505c" stroke-width="2"/></svg>' + (young ? "My words" : "My words — write them here") + '</p>'
+    + '<textarea class="sb-text" id="sbText" rows="' + (young ? 3 : 7) + '" placeholder="' + (young ? "Words I know..." : "Write your words, your story, what you learned...") + '">' + esc(st.text) + '</textarea></div>';
+  var voiceBox = '<div class="sb-voice">'
+    + '<p class="sb-boxlab"><svg width="36" height="25" viewBox="0 0 36 25" aria-hidden="true"><ellipse cx="12" cy="9.5" rx="9.5" ry="7" fill="none" stroke="#46505c" stroke-width="2"/><path d="M6.5 15 L5 21.5 L12 16.5" fill="none" stroke="#46505c" stroke-width="2"/><ellipse cx="27" cy="13" rx="6.5" ry="5" fill="none" stroke="#46505c" stroke-width="2"/><path d="M23.5 17 L22.5 22 L27.5 18" fill="none" stroke="#46505c" stroke-width="2"/></svg>Say it in my voice</p>'
+    + '<p class="savednote" style="margin:4px 0 8px">Record your voice — up to 2 minutes. It stays on this device, with your scrapbook.</p>'
+    + '<div class="navrow" style="justify-content:flex-start;margin:0 0 8px"><button type="button" class="toolbtn" id="sbMic">Record a voice note</button><span class="savednote" id="sbRecStatus" style="display:none"></span></div>'
+    + '<div id="sbVoices"></div></div>';
+  var h = '<div class="sb-book ' + (young ? "sb-young" : "sb-older") + '">';
+  h += '<div class="sb-title"><span class="sb-star">&#9733;</span> My Learning Scrapbook <span class="sb-star">&#9733;</span><span class="sb-cheer"><svg width="34" height="42" viewBox="0 0 44 52" aria-hidden="true"><path d="M15 26 L11 47 L19.5 40.5 L23.5 49 L27 38.5 L34 45 L30.5 25 Z" fill="#14665e" stroke="#3d4652" stroke-width="2" stroke-linejoin="round"/><circle cx="22" cy="17" r="12.5" fill="#f6c453" stroke="#3d4652" stroke-width="2"/><polygon points="22,9.5 24.6,15.4 31,15.7 26.2,19.4 27.8,25.5 22,22.2 16.2,25.5 17.8,19.4 13,15.7 19.4,15.4" fill="#5e1220"/></svg></span></div>';
+  h += '<div class="sb-date sb-hand" id="sbDate"></div>';
+  h += '<div class="sb-page"><div class="sb-spiral" aria-hidden="true">' + rings + '</div><div class="sb-holes" aria-hidden="true"></div><div class="sb-main">';
+  h += '<p class="sb-sub sb-hand">' + (young ? "This page is yours. Draw in the cloud, talk, write — everything you make stays here." : "This page is yours. Fill the cloud, write your words, record your voice — it all stays here.") + '</p>';
+  h += cloud + pens + stamps;
+  h += '<p class="savednote" style="margin:6px 0 0">Draw inside the cloud with your finger, a stylus or the mouse. Pick a stamp, then tap the cloud to stick it on.</p>';
+  if(young){ h += voiceBox + writeBox; } else { h += writeBox + voiceBox; }
+  h += '<div class="navrow" style="justify-content:flex-start;margin-top:14px"><button type="button" class="toolbtn" id="sbSave">Save my page</button><button type="button" class="toolbtn alt" id="sbClear">Clear the page</button><span class="savednote" id="sbNote"></span><span class="sb-cheer"><svg width="46" height="38" viewBox="0 0 48 40" aria-hidden="true"><path d="M24 3 v5 M16.5 5.5 l2.5 4 M31.5 5.5 l-2.5 4" fill="none" stroke="#b57f16" stroke-width="2.4" stroke-linecap="round"/><path d="M19 35 C12.5 32 9.8 24 11.8 17 L12.8 9.8 C13.2 7.4 15.9 7.2 16.5 9.5 L17.4 14 L18.7 8.2 C19.2 5.9 21.9 6.1 22.1 8.6 L22.3 14.5 C24.1 12.8 26.9 14.4 26.5 17.4 C25.9 24.5 23.9 30.5 20.8 36 Z" fill="#f2c894" stroke="#3d4652" stroke-width="2" stroke-linejoin="round"/><g transform="translate(48 0) scale(-1 1)"><path d="M19 35 C12.5 32 9.8 24 11.8 17 L12.8 9.8 C13.2 7.4 15.9 7.2 16.5 9.5 L17.4 14 L18.7 8.2 C19.2 5.9 21.9 6.1 22.1 8.6 L22.3 14.5 C24.1 12.8 26.9 14.4 26.5 17.4 C25.9 24.5 23.9 30.5 20.8 36 Z" fill="#f2c894" stroke="#3d4652" stroke-width="2" stroke-linejoin="round"/></g></svg></span></div>';
+  h += '<div class="voiceslot sb-foot"><b>Saved on this device only.</b> Your scrapbook is kept in this browser, on this device. It does not leave this device, and nobody else can see it.</div>';
+  h += '</div></div></div>';
+  body.innerHTML = h;
+  var sd = $("sbDate");
+  if(sd){ try{ sd.textContent = new Date().toLocaleDateString("en-AU", {weekday:"long", day:"numeric", month:"long", year:"numeric"}); }catch(e){ sd.textContent = ""; } }
+  function sbNote(t){ var n = $("sbNote"); if(n) n.textContent = t; }
+  var penSize = young ? 10 : 6;
+  var ctl = setupCanvas($("sbCanvas"), {w:1000, h:(young ? 460 : 400), onDone:function(d){ st.img = d; save(); sbNote("Saved on this device."); }});
+  ctl.redraw(st.img);
+  ctl.setPen("#1d2422", penSize);
+  var sbPens = body.querySelectorAll("[data-sbpen]");
+  for(var pj = 0; pj < sbPens.length; pj++){ sbPens[pj].addEventListener("click", function(){
+    var v = this.getAttribute("data-sbpen");
+    var all = body.querySelectorAll(".sb-pen"); for(var pk = 0; pk < all.length; pk++) all[pk].classList.remove("active");
+    if(v === "__erase"){ disarmStamp(); ctl.setPen("#fffef9", young ? 26 : 18); }
+    else { disarmStamp(); ctl.setPen(v, penSize); this.classList.add("active"); }
+  }); }
+  var armedStamp = null;
+  var stampBtns = body.querySelectorAll("[data-stamp]");
+  function disarmStamp(){ armedStamp = null; for(var sj = 0; sj < stampBtns.length; sj++) stampBtns[sj].classList.remove("armed"); }
+  for(var sk = 0; sk < stampBtns.length; sk++){ stampBtns[sk].addEventListener("click", function(){
+    var kind = this.getAttribute("data-stamp");
+    if(armedStamp === kind){ disarmStamp(); return; }
+    disarmStamp(); armedStamp = kind; this.classList.add("armed");
+    sbNote("Tap the cloud to stick your stamp on.");
+  }); }
+  var sbCv = $("sbCanvas");
+  function stampAt(clientX, clientY){
+    var kind = armedStamp; if(!kind) return;
+    var r = sbCv.getBoundingClientRect();
+    var cH = young ? 460 : 400;
+    var x = (clientX - r.left) * 1000 / r.width;
+    var y = (clientY - r.top) * cH / r.height;
+    var size = young ? 175 : 135;
+    var svgImg = new Image();
+    svgImg.onload = function(){
+      var cur = new Image();
+      cur.onload = function(){
+        var off = document.createElement("canvas"); off.width = 1000; off.height = cH;
+        var ox = off.getContext("2d");
+        ox.drawImage(cur, 0, 0);
+        ox.drawImage(svgImg, x - size / 2, y - size / 2, size, size);
+        var d = off.toDataURL("image/png");
+        st.img = d; save(); ctl.redraw(d); sbNote("Saved on this device.");
+      };
+      cur.src = sbCv.toDataURL("image/png");
+    };
+    svgImg.src = "data:image/svg+xml;utf8," + encodeURIComponent(stampSVG(kind));
+  }
+  sbCv.addEventListener("mousedown", function(ev){ if(armedStamp){ ev.preventDefault(); ev.stopPropagation(); stampAt(ev.clientX, ev.clientY); } }, true);
+  sbCv.addEventListener("touchstart", function(ev){ if(armedStamp && ev.touches && ev.touches[0]){ ev.preventDefault(); ev.stopPropagation(); stampAt(ev.touches[0].clientX, ev.touches[0].clientY); } }, {capture:true, passive:false});
+  $("sbText").addEventListener("input", function(){ st.text = this.value; save(); });
+  $("sbSave").addEventListener("click", function(){ st.text = $("sbText").value; st.img = $("sbCanvas").toDataURL("image/png"); save(); sbNote("Saved on this device."); });
+  $("sbClear").addEventListener("click", function(){
+    if(confirm("Clear this scrapbook page? The drawing and writing on it will be gone.")){
+      st.text = ""; st.img = ""; save(); renderScrapbook(body);
+    }
+  });
+  /* Voice notes: the same recorder as the journal's, the same
+     IndexedDB store. A finished recording is listed under the page
+     with its date and time. If the panel is drawn again while a
+     recording is running, the old recorder is cancelled first. */
+  if(scrapRecObj){ scrapRecObj.cancel(); scrapRecObj = null; }
+  function drawSbVoices(){
+    var L = $("sbVoices"); if(!L) return;
+    if(!st.audio.length){ L.innerHTML = '<p class="savednote">No voice notes yet.</p>'; return; }
+    var vh = "";
+    st.audio.forEach(function(v, i){
+      vh += '<div class="noterow"><div class="nwhen" style="margin:0 0 6px">' + esc(fmtNoteWhen(v.when)) + ' &middot; ' + fmtDur(v.dur) + '</div><audio controls preload="metadata" data-audioid="' + esc(v.id) + '" style="width:100%;height:36px"></audio><div style="margin-top:6px"><button type="button" class="smallbtn" data-sbvdel="' + i + '">Delete</button></div></div>';
+    });
+    L.innerHTML = vh;
+    hydrateAudio(L);
+    var ds = L.querySelectorAll("[data-sbvdel]");
+    for(var dj = 0; dj < ds.length; dj++){ ds[dj].addEventListener("click", function(){ var gone = st.audio.splice(Number(this.getAttribute("data-sbvdel")), 1)[0]; if(gone) vnDel(gone.id); save(); drawSbVoices(); }); }
+  }
+  drawSbVoices();
+  scrapRecObj = makeVoiceRec({
+    btn: $("sbMic"), status: $("sbRecStatus"),
+    labels: {idle: "Record a voice note", rec: "Stop recording"},
+    onReady: function(blob, dur){
+      var id = vnNewId();
+      vnPut(id, blob).then(function(){
+        st.audio.unshift({id: id, when: Date.now(), dur: Math.round(dur)});
+        save(); drawSbVoices(); sbNote("Voice note saved on this device.");
+      }).catch(function(){ sbNote("That voice note could not be kept on this device."); });
+    }
+  });
+}
 /* ================= THE SPOT: POSTCARD, NOTE OR PHOTO =================
    This spot is no longer postcard-only (user, 2026-12-09 late). The
    chooser at the top of the panel picks what the spot holds: a postcard
@@ -2916,6 +3200,33 @@ function ytSetSpeed(r){
   }
   ytMarkSpeed(r);
 }
+/* ---- Maximise sizing for the YouTube frame (2026-12-10): measured
+   from the space actually available, never guessed from the viewport.
+   In Maximise the frame is set to the largest 16:9 box that fits its
+   allocated space: no wider than the player card, and no taller than
+   the panel body's visible height less the card's own header, speed
+   row and note — the chrome is measured off the card itself, so the
+   fit stays right whatever wraps at whatever screen size. Outside
+   Maximise, or while the player is hidden, any inline size is
+   cleared and the plain CSS size (100% wide, 16:9) rules again.
+   Called when a video opens, when the player reports ready, on
+   Maximise/Restore (applyMax), and on window resize. ---- */
+function ytFitFrame(){
+  var p = $("ytPlayer"), f = $("ytFrame"), b = $("panelBody");
+  if(!p || !f) return;
+  if(!b || p.style.display === "none" || !document.documentElement.classList.contains("maximised")){
+    f.style.width = ""; f.style.height = ""; return;
+  }
+  var availW = p.clientWidth - 24; /* the card's content width: clientWidth less its side padding */
+  var chromeH = p.offsetHeight - f.offsetHeight; /* title row + speed row + note + card padding and border */
+  var availH = b.clientHeight - chromeH - 28; /* the panel body's visible height, less that chrome and a breathing margin */
+  if(availW < 120 || availH < 90) return;
+  var w = availW, h = Math.round(w * 9 / 16);
+  if(h > availH){ h = availH; w = Math.round(h * 16 / 9); }
+  f.style.width = w + "px";
+  f.style.height = h + "px";
+}
+window.addEventListener("resize", ytFitFrame);
 function ytFallbackPlay(id){
   ytFallback = true; ytPlayerObj = null;
   var row = $("ytSpeedRow"); if(row) row.style.display = "none";
@@ -2927,12 +3238,14 @@ function ytFallbackPlay(id){
   ifr.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
   ifr.src = "https://www.youtube-nocookie.com/embed/" + id + "?rel=0";
   el.parentNode.replaceChild(ifr, el);
+  ytFitFrame();
 }
 function ytApiPlay(id){
   try{
     if(ytPlayerObj && ytPlayerObj.loadVideoById){
       ytPlayerObj.loadVideoById(id);
       if(ytPlayerObj.getPlaybackRate) ytMarkSpeed(ytPlayerObj.getPlaybackRate());
+      ytFitFrame();
       return;
     }
     ytResetMount();
@@ -2941,6 +3254,7 @@ function ytApiPlay(id){
       videoId: id,
       playerVars: {rel: 0, playsinline: 1},
       events: {
+        onReady: function(){ ytFitFrame(); },
         onPlaybackRateChange: function(e){ ytMarkSpeed(e.data); },
         onError: function(){ ytFallbackPlay(id); }
       }
@@ -2951,6 +3265,7 @@ function ytPlayItem(sng){
   $("ytTitle").textContent = sng.name;
   $("ytOut").href = "https://www.youtube.com/watch?v=" + sng.id;
   var p = $("ytPlayer"); p.style.display = ""; p.scrollIntoView({block:"start"});
+  setTimeout(ytFitFrame, 60);
   if(ytFallback){ ytFallbackPlay(sng.id); return; }
   ytEnsureApi(function(ok){ if(ok) ytApiPlay(sng.id); else ytFallbackPlay(sng.id); });
 }
@@ -2961,6 +3276,7 @@ function ytStopPlayback(){
     if(el && el.tagName === "IFRAME"){ try{ el.src = "about:blank"; }catch(e){} }
   }
   var p = $("ytPlayer"); if(p) p.style.display = "none";
+  ytFitFrame(); /* hidden now: clears any measured inline size */
 }
 RENDER.songspace = function(body){
   songStopStream();
