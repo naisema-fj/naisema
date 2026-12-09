@@ -245,6 +245,19 @@
     border-radius:10px;padding:12px 18px;cursor:pointer;font-size:14.5px;font-family:inherit}
   .notes-overlay{position:fixed;inset:0;z-index:60;background:rgba(8,17,20,.55);display:none;align-items:center;justify-content:center;padding:16px}
   .notes-overlay.open{display:flex}
+  /* Small pencil icon button (Song Space, beside the YouTube section
+     heading): opens the notes as a post-it, below. */
+  .pencilbtn{flex:none;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;background:#fffef9;color:var(--teal);border:1.5px solid var(--teal);border-radius:10px;cursor:pointer;padding:0;font-family:inherit}
+  .pencilbtn:hover{background:#eafaf6}
+  /* Post-it mode for the notes (opened from Song Space, 2026-12-10): the
+     SAME notes card and data, shown small in the bottom corner so the
+     video stays in view while writing. No dimmed backdrop, and the
+     overlay lets taps through everywhere except on the card itself, so
+     the space behind stays usable. The rail Notes button keeps the
+     centred pop-up above. */
+  .notes-overlay.postit{background:transparent;align-items:flex-end;justify-content:flex-end;padding:12px;pointer-events:none}
+  .notes-overlay.postit .notes-card{pointer-events:auto;width:min(330px,calc(100vw - 24px));max-height:min(600px,78vh);max-height:min(600px,78dvh);border-radius:13px}
+  .notes-overlay.postit .notes-body{padding:13px 14px}
   .notes-card{background:var(--cream);color:var(--ink);border-radius:16px;border:2px solid rgba(63,227,210,.65);box-shadow:0 24px 60px rgba(0,0,0,.5);width:100%;max-width:480px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
   .notes-head{display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,#fdf6df,var(--cream-2));border-bottom:2px solid #e6d9b8;padding:13px 18px}
   .notes-head h2{font-size:20px;color:var(--maroon);letter-spacing:.01em}
@@ -1120,6 +1133,23 @@
     html.maximised .centre{min-height:calc(100vh - 208px);min-height:calc(100dvh - 208px)}
     html.maximised .panel{inset:6px}
   }
+  /* ---------- YouTube player in Maximise (2026-12-10): the whole video
+     fits the space it is given ----------
+     In Maximise a 100%-wide 16:9 frame grows by width alone and can end
+     up taller than the panel body can show (measured: 651px of video in
+     a 560px-tall panel body at 1280x800), so the video looks cut off
+     and has to be scrolled to. Here the frame's width is ALSO capped by
+     the height actually available — viewport height minus the top bar,
+     the panel head and the player's own header and note (about 360px
+     on a wide screen; about 420px under 980px, where the top bar wraps
+     taller). The 16:9 ratio comes from the frame's own aspect-ratio,
+     and the frame centres itself in the player box.
+     (100dvh - 360px) x 16/9 is written as 177.78dvh - 640px.
+     Normal view is untouched: the frame keeps its plain 100% width. */
+  html.maximised #ytFrame{width:min(100%,max(220px,calc(177.78dvh - 640px))) !important;display:block;margin-left:auto;margin-right:auto}
+  @media (max-width:980px){
+    html.maximised #ytFrame{width:min(100%,max(220px,calc(177.78dvh - 747px))) !important}
+  }
   .hidebtn[aria-pressed="true"]{box-shadow:0 0 0 2px var(--cyan),0 0 16px rgba(63,227,210,.45)}
 
   /* ---------- Icons only: the rail buttons shrink to icons alone ----------
@@ -1663,13 +1693,15 @@ function drawNotesList(){
   var ds = L.querySelectorAll("[data-delnote]");
   for(var j=0;j<ds.length;j++){ ds[j].addEventListener("click", function(){ S.quickNotes.splice(Number(this.getAttribute("data-delnote")), 1); save(); drawNotesList(); }); }
 }
-function openNotes(){
+function showNotes(postit){
   var ov = $("notesOverlay"); if(!ov) return;
   $("notePadArea").value = S.notePad || "";
   drawNotesList();
+  ov.classList.toggle("postit", !!postit);
   ov.classList.add("open");
 }
-function closeNotes(){ var ov = $("notesOverlay"); if(ov) ov.classList.remove("open"); }
+function openNotes(){ showNotes(false); }
+function closeNotes(){ var ov = $("notesOverlay"); if(ov){ ov.classList.remove("open"); ov.classList.remove("postit"); } }
 var notesBtnEl = $("notesBtn"); if(notesBtnEl) notesBtnEl.addEventListener("click", openNotes);
 var notesCloseEl = $("notesClose"); if(notesCloseEl) notesCloseEl.addEventListener("click", closeNotes);
 var notesOverlayEl = $("notesOverlay"); if(notesOverlayEl) notesOverlayEl.addEventListener("click", function(e){ if(e.target === this) closeNotes(); });
@@ -1709,6 +1741,12 @@ function openPanel(id){
   $("panelSub").textContent = PANELS[id].sub;
   $("welcome").style.display = "none";
   $("panel").classList.add("open");
+  /* Song Space has no "Back to the scene" button (the user's call, 2026-12-10):
+     panelClose is the one shared header button, so it is hidden only while
+     Song Space is open. Song Space still closes by tapping its rail button
+     again (or Restore, then the rail button, in Maximise). Every other
+     panel keeps the button exactly as before. */
+  $("panelClose").style.display = (id === "songspace") ? "none" : "";
   karaokeStopDemo();
   RENDER[id]($("panelBody"));
   $("panelBody").scrollTop = 0;
@@ -1716,6 +1754,7 @@ function openPanel(id){
 function closePanel(){
   currentPanel = null;
   $("panel").classList.remove("open");
+  $("panelClose").style.display = "";
   $("welcome").style.display = "";
   var mods = document.querySelectorAll("[data-panel]");
   for(var i=0;i<mods.length;i++){ mods[i].classList.remove("active"); }
@@ -2563,7 +2602,7 @@ RENDER.songspace = function(body){
     + '<div class="navrow" style="justify-content:flex-start;margin:10px 0 0">'
     + '<button class="toolbtn" id="karaokeDemoBtn" type="button">Show me how the words light up</button>'
     + '<button class="toolbtn alt" id="karaokeDemoStopBtn" type="button" disabled>Stop the example</button></div></div>';
- h += '<h3 style="color:var(--maroon);margin:14px 0 8px">Karaoke songs on YouTube</h3>';
+ h += '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 8px"><h3 style="color:var(--maroon);margin:0">Karaoke songs on YouTube</h3><button class="pencilbtn" id="songNotesBtn" type="button" title="Song notes" aria-label="Song notes"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="M15 5l4 4"/></svg></button></div>';
  h += '<p>These are karaoke videos on YouTube — backing tracks with the words on the screen, made by the people who put them on YouTube. They are not NAISEMA songs, and NAISEMA has not checked them. Tap one and it plays here, inside this window, on YouTube\'s own player. Add your own family favourites by name, with their YouTube link, and they stay saved here on this device.</p>';
  h += '<div id="ytPlayer" style="display:none;border:2px solid var(--teal);border-radius:13px;background:#fffef9;padding:10px 12px;margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><span id="ytTitle" style="font-weight:800;color:var(--teal);flex:1;min-width:140px"></span><a id="ytOut" href="#" target="_blank" rel="noopener" style="font-size:13px;font-weight:700;color:var(--teal)">Open on YouTube &#8599;</a><button type="button" class="smallbtn" id="ytClose">Close</button></div><iframe id="ytFrame" title="YouTube karaoke player" src="about:blank" style="width:100%;aspect-ratio:16/9;border:1.5px solid #e2d7ba;border-radius:9px;background:#000" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><p class="savednote">If a video will not play here, its owner has turned off playing inside other pages. Use "Open on YouTube" for that one instead.</p></div>';
  h += '<div class="formrow"><input type="text" class="txtin grow" id="ytName" placeholder="Name of the karaoke song"><input type="url" class="txtin grow" id="ytLink" placeholder="Its YouTube link"><button type="button" class="toolbtn" id="ytAdd">Add karaoke song</button></div>';
@@ -2626,6 +2665,11 @@ RENDER.songspace = function(body){
     $("ytName").value = ""; $("ytLink").value = ""; $("ytMsg").textContent = "";
   });
   $("ytClose").addEventListener("click", function(){ $("ytPlayer").style.display = "none"; $("ytFrame").src = "about:blank"; });
+  /* The pencil button beside the YouTube heading opens the same notes as
+     the rail Notes button — same overlay, same saved notes (quickNotes /
+     notePad) — but as a small post-it in the corner, so the video stays
+     in view while writing. */
+  $("songNotesBtn").addEventListener("click", function(){ showNotes(true); });
   ytDraw();
 
   var msg = $("songMsg"), live = $("songLive"), playStage = $("songPlayStage"), play = $("songPlay");
