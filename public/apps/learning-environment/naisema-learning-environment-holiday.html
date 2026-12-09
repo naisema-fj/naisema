@@ -243,6 +243,17 @@
   .bigbtn:hover{box-shadow:0 0 16px rgba(63,227,210,.4)}
   .ghostbtn{background:rgba(10,26,24,.6);border:1px solid rgba(160,220,214,.5);color:#dffcf7;font-weight:700;
     border-radius:10px;padding:12px 18px;cursor:pointer;font-size:14.5px;font-family:inherit}
+  .notes-overlay{position:fixed;inset:0;z-index:60;background:rgba(8,17,20,.55);display:none;align-items:center;justify-content:center;padding:16px}
+  .notes-overlay.open{display:flex}
+  .notes-card{background:var(--cream);color:var(--ink);border-radius:16px;border:2px solid rgba(63,227,210,.65);box-shadow:0 24px 60px rgba(0,0,0,.5);width:100%;max-width:480px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+  .notes-head{display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,#fdf6df,var(--cream-2));border-bottom:2px solid #e6d9b8;padding:13px 18px}
+  .notes-head h2{font-size:20px;color:var(--maroon);letter-spacing:.01em}
+  .notes-head .sub{font-size:12.5px;color:#6b6250}
+  .notes-body{padding:18px;overflow-y:auto;line-height:1.55}
+  .notes-body p{margin-bottom:10px}
+  .noterow{border:1.5px solid #e2d7ba;background:#fffef9;border-radius:11px;padding:11px 14px;margin-bottom:9px}
+  .noterow .ntext{font-weight:600;white-space:normal;word-wrap:break-word}
+  .noterow .nwhen{font-size:12.5px;color:#6b6250;margin:4px 0 7px}
   .panel{position:absolute;inset:52px 18px 18px;z-index:7;background:var(--cream);color:var(--ink);border-radius:16px;
     border:2px solid rgba(63,227,210,.65);box-shadow:0 24px 60px rgba(0,0,0,.5);display:none;flex-direction:column;overflow:hidden}
   .panel.open{display:flex}
@@ -1352,6 +1363,7 @@
       <button class="mod" data-panel="resources" type="button"><span class="t">Resource Log</span><span class="s">My learning things, from anywhere.<span class="badge" id="resBadge" style="display:none"></span></span></button>
       <button class="mod" data-panel="goals" type="button"><span class="t">Learning Goals</span><span class="s">What I am working towards.<span class="badge" id="goalBadge" style="display:none"></span></span></button>
       <button class="mod" data-panel="hints" type="button"><span class="t">Hints and Tips</span><span class="s">Ways to make words stick.</span></button>
+      <button class="mod" id="notesBtn" type="button" title="Notes" aria-label="Notes"><span class="modicon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h5M9 16h3"/></svg></span><span class="t">Notes</span><span class="s">A quick place to write things down.</span></button>
     </div>
   </div>
 
@@ -1371,6 +1383,18 @@
   </div>
 
   <p class="footline"><b>NAISEMA Learning Environment.</b> Everything in this file works on this device, and your work is saved in this browser, on this device only. Sign-in and family messages from other people's phones will connect here when the full NAISEMA registration opens. Mai vei keda, kivei keda — from us, for us.</p>
+</div>
+<div class="notes-overlay" id="notesOverlay" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
+  <div class="notes-card">
+    <div class="notes-head"><div><h2 id="notesTitle">Notes</h2><div class="sub">A quick place to write things down.</div></div>
+    <button class="panel-close" id="notesClose" type="button">Close</button></div>
+    <div class="notes-body">
+      <p>Write a note here whenever something catches your ear — a word, a line from a song, a question to ask later. Your notes stay on this device only.</p>
+      <textarea class="txtarea" id="notePadArea" rows="4" placeholder="Write a note — a word, a line from a song, a question…"></textarea>
+      <div class="formrow" style="margin-top:10px"><button type="button" class="toolbtn" id="noteSave">Save note</button></div>
+      <div id="notesList"></div>
+    </div>
+  </div>
 </div>
 <button class="showpanels" id="showBtn" type="button">Show the panels</button>
 <script>
@@ -1455,7 +1479,7 @@ var HINTS = [
 var KEY = "naisema-learning-environment-v1";
 var S = {name:"", age:"6-11", skin:"steel", scene:"yard", max:false, icons:false,
   journalText:"", journalImg:"", postcardImg:"", savedMessages:[], spotKind:"postcard", noteText:"", spotImg:"",
-  resources:[], goals:[], messages:[], counts:{}, signer:"", grid:{}, mapping:{}, identity:{}, familytree:{}, tutor:null, tutoringFile:[], ytSongs:[]};
+  resources:[], goals:[], messages:[], counts:{}, signer:"", grid:{}, mapping:{}, identity:{}, familytree:{}, tutor:null, tutoringFile:[], ytSongs:[], quickNotes:[], notePad:""};
 try{ var saved = JSON.parse(localStorage.getItem(KEY)||"null"); if(saved){ for(var k in S){ if(saved[k]!==undefined) S[k]=saved[k]; } } }catch(e){}
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 /* ---- Frames (finalised 2026-12-09): seven options. The Coral Reef
@@ -1467,6 +1491,8 @@ var SKIN_OK = {scifihud:1, steel:1, beach:1, rainforest:1, tealedge:1, black:1, 
 var SKIN_MAP = {lagoon:"steel", deepsea:"steel", night:"rainforest", maroon:"steel", sand:"beach", charcoal:"black", artwall:"steel"};
 function normSkin(v){ if(SKIN_OK[v]) return v; if(SKIN_MAP[v]) return SKIN_MAP[v]; return "steel"; }
 S.skin = normSkin(S.skin);
+if(!Array.isArray(S.quickNotes)) S.quickNotes = [];
+if(typeof S.notePad !== "string") S.notePad = "";
 /* ---- Maximise (replaces "Widen the view", 2026-12-09): one mechanism in
    the top bar. On: the activity window fills the space under the top panel,
    out close to the frame's inner edge, and every other control sits behind
@@ -1616,6 +1642,43 @@ $("hideBtn").addEventListener("click", function(){ if(S.max){ S.max = false; sav
 $("maxBtn").addEventListener("click", function(){ S.max = !S.max; if(S.max){ $("console").classList.remove("panels-hidden"); } save(); applyMax(); });
 $("iconsBtn").addEventListener("click", function(){ S.icons = !S.icons; save(); applyIcons(); });
 $("showBtn").addEventListener("click", function(){ $("console").classList.remove("panels-hidden"); });
+/* ================= NOTES (pop-up note taker, 2026-12-10) ================= */
+/* A small pop-up for quick notes while listening or reading — a word, a
+   line from a song, a question to ask later. The pad autosaves as you
+   type, and saved notes stay on this device only, in the usual state. */
+function fmtNoteWhen(ts){
+  try{ return new Intl.DateTimeFormat("en-AU",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"}).format(new Date(ts)); }
+  catch(e){ return ""; }
+}
+function drawNotesList(){
+  var L = $("notesList"); if(!L) return;
+  if(!S.quickNotes.length){ L.innerHTML = '<p class="savednote">No saved notes yet.</p>'; return; }
+  var h = "";
+  S.quickNotes.forEach(function(n, i){
+    h += '<div class="noterow"><div class="ntext">' + esc(n.text).replace(/\n/g, "<br>") + '</div><div class="nwhen">' + esc(fmtNoteWhen(n.when)) + '</div><button type="button" class="smallbtn" data-delnote="' + i + '">Delete</button></div>';
+  });
+  L.innerHTML = h;
+  var ds = L.querySelectorAll("[data-delnote]");
+  for(var j=0;j<ds.length;j++){ ds[j].addEventListener("click", function(){ S.quickNotes.splice(Number(this.getAttribute("data-delnote")), 1); save(); drawNotesList(); }); }
+}
+function openNotes(){
+  var ov = $("notesOverlay"); if(!ov) return;
+  $("notePadArea").value = S.notePad || "";
+  drawNotesList();
+  ov.classList.add("open");
+}
+function closeNotes(){ var ov = $("notesOverlay"); if(ov) ov.classList.remove("open"); }
+var notesBtnEl = $("notesBtn"); if(notesBtnEl) notesBtnEl.addEventListener("click", openNotes);
+var notesCloseEl = $("notesClose"); if(notesCloseEl) notesCloseEl.addEventListener("click", closeNotes);
+var notesOverlayEl = $("notesOverlay"); if(notesOverlayEl) notesOverlayEl.addEventListener("click", function(e){ if(e.target === this) closeNotes(); });
+var notePadEl = $("notePadArea"); if(notePadEl) notePadEl.addEventListener("input", function(){ S.notePad = this.value; save(); });
+var noteSaveEl = $("noteSave"); if(noteSaveEl) noteSaveEl.addEventListener("click", function(){
+  var tx = ($("notePadArea").value || "").trim(); if(!tx) return;
+  S.quickNotes.unshift({text:tx, when:Date.now()});
+  S.notePad = ""; $("notePadArea").value = "";
+  save(); drawNotesList();
+});
+document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeNotes(); });
 
 /* ================= PANEL SYSTEM ================= */
 var PANELS = {
@@ -2945,7 +3008,7 @@ RENDER.identity = function(body){
   h += '<div class="ftree"><h3>Our Surname \u2014 Its History and Origins</h3>';
   h += '<p>Every family name has a story. Write down what you know about yours \u2014 or what you find out. <b>Leave it empty until you know.</b> Ask your elders \u2014 they may be the ones who hold the story of your name.</p>';
   h += '<div class="idfield"><label for="ft_surname">Our family surname</label><input type="text" class="txtin" id="ft_surname" data-ft="surname" value="'+esc(S.familytree.surname || "")+'"></div>';
-  h += '<div class="idfield"><label for="ft_surnameNotes">What we know about our name</label><textarea class="txtarea" id="ft_surnameNotes" data-ft="surnameNotes" style="min-height:110px" placeholder="What our name means, where it comes from, when our family came to Fiji \u2014 or to where we live now\u2026">'+esc(S.familytree.surnameNotes || "")+'</textarea><div class="hint">Add to it whenever you learn something new. This page grows as your family finds the pieces.</div></div>';
+  h += '<div class="idfield"><label for="ft_surnameNotes">What we know about our name</label><textarea class="txtarea" id="ft_surnameNotes" data-ft="surnameNotes" style="min-height:110px" placeholder="What our name means, where it comes from, when our family came to Fiji \u2014 or to where we live now…">'+esc(S.familytree.surnameNotes || "")+'</textarea><div class="hint">Add to it whenever you learn something new. This page grows as your family finds the pieces.</div></div>';
   h += '</div>';
   h += kinshipHTML();
   h += '<p class="savednote">This page is saved on this device only. It stays in your own space \u2014 nothing is uploaded, and nothing is shared.</p>';
