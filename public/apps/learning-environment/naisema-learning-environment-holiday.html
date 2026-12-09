@@ -1158,10 +1158,30 @@
      and the frame centres itself in the player box.
      (100dvh - 360px) x 16/9 is written as 177.78dvh - 640px.
      Normal view is untouched: the frame keeps its plain 100% width. */
-  html.maximised #ytFrame{width:min(100%,max(220px,calc(177.78dvh - 640px))) !important;display:block;margin-left:auto;margin-right:auto}
+  html.maximised #ytFrame{width:min(100%,max(220px,calc(177.78dvh - 690px))) !important;display:block;margin-left:auto;margin-right:auto}
   @media (max-width:980px){
-    html.maximised #ytFrame{width:min(100%,max(220px,calc(177.78dvh - 747px))) !important}
+    html.maximised #ytFrame{width:min(100%,max(220px,calc(177.78dvh - 797px))) !important}
   }
+  /* Media Space YouTube player (2026-12-10): the player is built by
+     YouTube's IFrame Player API on the youtube-nocookie host, so the
+     base frame styles live here, not inline — the API swaps the
+     placeholder div for its iframe and keeps the id, and the maximised
+     caps above then apply to that iframe. The extra ~28px of reserved
+     height in the caps is the speed row: 0.5x / 0.75x / Normal buttons
+     in the player card, for slowing a song, sermon or talk down to
+     catch the words. They sit in the card in normal AND maximised
+     view, so they never disappear when the video grows. */
+  #ytFrame{width:100%;aspect-ratio:16/9;border:1.5px solid #e2d7ba;border-radius:9px;background:#000;display:block}
+  .ytspeed.active{background:var(--teal);border-color:var(--teal);color:#fff}
+  /* Voice notes (2026-12-10): the recording state for the microphone
+     buttons (post-it and journal), the post-it's small recording line,
+     and the journal's voice-note block. The sound itself is kept in
+     IndexedDB, never in the saved state. */
+  .postit-btn.recording,.toolbtn.recording{background:#8e2434;border-color:#8e2434;color:#fff;animation:vnPulse 1.2s ease-in-out infinite}
+  @keyframes vnPulse{0%,100%{opacity:1}50%{opacity:.5}}
+  .postit-rec{font-size:12px;font-weight:700;color:#7a6414;margin-bottom:6px}
+  .jvoice{margin-top:16px;border-top:1.5px dashed #d8cba6;padding-top:12px}
+  .jvhead{font-weight:900;color:var(--maroon);letter-spacing:.05em;font-size:13.5px;margin-bottom:2px}
   .hidebtn[aria-pressed="true"]{box-shadow:0 0 0 2px var(--cyan),0 0 16px rgba(63,227,210,.45)}
 
   /* ---------- Icons only: the rail buttons shrink to icons alone ----------
@@ -1355,7 +1375,7 @@
       <button class="mod" data-panel="reading" type="button"><span class="t">Reading</span><span class="s">Stories and facts from Fiji.</span></button>
       <button class="mod" data-panel="words" type="button"><span class="t">Word Cards</span><span class="s">Vosa VakaViti words to learn and keep.</span></button>
       <button class="mod" data-panel="games" type="button"><span class="t">Games</span><span class="s">Play with the words.</span></button>
-      <button class="mod" data-panel="songspace" type="button"><span class="t">Song Space</span><span class="s">Learn a Fijian song, sing along karaoke-style, and record your own video.</span></button>
+      <button class="mod" data-panel="songspace" type="button"><span class="t">Media Space</span><span class="s">Songs, sermons and talks to learn from — sing along, listen closely, and record your own video.</span></button>
       <button class="mod" data-panel="postcard" type="button"><span class="t">Postcard, Note or Photo</span><span class="s">A postcard, a note, or a photo — your choice.</span></button>
       <button class="mod" data-panel="checklist" type="button"><span class="t">Reading Checklist</span><span class="s">Signed by a parent or carer.</span></button>
       <button class="mod" data-panel="mapping" type="button"><span class="t">Mapping</span><span class="s">The provinces of Fiji, one by one.</span></button>
@@ -1442,10 +1462,13 @@
 </div>
 <div class="postit" id="postit" role="dialog" aria-label="Song notes">
   <div class="postit-bar">
+    <button type="button" class="postit-btn" id="postitMic" title="Voice note" aria-label="Voice note"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></button>
     <button type="button" class="postit-btn save" id="postitSave" title="Save" aria-label="Save">&#10003;</button>
     <button type="button" class="postit-btn" id="postitDiscard" title="Discard" aria-label="Discard">&#10005;</button>
     <button type="button" class="postit-btn" id="postitMin" title="Minimise" aria-label="Minimise">&ndash;</button>
   </div>
+  <div class="postit-rec" id="postitRec" style="display:none"></div>
+  <audio id="postitPrev" controls preload="metadata" style="display:none;width:100%;height:34px;margin-bottom:6px"></audio>
   <textarea class="txtarea" id="postitText" rows="4" placeholder="Write a note…"></textarea>
   <canvas class="draw" id="postitInk"></canvas>
 </div>
@@ -1532,7 +1555,7 @@ var HINTS = [
 var KEY = "naisema-learning-environment-v1";
 var S = {name:"", age:"6-11", skin:"steel", scene:"yard", max:false, icons:false,
   journalText:"", journalImg:"", postcardImg:"", savedMessages:[], spotKind:"postcard", noteText:"", spotImg:"",
-  resources:[], goals:[], messages:[], counts:{}, signer:"", grid:{}, mapping:{}, identity:{}, familytree:{}, tutor:null, tutoringFile:[], ytSongs:[], quickNotes:[], notePad:"", notePadInk:""};
+  resources:[], goals:[], messages:[], counts:{}, signer:"", grid:{}, mapping:{}, identity:{}, familytree:{}, tutor:null, tutoringFile:[], ytSongs:[], quickNotes:[], notePad:"", notePadInk:"", journalAudio:[]};
 try{ var saved = JSON.parse(localStorage.getItem(KEY)||"null"); if(saved){ for(var k in S){ if(saved[k]!==undefined) S[k]=saved[k]; } } }catch(e){}
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 /* ---- Frames (finalised 2026-12-09): seven options. The Coral Reef
@@ -1547,6 +1570,7 @@ S.skin = normSkin(S.skin);
 if(!Array.isArray(S.quickNotes)) S.quickNotes = [];
 if(typeof S.notePad !== "string") S.notePad = "";
 if(typeof S.notePadInk !== "string") S.notePadInk = "";
+if(!Array.isArray(S.journalAudio)) S.journalAudio = [];
 /* ---- Maximise (replaces "Widen the view", 2026-12-09): one mechanism in
    the top bar. On: the activity window fills the space under the top panel,
    out close to the frame's inner edge, and every other control sits behind
@@ -1557,6 +1581,8 @@ function applyMax(){
   document.documentElement.classList.toggle("maximised", !!S.max);
   var b = $("maxBtn");
   if(b){ b.setAttribute("aria-pressed", S.max ? "true" : "false"); b.textContent = S.max ? "Restore" : "Maximise"; }
+  var yp = $("ytPlayer");
+  if(yp && yp.style.display !== "none"){ setTimeout(function(){ try{ yp.scrollIntoView({block:"start"}); }catch(e){} }, 60); }
 }
 /* ---- Icons only (2026-12-09): the rail buttons shrink to icons alone, for
    families who know where everything is and want the space. Off by default;
@@ -1709,11 +1735,12 @@ function drawNotesList(){
   if(!S.quickNotes.length){ L.innerHTML = '<p class="savednote">No saved notes yet.</p>'; return; }
   var h = "";
   S.quickNotes.forEach(function(n, i){
-    h += '<div class="noterow">' + (n.text ? '<div class="ntext">' + esc(n.text).replace(/\n/g, "<br>") + '</div>' : '') + (n.ink ? '<img class="noteink" alt="Handwritten note" src="' + n.ink + '">' : '') + '<div class="nwhen">' + esc(fmtNoteWhen(n.when)) + '</div><button type="button" class="smallbtn" data-delnote="' + i + '">Delete</button></div>';
+    h += '<div class="noterow">' + (n.text ? '<div class="ntext">' + esc(n.text).replace(/\n/g, "<br>") + '</div>' : '') + (n.ink ? '<img class="noteink" alt="Handwritten note" src="' + n.ink + '">' : '') + (n.audio ? '<audio controls preload="metadata" data-audioid="' + esc(n.audio) + '" style="width:100%;height:36px;margin-top:6px"></audio>' : '') + '<div class="nwhen">' + esc(fmtNoteWhen(n.when)) + (n.audio ? ' &middot; Voice note' + (n.audioDur ? ' ' + fmtDur(n.audioDur) : '') : '') + '</div><button type="button" class="smallbtn" data-delnote="' + i + '">Delete</button></div>';
   });
   L.innerHTML = h;
+  hydrateAudio(L);
   var ds = L.querySelectorAll("[data-delnote]");
-  for(var j=0;j<ds.length;j++){ ds[j].addEventListener("click", function(){ S.quickNotes.splice(Number(this.getAttribute("data-delnote")), 1); save(); drawNotesList(); }); }
+  for(var j=0;j<ds.length;j++){ ds[j].addEventListener("click", function(){ var gone = S.quickNotes.splice(Number(this.getAttribute("data-delnote")), 1)[0]; if(gone && gone.audio) vnDel(gone.audio); save(); drawNotesList(); }); }
 }
 function showNotes(postit){
   var ov = $("notesOverlay"); if(!ov) return;
@@ -1734,6 +1761,130 @@ var noteSaveEl = $("noteSave"); if(noteSaveEl) noteSaveEl.addEventListener("clic
   S.notePad = ""; $("notePadArea").value = "";
   save(); drawNotesList();
 });
+/* ================= VOICE NOTES (2026-12-10) =================
+   Short record-your-voice notes, in the Song Space post-it and in the
+   journal. The sound is NEVER put in the saved state (localStorage
+   would fill up) — the blobs live in IndexedDB, in a small store of
+   their own ("naisema-media" / "audio"), and a note or journal record
+   keeps only the audio id and its length in seconds. One voice note
+   is capped at 120 seconds: recording stops by itself there. If the
+   microphone is not allowed, a plain message says so and the writing
+   still works, the same way the karaoke space handles no camera. */
+var VN_MAX = 120, vnDbPromise = null;
+function vnDb(){
+  if(vnDbPromise) return vnDbPromise;
+  vnDbPromise = new Promise(function(res, rej){
+    if(!window.indexedDB){ rej(new Error("IndexedDB is not available.")); return; }
+    var rq = indexedDB.open("naisema-media", 1);
+    rq.onupgradeneeded = function(){ try{ rq.result.createObjectStore("audio"); }catch(e){} };
+    rq.onsuccess = function(){ res(rq.result); };
+    rq.onerror = function(){ rej(rq.error || new Error("Could not open the audio store.")); };
+  });
+  return vnDbPromise;
+}
+function vnPut(id, blob){
+  return vnDb().then(function(db){
+    return new Promise(function(res, rej){
+      var tx = db.transaction("audio", "readwrite");
+      tx.oncomplete = function(){ res(); };
+      tx.onerror = function(){ rej(tx.error || new Error("Could not save the voice note.")); };
+      tx.objectStore("audio").put(blob, id);
+    });
+  });
+}
+function vnGet(id){
+  return vnDb().then(function(db){
+    return new Promise(function(res){
+      var rq = db.transaction("audio", "readonly").objectStore("audio").get(id);
+      rq.onsuccess = function(){ res(rq.result || null); };
+      rq.onerror = function(){ res(null); };
+    });
+  }).catch(function(){ return null; });
+}
+function vnDel(id){
+  return vnDb().then(function(db){
+    return new Promise(function(res){
+      var tx = db.transaction("audio", "readwrite");
+      tx.oncomplete = function(){ res(); };
+      tx.onerror = function(){ res(); };
+      tx.objectStore("audio").delete(id);
+    });
+  }).catch(function(){});
+}
+function vnNewId(){ return "a" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+function fmtDur(sec){
+  sec = Math.max(0, Math.round(sec || 0));
+  return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2);
+}
+/* Fill every <audio data-audioid> inside a container from IndexedDB,
+   so a saved voice note plays again after the page is reloaded. */
+function hydrateAudio(root){
+  if(!root) return;
+  var aus = root.querySelectorAll("audio[data-audioid]");
+  for(var i = 0; i < aus.length; i++){
+    (function(au){
+      vnGet(au.getAttribute("data-audioid")).then(function(blob){
+        if(blob){ au.src = URL.createObjectURL(blob); }
+        else { au.style.display = "none"; }
+      });
+    })(aus[i]);
+  }
+}
+/* One small recorder behind a button: tap to record, tap again to
+   stop. opts: {btn, status, labels:{idle,rec}, onReady(blob, seconds)}.
+   Returns {stop, cancel, isRecording} — cancel stops without handing
+   the recording over (used when a panel is re-drawn mid-recording). */
+function makeVoiceRec(opts){
+  var rec = null, stream = null, chunks = [], t0 = 0, tick = null, recording = false, cancelled = false;
+  function setStatus(t){
+    if(opts.status){ opts.status.textContent = t; opts.status.style.display = t ? "" : "none"; }
+  }
+  function cleanup(){
+    if(tick){ clearInterval(tick); tick = null; }
+    if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
+    recording = false;
+    if(opts.btn){ opts.btn.classList.remove("recording"); if(opts.labels) opts.btn.textContent = opts.labels.idle; }
+  }
+  function stop(){ if(rec && rec.state !== "inactive"){ try{ rec.stop(); }catch(e){} } }
+  function cancel(){ cancelled = true; stop(); }
+  if(opts.btn) opts.btn.addEventListener("click", function(){
+    if(recording){ stop(); return; }
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined"){
+      setStatus("This browser cannot record sound here. You can still write your note.");
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+      stream = st; chunks = []; cancelled = false;
+      try{ rec = new MediaRecorder(st); }catch(e){
+        cleanup(); setStatus("This browser could not start recording. Nothing has been recorded.");
+        return;
+      }
+      rec.ondataavailable = function(ev){ if(ev.data && ev.data.size) chunks.push(ev.data); };
+      rec.onstop = function(){
+        var dur = (Date.now() - t0) / 1000;
+        var wasCancelled = cancelled;
+        cleanup(); setStatus("");
+        if(wasCancelled || !chunks.length){
+          if(!wasCancelled) setStatus("Nothing was recorded. Try again when you are ready.");
+          return;
+        }
+        opts.onReady(new Blob(chunks, {type: chunks[0].type || "audio/webm"}), dur);
+      };
+      rec.start();
+      recording = true; t0 = Date.now();
+      if(opts.btn){ opts.btn.classList.add("recording"); if(opts.labels) opts.btn.textContent = opts.labels.rec; }
+      setStatus("Recording… 0:00 of 2:00");
+      tick = setInterval(function(){
+        var el = (Date.now() - t0) / 1000;
+        if(el >= VN_MAX){ stop(); return; }
+        setStatus("Recording… " + fmtDur(el) + " of 2:00");
+      }, 250);
+    }).catch(function(){
+      setStatus("The microphone was not allowed, or no microphone was found. That is all right — you can still write your note.");
+    });
+  });
+  return {stop: stop, cancel: cancel, isRecording: function(){ return recording; }};
+}
 /* ---- Song Space post-it (the user's design, 2026-12-10): the pencil
    icon in Song Space opens this post-it in the corner — not the centred
    notes card — so the video stays in view. Typing area on top, a
@@ -1765,23 +1916,57 @@ function openPostit(){
   }
   p.classList.add("open");
   postitCtl.redraw(postitInkData);
+  if(postitPendingAudio) postitShowPrev();
 }
 function closePostit(){ var p = $("postit"); if(p) p.classList.remove("open"); }
 function postitClearDraft(){
   S.notePad = ""; S.notePadInk = ""; $("postitText").value = "";
   if(postitCtl) postitCtl.clear(); else postitInkData = "";
+  postitPendingAudio = null; postitHidePrev();
+  var pst = $("postitRec"); if(pst){ pst.textContent = ""; pst.style.display = "none"; }
 }
 var postitTextEl = $("postitText"); if(postitTextEl) postitTextEl.addEventListener("input", function(){ S.notePad = this.value; save(); });
 var postitSaveEl = $("postitSave"); if(postitSaveEl) postitSaveEl.addEventListener("click", function(){
   var tx = ($("postitText").value || "").trim();
   var ink = postitHasInk() ? postitInkData : "";
-  if(!tx && !ink) return;
+  if(!tx && !ink && !postitPendingAudio) return;
   var n = {text:tx, when:Date.now()}; if(ink) n.ink = ink;
+  if(postitPendingAudio){
+    var aid = vnNewId();
+    n.audio = aid; n.audioDur = Math.round(postitPendingAudio.dur);
+    vnPut(aid, postitPendingAudio.blob);
+  }
   S.quickNotes.unshift(n);
   postitClearDraft(); save(); drawNotesList();
 });
 var postitDiscardEl = $("postitDiscard"); if(postitDiscardEl) postitDiscardEl.addEventListener("click", function(){ postitClearDraft(); save(); closePostit(); });
 var postitMinEl = $("postitMin"); if(postitMinEl) postitMinEl.addEventListener("click", closePostit);
+/* ---- Post-it voice note (2026-12-10): the microphone button in the
+   post-it's control row. The recording rides with the draft, unsaved:
+   ✓ Save files it with the note, ✕ Discard throws it away (the draft
+   clear above drops it), – Minimise simply closes the post-it, so the
+   recording is still waiting when it opens again. ---- */
+var postitPendingAudio = null, postitPrevUrl = "";
+function postitHidePrev(){
+  var a = $("postitPrev"); if(!a) return;
+  try{ a.pause(); }catch(e){}
+  a.removeAttribute("src"); a.style.display = "none";
+  if(postitPrevUrl){ URL.revokeObjectURL(postitPrevUrl); postitPrevUrl = ""; }
+}
+function postitShowPrev(){
+  var a = $("postitPrev"); if(!a || !postitPendingAudio) return;
+  if(postitPrevUrl) URL.revokeObjectURL(postitPrevUrl);
+  postitPrevUrl = URL.createObjectURL(postitPendingAudio.blob);
+  a.src = postitPrevUrl; a.style.display = "";
+}
+var postitRecObj = makeVoiceRec({
+  btn: $("postitMic"), status: $("postitRec"),
+  onReady: function(blob, dur){
+    postitPendingAudio = {blob: blob, dur: dur};
+    postitShowPrev();
+    var st = $("postitRec"); if(st){ st.style.display = ""; st.textContent = "Voice note ready — it saves with this note."; }
+  }
+});
 document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeNotes(); });
 
 /* ================= PANEL SYSTEM ================= */
@@ -1789,7 +1974,7 @@ var PANELS = {
   reading:{title:"Reading", sub:"Stories and facts from Fiji."},
   words:{title:"Word Cards", sub:"Vosa VakaViti words to learn and keep."},
   games:{title:"Games", sub:"Play with the words."},
-  songspace:{title:"Song Space", sub:"Fijian songs to learn, sing along karaoke-style, and record, in your own voice."},
+  songspace:{title:"Media Space", sub:"Songs, sermons and talks to learn from — sing along, listen closely, slow them down, and record, in your own voice."},
   postcard:{title:"Postcard, Note or Photo", sub:"Put a postcard, a note or a photo in this spot."},
   checklist:{title:"Reading Checklist", sub:"A parent or carer signs what was read."},
   mapping:{title:"Mapping", sub:"The provinces of Fiji — find them, learn them."},
@@ -2056,6 +2241,10 @@ RENDER.journal = function(body){
   h += '<textarea class="txtarea journaltext" id="journalText" placeholder="Type your notes here, on the same page...">'+esc(S.journalText)+'</textarea>';
   h += '</div></div>';
   h += '<div class="navrow" style="justify-content:flex-start;margin-top:12px"><button type="button" class="toolbtn" id="journalSave">Save my page</button><button type="button" class="toolbtn alt" id="journalClear">Clear the page</button><span class="savednote" id="journalNote"></span></div>';
+  h += '<div class="jvoice"><div class="jvhead">VOICE NOTES</div>'
+     + '<p class="savednote" style="margin:4px 0 8px">Leave a note in your own voice — up to 2 minutes. It stays on this device, with your journal.</p>'
+     + '<div class="navrow" style="justify-content:flex-start;margin:0 0 8px"><button type="button" class="toolbtn" id="journalMic">Record a voice note</button><span class="savednote" id="journalRecStatus" style="display:none"></span></div>'
+     + '<div id="journalVoices"></div></div>';
   h += '<div class="voiceslot jfoot"><b>Saved on this device only.</b> Your journal is kept in this browser, on this device. It does not leave this device, and nobody else can see it.</div>';
   h += '</div>';
   body.innerHTML = h;
@@ -2072,7 +2261,39 @@ RENDER.journal = function(body){
       S.journalText = ""; S.journalImg = ""; save(); RENDER.journal(body);
     }
   });
+  /* Voice notes in the journal (2026-12-10): the same recorder as the
+     post-it's. A finished recording goes straight into IndexedDB and
+     is listed under the page with its date and time; the journal's
+     saved state keeps only the id and length. If this panel is drawn
+     again mid-recording, the old recorder is cancelled first, so the
+     microphone never keeps running behind a page that has gone. */
+  if(journalRecObj){ journalRecObj.cancel(); journalRecObj = null; }
+  function drawJournalVoices(){
+    var L = $("journalVoices"); if(!L) return;
+    if(!S.journalAudio.length){ L.innerHTML = '<p class="savednote">No voice notes yet.</p>'; return; }
+    var vh = "";
+    S.journalAudio.forEach(function(v, i){
+      vh += '<div class="noterow"><div class="nwhen" style="margin:0 0 6px">' + esc(fmtNoteWhen(v.when)) + ' &middot; ' + fmtDur(v.dur) + '</div><audio controls preload="metadata" data-audioid="' + esc(v.id) + '" style="width:100%;height:36px"></audio><div style="margin-top:6px"><button type="button" class="smallbtn" data-jvdel="' + i + '">Delete</button></div></div>';
+    });
+    L.innerHTML = vh;
+    hydrateAudio(L);
+    var ds = L.querySelectorAll("[data-jvdel]");
+    for(var j2 = 0; j2 < ds.length; j2++){ ds[j2].addEventListener("click", function(){ var gone = S.journalAudio.splice(Number(this.getAttribute("data-jvdel")), 1)[0]; if(gone) vnDel(gone.id); save(); drawJournalVoices(); }); }
+  }
+  drawJournalVoices();
+  journalRecObj = makeVoiceRec({
+    btn: $("journalMic"), status: $("journalRecStatus"),
+    labels: {idle: "Record a voice note", rec: "Stop recording"},
+    onReady: function(blob, dur){
+      var id = vnNewId();
+      vnPut(id, blob).then(function(){
+        S.journalAudio.unshift({id: id, when: Date.now(), dur: Math.round(dur)});
+        save(); drawJournalVoices(); note("Voice note saved on this device.");
+      }).catch(function(){ note("That voice note could not be kept on this device."); });
+    }
+  });
 };
+var journalRecObj = null;
 /* ================= THE SPOT: POSTCARD, NOTE OR PHOTO =================
    This spot is no longer postcard-only (user, 2026-12-09 late). The
    chooser at the top of the panel picks what the spot holds: a postcard
@@ -2635,7 +2856,7 @@ RENDER.checklist = function(body){
   drawGrid();
   drawGridEditor();
 };
-/* ================= SONG SPACE ================= */
+/* ================= MEDIA SPACE (was Song Space) ================= */
 var songStream = null, songRecorder = null, songChunks = [], songBlobUrl = "";
 var karaokeTimer = null;
 function karaokeStopDemo(){ if(karaokeTimer){ clearInterval(karaokeTimer); karaokeTimer = null; } }
@@ -2644,10 +2865,108 @@ function songStopStream(){
   songRecorder = null;
   if(songStream){ songStream.getTracks().forEach(function(t){ t.stop(); }); songStream = null; }
 }
+/* ---- YouTube player with speed buttons (2026-12-10): the player
+   is built on YouTube's official IFrame Player API, still on the
+   youtube-nocookie host, still plainly YouTube's own player — the API
+   is what makes the speed buttons possible (setPlaybackRate: 0.5x,
+   0.75x, Normal — for slowing a song, sermon or talk down to catch
+   the words). The rates are YouTube's: the player applies the nearest
+   rate it holds for that video, and the button that lights up is the
+   rate the player itself reports back. If the API cannot load, the
+   video still plays in a plain embedded frame, with the speed
+   buttons hidden and nothing broken. ---- */
+var ytPlayerObj = null, ytApiState = 0, ytApiWaiters = [], ytFallback = false;
+function ytEnsureApi(cb){
+  if(ytApiState === 2) return cb(true);
+  if(ytApiState === 3) return cb(false);
+  ytApiWaiters.push(cb);
+  if(ytApiState === 1) return;
+  ytApiState = 1;
+  var done = function(ok){
+    if(ytApiState !== 1) return;
+    ytApiState = ok ? 2 : 3;
+    var w = ytApiWaiters; ytApiWaiters = [];
+    for(var i = 0; i < w.length; i++) w[i](ok);
+  };
+  window.onYouTubeIframeAPIReady = function(){ done(true); };
+  var tag = document.createElement("script");
+  tag.src = "https://www.youtube.com/iframe_api";
+  tag.onerror = function(){ done(false); };
+  document.head.appendChild(tag);
+  setTimeout(function(){ done(!!(window.YT && YT.Player)); }, 8000);
+}
+function ytResetMount(){
+  var el = $("ytFrame"); if(!el || !el.parentNode) return;
+  if(el.tagName === "DIV") return;
+  var d = document.createElement("div"); d.id = "ytFrame";
+  el.parentNode.replaceChild(d, el);
+  ytPlayerObj = null;
+}
+function ytMarkSpeed(r){
+  var bs = document.querySelectorAll("[data-ytspeed]");
+  for(var i = 0; i < bs.length; i++){
+    var on = Math.abs(parseFloat(bs[i].getAttribute("data-ytspeed")) - r) < 0.01;
+    bs[i].classList.toggle("active", on);
+    bs[i].setAttribute("aria-pressed", on ? "true" : "false");
+  }
+}
+function ytSetSpeed(r){
+  if(ytPlayerObj && ytPlayerObj.setPlaybackRate){
+    try{ ytPlayerObj.setPlaybackRate(r); }catch(e){}
+  }
+  ytMarkSpeed(r);
+}
+function ytFallbackPlay(id){
+  ytFallback = true; ytPlayerObj = null;
+  var row = $("ytSpeedRow"); if(row) row.style.display = "none";
+  var el = $("ytFrame"); if(!el || !el.parentNode) return;
+  var ifr = document.createElement("iframe");
+  ifr.id = "ytFrame"; ifr.title = "YouTube player";
+  ifr.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
+  ifr.setAttribute("allowfullscreen", "");
+  ifr.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+  ifr.src = "https://www.youtube-nocookie.com/embed/" + id + "?rel=0";
+  el.parentNode.replaceChild(ifr, el);
+}
+function ytApiPlay(id){
+  try{
+    if(ytPlayerObj && ytPlayerObj.loadVideoById){
+      ytPlayerObj.loadVideoById(id);
+      if(ytPlayerObj.getPlaybackRate) ytMarkSpeed(ytPlayerObj.getPlaybackRate());
+      return;
+    }
+    ytResetMount();
+    ytPlayerObj = new YT.Player("ytFrame", {
+      host: "https://www.youtube-nocookie.com",
+      videoId: id,
+      playerVars: {rel: 0, playsinline: 1},
+      events: {
+        onPlaybackRateChange: function(e){ ytMarkSpeed(e.data); },
+        onError: function(){ ytFallbackPlay(id); }
+      }
+    });
+  }catch(e){ ytFallbackPlay(id); }
+}
+function ytPlayItem(sng){
+  $("ytTitle").textContent = sng.name;
+  $("ytOut").href = "https://www.youtube.com/watch?v=" + sng.id;
+  var p = $("ytPlayer"); p.style.display = ""; p.scrollIntoView({block:"start"});
+  if(ytFallback){ ytFallbackPlay(sng.id); return; }
+  ytEnsureApi(function(ok){ if(ok) ytApiPlay(sng.id); else ytFallbackPlay(sng.id); });
+}
+function ytStopPlayback(){
+  if(ytPlayerObj && ytPlayerObj.stopVideo){ try{ ytPlayerObj.stopVideo(); }catch(e){} }
+  else {
+    var el = $("ytFrame");
+    if(el && el.tagName === "IFRAME"){ try{ el.src = "about:blank"; }catch(e){} }
+  }
+  var p = $("ytPlayer"); if(p) p.style.display = "none";
+}
 RENDER.songspace = function(body){
   songStopStream();
+  ytPlayerObj = null; /* the panel's player mount is rebuilt with the panel; any old player object points at a frame that is gone */
   if(songBlobUrl){ URL.revokeObjectURL(songBlobUrl); songBlobUrl = ""; }
-  var h = '<div class="statusline">This is NAISEMA\'s own song space. It is not TikTok or Facebook, and NAISEMA\'s own songs here never come from social media. The songs and lullabies on the shelf belong to the community together. Their words come from elders and the community, and a song sits on the shelf once its words have been checked. The YouTube karaoke section further down is separate: those videos stay on YouTube, and they are not NAISEMA songs.</div>';
+  var h = '<div class="statusline">This is NAISEMA\'s own media space — a place for the songs, sermons and talks you are learning from. It is not TikTok or Facebook, and NAISEMA\'s own songs here never come from social media. The songs and lullabies on the shelf belong to the community together. Their words come from elders and the community, and a song sits on the shelf once its words have been checked. The YouTube section further down is separate: those videos stay on YouTube. They are not NAISEMA\'s, and NAISEMA has not checked them.</div>';
   h += '<h3 style="color:var(--maroon);margin-bottom:8px">The song shelf</h3>';
   h += '<div class="songgrid">';
   for(var i=0;i<3;i++){
@@ -2664,7 +2983,7 @@ RENDER.songspace = function(body){
  h += '<p style="margin:14px 2px 0">When I was growing up, the Fijian songs in our house came from my grandfather and my parents, on the radio, on tapes and CDs. Now those songs are on our phones. That is what this space is for: the songs you love, with the words in front of you, so your children can sing along with you — in the car, at home, wherever you are. The songs you choose are the ones they learn.</p>';
  h += '<p style="margin:10px 2px 0">From the maker\'s side: those songs were a big part of our connection time growing up. Life is busy now, and everyone is rushing. This is something a family can do on purpose, together.</p>';
  h += '<h3 style="color:var(--maroon);margin:14px 0 8px">Karaoke — sing along</h3>';
- h += '<p>The karaoke space is its own place inside the Song Space. Press the button and it opens up. When a song is playing, its words in Vosa VakaViti light up, line by line, so you can follow them and sing along. You can record yourself while you sing, using Record Yourself just below.</p>';
+ h += '<p>The karaoke space is its own place inside the Media Space. Press the button and it opens up. When a song is playing, its words in Vosa VakaViti light up, line by line, so you can follow them and sing along. You can record yourself while you sing, using Record Yourself just below.</p>';
  h += '<div class="navrow" style="justify-content:flex-start;margin-bottom:12px"><button class="toolbtn maroon" id="karaokeOpenBtn" type="button">Open the karaoke space</button></div>';
  h += '<div class="karaokestage" id="karaokeStage" style="display:none"><div class="vlabel">Karaoke</div>'
     + '<div id="karaokeWords"><div class="kempty"><div class="big">No song is chosen yet.</div>When a song has been given by the community and its words have been checked, the words sit here. As the song plays, each line lights up so you can sing along.</div></div>'
@@ -2672,10 +2991,10 @@ RENDER.songspace = function(body){
     + '<div class="navrow" style="justify-content:flex-start;margin:10px 0 0">'
     + '<button class="toolbtn" id="karaokeDemoBtn" type="button">Show me how the words light up</button>'
     + '<button class="toolbtn alt" id="karaokeDemoStopBtn" type="button" disabled>Stop the example</button></div></div>';
- h += '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 8px"><h3 style="color:var(--maroon);margin:0">Karaoke songs on YouTube</h3><button class="pencilbtn" id="songNotesBtn" type="button" title="Song notes" aria-label="Song notes"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="M15 5l4 4"/></svg></button></div>';
- h += '<p>These are karaoke videos on YouTube — backing tracks with the words on the screen, made by the people who put them on YouTube. They are not NAISEMA songs, and NAISEMA has not checked them. Tap one and it plays here, inside this window, on YouTube\'s own player. Add your own family favourites by name, with their YouTube link, and they stay saved here on this device.</p>';
- h += '<div id="ytPlayer" style="display:none;border:2px solid var(--teal);border-radius:13px;background:#fffef9;padding:10px 12px;margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><span id="ytTitle" style="font-weight:800;color:var(--teal);flex:1;min-width:140px"></span><a id="ytOut" href="#" target="_blank" rel="noopener" style="font-size:13px;font-weight:700;color:var(--teal)">Open on YouTube &#8599;</a><button type="button" class="smallbtn" id="ytClose">Close</button></div><iframe id="ytFrame" title="YouTube karaoke player" src="about:blank" style="width:100%;aspect-ratio:16/9;border:1.5px solid #e2d7ba;border-radius:9px;background:#000" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><p class="savednote">If a video will not play here, its owner has turned off playing inside other pages. Use "Open on YouTube" for that one instead.</p></div>';
- h += '<div class="formrow"><input type="text" class="txtin grow" id="ytName" placeholder="Name of the karaoke song"><input type="url" class="txtin grow" id="ytLink" placeholder="Its YouTube link"><button type="button" class="toolbtn" id="ytAdd">Add karaoke song</button></div>';
+ h += '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 8px"><h3 style="color:var(--maroon);margin:0">Songs, sermons and talks on YouTube</h3><button class="pencilbtn" id="songNotesBtn" type="button" title="Song notes" aria-label="Song notes"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="M15 5l4 4"/></svg></button></div>';
+ h += '<p>These are videos on YouTube — songs, sermons and talks, made by the people who put them on YouTube. They are not NAISEMA\'s, and NAISEMA has not checked them. Tap one and it plays here, inside this window, on YouTube\'s own player. Add your own by name, with their YouTube link, and they stay saved here on this device. When you are catching the words, slow the video down with the speed buttons above it.</p>';
+ h += '<div id="ytPlayer" style="display:none;border:2px solid var(--teal);border-radius:13px;background:#fffef9;padding:10px 12px;margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><span id="ytTitle" style="font-weight:800;color:var(--teal);flex:1;min-width:140px"></span><a id="ytOut" href="#" target="_blank" rel="noopener" style="font-size:13px;font-weight:700;color:var(--teal)">Open on YouTube &#8599;</a><button type="button" class="smallbtn" id="ytClose">Close</button></div><div id="ytSpeedRow" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px"><span style="font-size:12.5px;font-weight:700">Speed, for catching the words:</span><button type="button" class="smallbtn ytspeed" data-ytspeed="0.5">0.5&times;</button><button type="button" class="smallbtn ytspeed" data-ytspeed="0.75">0.75&times;</button><button type="button" class="smallbtn ytspeed active" data-ytspeed="1">Normal</button></div><div id="ytFrame"></div><p class="savednote">If a video will not play here, its owner has turned off playing inside other pages. Use "Open on YouTube" for that one instead.</p></div>';
+ h += '<div class="formrow"><input type="text" class="txtin grow" id="ytName" placeholder="Name of the song, sermon or talk"><input type="url" class="txtin grow" id="ytLink" placeholder="Its YouTube link"><button type="button" class="toolbtn" id="ytAdd">Add</button></div>';
  h += '<div class="recmsg" id="ytMsg"></div>';
  h += '<div id="ytList"></div>';
   h += '<h3 style="color:var(--maroon);margin-bottom:8px">Record yourself</h3>';
@@ -2702,39 +3021,38 @@ RENDER.songspace = function(body){
      + '<div class="frames"><div class="frame">An empty frame. A shared video will sit here one day.</div><div class="frame">An empty frame. A shared video will sit here one day.</div><div class="frame">An empty frame. A shared video will sit here one day.</div></div></div>';
   body.innerHTML = h;
 
-  /* YouTube karaoke: the family's own links, opening straight into that song on YouTube's player, inside the window */
+  /* YouTube songs, sermons and talks: the family's own links, opening straight into that video on YouTube's player, inside the window */
   function ytId(u){
     var m = String(u||"").match(/(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
     return m ? m[1] : null;
   }
   function ytDraw(){
     var L = $("ytList");
-    if(!S.ytSongs.length){ L.innerHTML = '<p class="savednote">No YouTube karaoke songs added yet. Add the first one above.</p>'; return; }
+    if(!S.ytSongs.length){ L.innerHTML = '<p class="savednote">Nothing added yet. Add the first song, sermon or talk above.</p>'; return; }
     var hh = "";
     S.ytSongs.forEach(function(sng, i){
-      hh += '<div class="resrow"><div class="g" style="flex:1;font-weight:700">'+esc(sng.name)+'<br><span style="font-weight:500;font-size:12.5px;color:var(--ink2)">A karaoke video on YouTube</span></div><button type="button" class="toolbtn" data-ytplay="'+i+'">Play</button><button type="button" class="smallbtn" data-ytdel="'+i+'">Remove</button></div>';
+      hh += '<div class="resrow"><div class="g" style="flex:1;font-weight:700">'+esc(sng.name)+'<br><span style="font-weight:500;font-size:12.5px;color:var(--ink2)">A video on YouTube</span></div><button type="button" class="toolbtn" data-ytplay="'+i+'">Play</button><button type="button" class="smallbtn" data-ytdel="'+i+'">Remove</button></div>';
     });
     L.innerHTML = hh;
     var ps = L.querySelectorAll("[data-ytplay]");
     for(var a=0;a<ps.length;a++){ ps[a].addEventListener("click", function(){
       var sng = S.ytSongs[Number(this.getAttribute("data-ytplay"))]; if(!sng) return;
-      $("ytTitle").textContent = sng.name;
-      $("ytOut").href = "https://www.youtube.com/watch?v=" + sng.id;
-      $("ytFrame").src = "https://www.youtube-nocookie.com/embed/" + sng.id + "?rel=0";
-      var p = $("ytPlayer"); p.style.display = ""; p.scrollIntoView({block:"nearest"});
+      ytPlayItem(sng);
     }); }
     var ds2 = L.querySelectorAll("[data-ytdel]");
     for(var b=0;b<ds2.length;b++){ ds2[b].addEventListener("click", function(){ S.ytSongs.splice(Number(this.getAttribute("data-ytdel")),1); save(); ytDraw(); }); }
   }
   $("ytAdd").addEventListener("click", function(){
     var n = $("ytName").value.trim(), id = ytId($("ytLink").value.trim());
-    if(!n){ $("ytMsg").textContent = "Give the song a name first."; return; }
-    if(!id){ $("ytMsg").textContent = "That link does not look like a YouTube video link. Open the karaoke video on YouTube and copy its link from there."; return; }
+    if(!n){ $("ytMsg").textContent = "Give it a name first."; return; }
+    if(!id){ $("ytMsg").textContent = "That link does not look like a YouTube video link. Open the video on YouTube and copy its link from there."; return; }
     S.ytSongs.unshift({name:n, id:id});
     save(); ytDraw();
     $("ytName").value = ""; $("ytLink").value = ""; $("ytMsg").textContent = "";
   });
-  $("ytClose").addEventListener("click", function(){ $("ytPlayer").style.display = "none"; $("ytFrame").src = "about:blank"; });
+  $("ytClose").addEventListener("click", ytStopPlayback);
+  var spb = body.querySelectorAll("[data-ytspeed]");
+  for(var sb = 0; sb < spb.length; sb++){ spb[sb].addEventListener("click", function(){ ytSetSpeed(parseFloat(this.getAttribute("data-ytspeed"))); }); }
   /* The pencil button beside the YouTube heading opens the Song Space
      post-it (see the NOTES section): a small post-it in the corner with
      typing + handwriting and ✓ / ✕ / – controls, saving into the
