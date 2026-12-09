@@ -1455,7 +1455,7 @@ var HINTS = [
 var KEY = "naisema-learning-environment-v1";
 var S = {name:"", age:"6-11", skin:"steel", scene:"yard", max:false, icons:false,
   journalText:"", journalImg:"", postcardImg:"", savedMessages:[], spotKind:"postcard", noteText:"", spotImg:"",
-  resources:[], goals:[], messages:[], counts:{}, signer:"", grid:{}, mapping:{}, identity:{}, familytree:{}, tutor:null, tutoringFile:[]};
+  resources:[], goals:[], messages:[], counts:{}, signer:"", grid:{}, mapping:{}, identity:{}, familytree:{}, tutor:null, tutoringFile:[], ytSongs:[]};
 try{ var saved = JSON.parse(localStorage.getItem(KEY)||"null"); if(saved){ for(var k in S){ if(saved[k]!==undefined) S[k]=saved[k]; } } }catch(e){}
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 /* ---- Frames (finalised 2026-12-09): seven options. The Coral Reef
@@ -2473,7 +2473,7 @@ function songStopStream(){
 RENDER.songspace = function(body){
   songStopStream();
   if(songBlobUrl){ URL.revokeObjectURL(songBlobUrl); songBlobUrl = ""; }
-  var h = '<div class="statusline">This is NAISEMA\'s own song space. It is not TikTok, and nothing here comes from TikTok, YouTube or Facebook. The songs and lullabies here belong to the community together. Their words come from elders and the community, and a song sits on the shelf below once its words have been checked.</div>';
+  var h = '<div class="statusline">This is NAISEMA\'s own song space. It is not TikTok or Facebook, and NAISEMA\'s own songs here never come from social media. The songs and lullabies on the shelf belong to the community together. Their words come from elders and the community, and a song sits on the shelf once its words have been checked. The YouTube karaoke section further down is separate: those videos stay on YouTube, and they are not NAISEMA songs.</div>';
   h += '<h3 style="color:var(--maroon);margin-bottom:8px">The song shelf</h3>';
   h += '<div class="songgrid">';
   for(var i=0;i<3;i++){
@@ -2498,6 +2498,12 @@ RENDER.songspace = function(body){
     + '<div class="navrow" style="justify-content:flex-start;margin:10px 0 0">'
     + '<button class="toolbtn" id="karaokeDemoBtn" type="button">Show me how the words light up</button>'
     + '<button class="toolbtn alt" id="karaokeDemoStopBtn" type="button" disabled>Stop the example</button></div></div>';
+ h += '<h3 style="color:var(--maroon);margin:14px 0 8px">Karaoke songs on YouTube</h3>';
+ h += '<p>These are karaoke videos on YouTube — backing tracks with the words on the screen, made by the people who put them on YouTube. They are not NAISEMA songs, and NAISEMA has not checked them. Tap one and it plays here, inside this window, on YouTube\'s own player. Add your own family favourites by name, with their YouTube link, and they stay saved here on this device.</p>';
+ h += '<div id="ytPlayer" style="display:none;border:2px solid var(--teal);border-radius:13px;background:#fffef9;padding:10px 12px;margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><span id="ytTitle" style="font-weight:800;color:var(--teal);flex:1;min-width:140px"></span><a id="ytOut" href="#" target="_blank" rel="noopener" style="font-size:13px;font-weight:700;color:var(--teal)">Open on YouTube &#8599;</a><button type="button" class="smallbtn" id="ytClose">Close</button></div><iframe id="ytFrame" title="YouTube karaoke player" src="about:blank" style="width:100%;aspect-ratio:16/9;border:1.5px solid #e2d7ba;border-radius:9px;background:#000" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><p class="savednote">If a video will not play here, its owner has turned off playing inside other pages. Use "Open on YouTube" for that one instead.</p></div>';
+ h += '<div class="formrow"><input type="text" class="txtin grow" id="ytName" placeholder="Name of the karaoke song"><input type="url" class="txtin grow" id="ytLink" placeholder="Its YouTube link"><button type="button" class="toolbtn" id="ytAdd">Add karaoke song</button></div>';
+ h += '<div class="recmsg" id="ytMsg"></div>';
+ h += '<div id="ytList"></div>';
   h += '<h3 style="color:var(--maroon);margin-bottom:8px">Record yourself</h3>';
   h += '<p>When a song is on the shelf, this is where you watch yourself, sing along or lip-sync, and record your own video. You can try the camera now, so the space is ready.</p>';
   h += '<div class="videostage"><div class="vlabel">Your camera</div><video id="songLive" autoplay muted playsinline></video></div>';
@@ -2521,6 +2527,41 @@ RENDER.songspace = function(body){
      + '<p style="margin-bottom:0">In the full version, this is the shared shelf. Families who choose to share can share their song videos with each other on the feed here, and can also choose to share a video outside NAISEMA — only after each video has been checked by Natasha or Taniela and a parent or carer has agreed. Nothing sits on this shelf yet, and no video can be placed here from this file.</p>'
      + '<div class="frames"><div class="frame">An empty frame. A shared video will sit here one day.</div><div class="frame">An empty frame. A shared video will sit here one day.</div><div class="frame">An empty frame. A shared video will sit here one day.</div></div></div>';
   body.innerHTML = h;
+
+  /* YouTube karaoke: the family's own links, opening straight into that song on YouTube's player, inside the window */
+  function ytId(u){
+    var m = String(u||"").match(/(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
+  function ytDraw(){
+    var L = $("ytList");
+    if(!S.ytSongs.length){ L.innerHTML = '<p class="savednote">No YouTube karaoke songs added yet. Add the first one above.</p>'; return; }
+    var hh = "";
+    S.ytSongs.forEach(function(sng, i){
+      hh += '<div class="resrow"><div class="g" style="flex:1;font-weight:700">'+esc(sng.name)+'<br><span style="font-weight:500;font-size:12.5px;color:var(--ink2)">A karaoke video on YouTube</span></div><button type="button" class="toolbtn" data-ytplay="'+i+'">Play</button><button type="button" class="smallbtn" data-ytdel="'+i+'">Remove</button></div>';
+    });
+    L.innerHTML = hh;
+    var ps = L.querySelectorAll("[data-ytplay]");
+    for(var a=0;a<ps.length;a++){ ps[a].addEventListener("click", function(){
+      var sng = S.ytSongs[Number(this.getAttribute("data-ytplay"))]; if(!sng) return;
+      $("ytTitle").textContent = sng.name;
+      $("ytOut").href = "https://www.youtube.com/watch?v=" + sng.id;
+      $("ytFrame").src = "https://www.youtube-nocookie.com/embed/" + sng.id + "?rel=0";
+      var p = $("ytPlayer"); p.style.display = ""; p.scrollIntoView({block:"nearest"});
+    }); }
+    var ds2 = L.querySelectorAll("[data-ytdel]");
+    for(var b=0;b<ds2.length;b++){ ds2[b].addEventListener("click", function(){ S.ytSongs.splice(Number(this.getAttribute("data-ytdel")),1); save(); ytDraw(); }); }
+  }
+  $("ytAdd").addEventListener("click", function(){
+    var n = $("ytName").value.trim(), id = ytId($("ytLink").value.trim());
+    if(!n){ $("ytMsg").textContent = "Give the song a name first."; return; }
+    if(!id){ $("ytMsg").textContent = "That link does not look like a YouTube video link. Open the karaoke video on YouTube and copy its link from there."; return; }
+    S.ytSongs.unshift({name:n, id:id});
+    save(); ytDraw();
+    $("ytName").value = ""; $("ytLink").value = ""; $("ytMsg").textContent = "";
+  });
+  $("ytClose").addEventListener("click", function(){ $("ytPlayer").style.display = "none"; $("ytFrame").src = "about:blank"; });
+  ytDraw();
 
   var msg = $("songMsg"), live = $("songLive"), playStage = $("songPlayStage"), play = $("songPlay");
   var camBtn = $("songCamBtn"), recBtn = $("songRecBtn"), stopBtn = $("songStopBtn"), saveBtn = $("songSaveBtn"), delBtn = $("songDelBtn");
