@@ -2064,7 +2064,7 @@ var HINTS = [
 /* ================= STATE (saved on this device only) ================= */
 var KEY = "naisema-learning-environment-v1";
 var S = {name:"", age:"6-11", skin:"steel", scene:"yard", max:false, icons:false,
-  journalText:"", journalImg:"", postcardImg:"", savedMessages:[], spotKind:"postcard", noteText:"", spotImg:"",
+  journalText:"", journalImg:"", postcardImg:"", savedMessages:[], spotKind:"postcard", noteText:"", spotImg:"", spotPrompt:"",
   resources:[], goals:[], messages:[], counts:{}, signer:"", grid:{}, mapping:{}, identity:{}, familytree:{}, tutor:null, tutoringFile:[], ytSongs:[], quickNotes:[], notePad:"", notePadInk:"", journalAudio:[], scrap26:{text:"", img:"", audio:[]}, scrap611:{text:"", img:"", audio:[]}};
 try{ var saved = JSON.parse(localStorage.getItem(KEY)||"null"); if(saved){ for(var k in S){ if(saved[k]!==undefined) S[k]=saved[k]; } } }catch(e){}
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
@@ -3004,6 +3004,31 @@ function thanksCardText(who){
   var greet = (who === "Grandparents") ? "Vinaka vakalevu, ______" : "Vinaka vakalevu, " + who;
   return greet + "\n\n______\nxxxxx\n\nLoloma levu mai vei ______";
 }
+/* ================= CHRISTMAS CARD + POSTCARD STARTERS (2026-12-10) =================
+   More "Ideas to start you off" in the same panel, in the same spirit.
+   The Christmas card note opens with the user's settled Christmas
+   greeting, "Me Nomuni na Marau ni Siga ni Sucu" — a DRAFT for the
+   Chief Language Advisor, and the panel's draft note covers it — then
+   a line for the person's own message, the kisses, and the same
+   closing as the thank you cards. The two postcard starters begin a
+   note written as a postcard: one from the learner's favourite place,
+   one to someone far away. The only Fijian used is the settled items:
+   Bula, the Christmas greeting (draft, as labelled), and the closing
+   already used by the thank you starters. "Draw a Christmas card"
+   does not start a note: it takes the spot to the drawing postcard
+   with a quiet prompt line (S.spotPrompt) shown above the canvas. */
+function cardStarterText(key){
+  if(key === "christmas"){
+    return "Me Nomuni na Marau ni Siga ni Sucu\n\n______\nxxxxx\n\nLoloma levu mai vei ______";
+  }
+  if(key === "favouriteplace"){
+    return "Bula from ______!\n\nI can see ______\n\nToday I ______";
+  }
+  if(key === "faraway"){
+    return "Bula ______,\n\nMy news is ______\n\n______\n\nLoloma levu mai vei ______";
+  }
+  return "";
+}
 /* ================= THE SPOT: POSTCARD, NOTE OR PHOTO =================
    This spot is no longer postcard-only (user, 2026-12-09 late). The
    chooser at the top of the panel picks what the spot holds: a postcard
@@ -3018,12 +3043,21 @@ RENDER.postcard = function(body){
     + '<button type="button" class="chip' + (kind === "note" ? " active" : "") + '" data-spot="note">Note</button>'
     + '<button type="button" class="chip' + (kind === "photo" ? " active" : "") + '" data-spot="photo">Photo</button></div>';
   if(kind !== "photo"){
-    h += '<div style="margin:0 0 14px"><p style="margin:0 0 8px;font-size:14px;color:var(--ink2)">Ideas to start you off — tap one and a note is started for you, with the first words in place. Finish it and make it your own.</p>'
-      + '<div class="chips" style="margin-bottom:8px" role="group" aria-label="Ideas to start you off">'
+    h += '<div style="margin:0 0 14px"><p style="margin:0 0 4px;font-size:14px;color:var(--ink2)">Ideas to start you off — tap one and a start is made for you, with the first words in place. Finish it and make it your own.</p>'
+      + '<p style="margin:8px 0 6px;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--ink2)">THANK YOU CARDS</p>'
+      + '<div class="chips" style="margin-bottom:4px" role="group" aria-label="Thank you card ideas">'
       + '<button type="button" class="chip" data-thanks="Mum">Thank you card for Mum</button>'
       + '<button type="button" class="chip" data-thanks="Dad">Thank you card for Dad</button>'
       + '<button type="button" class="chip" data-thanks="Grandparents">Thank you card for Grandparents</button></div>'
-      + '<p class="draftnote" style="margin:0"><b>Draft:</b> the Fijian words in these thank you cards are a draft. They have not yet been checked by NAISEMA\u2019s Chief Language Advisor.</p></div>';
+      + '<p style="margin:8px 0 6px;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--ink2)">CHRISTMAS CARDS</p>'
+      + '<div class="chips" style="margin-bottom:4px" role="group" aria-label="Christmas card ideas">'
+      + '<button type="button" class="chip" data-starter="christmas">Christmas card</button>'
+      + '<button type="button" class="chip" data-draw="christmas">Draw a Christmas card</button></div>'
+      + '<p style="margin:8px 0 6px;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--ink2)">POSTCARDS</p>'
+      + '<div class="chips" style="margin-bottom:8px" role="group" aria-label="Postcard ideas">'
+      + '<button type="button" class="chip" data-starter="favouriteplace">A postcard from my favourite place</button>'
+      + '<button type="button" class="chip" data-starter="faraway">A postcard to someone far away</button></div>'
+      + '<p class="draftnote" style="margin:0"><b>Draft:</b> the Fijian words in these thank you cards and the Christmas card are a draft. They have not yet been checked by NAISEMA\u2019s Chief Language Advisor.</p></div>';
   }
   if(kind === "note"){
     h += '<p>Write your note here, plain and simple. It saves as you type.</p>';
@@ -3041,6 +3075,7 @@ RENDER.postcard = function(body){
     h += '<p class="savednote" style="margin-top:8px">The photo is kept on this device only. It does not leave this device.</p>';
   } else {
     h += '<p>Write a postcard the way you would on paper: draw or write on it with the pen, then fill in who it is for.</p>';
+    if(S.spotPrompt){ h += '<p style="background:#fffdf4;border:1.5px solid #d8cba6;border-radius:11px;padding:10px 14px;font-size:14.5px;color:var(--ink)">' + esc(S.spotPrompt) + '</p>'; }
     h += '<div class="postcard"><div class="stampbox">N</div>';
     h += '<div style="font-weight:900;color:var(--maroon);letter-spacing:.14em;font-size:13px;margin-bottom:6px">A POSTCARD FROM MY FIJI PLACE</div>';
     h += penRowHTML("#5e1220");
@@ -3053,13 +3088,27 @@ RENDER.postcard = function(body){
   }
   body.innerHTML = h;
   var chips = body.querySelectorAll("[data-spot]");
-  for(var ci = 0; ci < chips.length; ci++){ chips[ci].addEventListener("click", function(){ S.spotKind = this.getAttribute("data-spot"); save(); RENDER.postcard(body); }); }
+  for(var ci = 0; ci < chips.length; ci++){ chips[ci].addEventListener("click", function(){ S.spotKind = this.getAttribute("data-spot"); S.spotPrompt = ""; save(); RENDER.postcard(body); }); }
   var tchips = body.querySelectorAll("[data-thanks]");
   for(var ti = 0; ti < tchips.length; ti++){ tchips[ti].addEventListener("click", function(){
     S.spotKind = "note";
     S.noteText = thanksCardText(this.getAttribute("data-thanks"));
     save(); RENDER.postcard(body);
     var nt = $("noteText"); if(nt){ nt.focus(); }
+  }); }
+  var schips = body.querySelectorAll("[data-starter]");
+  for(var si = 0; si < schips.length; si++){ schips[si].addEventListener("click", function(){
+    S.spotKind = "note";
+    S.spotPrompt = "";
+    S.noteText = cardStarterText(this.getAttribute("data-starter"));
+    save(); RENDER.postcard(body);
+    var nt2 = $("noteText"); if(nt2){ nt2.focus(); }
+  }); }
+  var dchip = body.querySelector("[data-draw]");
+  if(dchip){ dchip.addEventListener("click", function(){
+    S.spotKind = "postcard";
+    S.spotPrompt = "Draw your Christmas card picture here \u2014 your family, your place, your Christmas.";
+    save(); RENDER.postcard(body);
   }); }
   if(kind === "note"){
     $("noteText").addEventListener("input", function(){ S.noteText = this.value; save(); });
