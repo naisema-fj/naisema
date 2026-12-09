@@ -3504,6 +3504,16 @@ RENDER.checklist = function(body){
 };
 /* ================= MEDIA SPACE (was Song Space) ================= */
 var songStream = null, songRecorder = null, songChunks = [], songBlobUrl = "";
+/* ---- Lyrics help requests (2026-12-10): in the YouTube section of
+   Media Space, a family can note a song or media item whose lyrics
+   they could not find, and ask for the community's help. The list
+   has its OWN storage key and lives on this device only — nothing
+   is sent anywhere from this file. When NAISEMA registration
+   opens, the requests can be sent to the community from here. ---- */
+var LYRKEY = "naisema-lyrics-requests-v1";
+var LYR = [];
+try{ var lyrsaved = JSON.parse(localStorage.getItem(LYRKEY)||"null"); if(Array.isArray(lyrsaved)) LYR = lyrsaved; }catch(e){}
+function saveLyricsRequests(){ try{ localStorage.setItem(LYRKEY, JSON.stringify(LYR)); }catch(e){} }
 var karaokeTimer = null;
 function karaokeStopDemo(){ if(karaokeTimer){ clearInterval(karaokeTimer); karaokeTimer = null; } }
 function songStopStream(){
@@ -3675,6 +3685,14 @@ RENDER.songspace = function(body){
  h += '<div class="formrow"><input type="text" class="txtin grow" id="ytName" placeholder="Name of the song, sermon or talk"><input type="url" class="txtin grow" id="ytLink" placeholder="Its YouTube link"><button type="button" class="toolbtn" id="ytAdd">Add</button></div>';
  h += '<div class="recmsg" id="ytMsg"></div>';
  h += '<div id="ytList"></div>';
+ h += '<div style="border:1.5px solid #e2d7ba;border-radius:12px;background:#fdf6df;padding:14px 16px;margin:16px 0">';
+ h += '<p style="font-weight:800;color:var(--maroon);font-size:16px;margin:0 0 8px">Do you like a video and searched for lyrics but none to be found? Add the song or media item here and we will assist from the community.</p>';
+ h += '<div class="formrow"><input type="text" class="txtin grow" id="lyrName" placeholder="Name of the song or media item"><input type="url" class="txtin grow" id="lyrLink" placeholder="Its link, if you have one — you can leave this empty"></div>';
+ h += '<div class="formrow"><input type="text" class="txtin grow" id="lyrNote" placeholder="What do you need? The lyrics, a translation, help with a phrase…"><button type="button" class="toolbtn" id="lyrAdd">Add my request</button></div>';
+ h += '<div class="recmsg" id="lyrMsg"></div>';
+ h += '<div id="lyrList"></div>';
+ h += '<p class="savednote" style="margin-bottom:0">Requests are kept on this device for now, so you can see what you have asked for. Nothing is sent from here. When NAISEMA registration opens, your requests can be sent to the community from this page.</p>';
+ h += '</div>';
   h += '<h3 style="color:var(--maroon);margin-bottom:8px">Record yourself</h3>';
   h += '<p>When a song is on the shelf, this is where you watch yourself, sing along or lip-sync, and record your own video. You can try the camera now, so the space is ready.</p>';
   h += '<div class="videostage"><div class="vlabel">Your camera</div><video id="songLive" autoplay muted playsinline></video></div>';
@@ -3737,6 +3755,34 @@ RENDER.songspace = function(body){
      same quickNotes store the rail Notes pop-up lists. */
   $("songNotesBtn").addEventListener("click", function(){ openPostit(); });
   ytDraw();
+
+  /* Lyrics help requests: the family's own list, saved on this device
+     under its own key (see LYRKEY above). Nothing is sent anywhere. */
+  function lyrDraw(){
+    var L = $("lyrList");
+    if(!LYR.length){ L.innerHTML = '<p class="savednote">No requests yet.</p>'; return; }
+    var hh = "";
+    LYR.forEach(function(r, i){
+      hh += '<div class="resrow"><div class="g" style="flex:1;font-weight:700">' + esc(r.name);
+      if(r.link){
+        if(/^https?:\/\//i.test(r.link)){ hh += '<br><a href="' + esc(r.link) + '" target="_blank" rel="noopener" style="font-size:13px;font-weight:700;color:var(--teal)">Open the link &#8599;</a>'; }
+        else { hh += '<br><span style="font-weight:500;font-size:12.5px;color:var(--ink2)">' + esc(r.link) + '</span>'; }
+      }
+      if(r.note){ hh += '<br><span style="font-weight:500;font-size:12.5px;color:var(--ink2)">' + esc(r.note) + '</span>'; }
+      hh += '<br><span style="font-weight:500;font-size:12.5px;color:var(--ink2)">Added ' + esc(fmtNoteWhen(r.when)) + '</span></div><button type="button" class="smallbtn" data-lyrdel="' + i + '">Remove</button></div>';
+    });
+    L.innerHTML = hh;
+    var ds = L.querySelectorAll("[data-lyrdel]");
+    for(var j=0;j<ds.length;j++){ ds[j].addEventListener("click", function(){ LYR.splice(Number(this.getAttribute("data-lyrdel")),1); saveLyricsRequests(); lyrDraw(); }); }
+  }
+  $("lyrAdd").addEventListener("click", function(){
+    var n = $("lyrName").value.trim();
+    if(!n){ $("lyrMsg").textContent = "Give the song or media item a name first."; return; }
+    LYR.unshift({name:n, link:$("lyrLink").value.trim(), note:$("lyrNote").value.trim(), when:Date.now()});
+    saveLyricsRequests(); lyrDraw();
+    $("lyrName").value = ""; $("lyrLink").value = ""; $("lyrNote").value = ""; $("lyrMsg").textContent = "";
+  });
+  lyrDraw();
 
   var msg = $("songMsg"), live = $("songLive"), playStage = $("songPlayStage"), play = $("songPlay");
   var camBtn = $("songCamBtn"), recBtn = $("songRecBtn"), stopBtn = $("songStopBtn"), saveBtn = $("songSaveBtn"), delBtn = $("songDelBtn");
