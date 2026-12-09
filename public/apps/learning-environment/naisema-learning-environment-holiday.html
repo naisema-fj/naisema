@@ -2940,6 +2940,20 @@ function renderScrapbook(body){
     }
   });
 }
+/* ================= THANK-YOU CARD STARTERS (2026-12-10) =================
+   Soft prompts in the Postcard & Note panel: "Ideas to start you off".
+   Tapping one starts a NOTE (the panel's text composer, which saves as
+   you type) with the user's simple Fijian thank-you template, in her
+   exact wording: the greeting with the recipient in place, a line for
+   the sender's name, a row of kisses (xxxxx), and the closing "Loloma
+   levu mai vei" with a blank left for the sender's name. For
+   Grandparents the greeting keeps a blank too, so the learner writes
+   Grandma or Grandpa — the name they use. The Fijian is a draft for
+   the Chief Language Advisor, and the panel says so. */
+function thanksCardText(who){
+  var greet = (who === "Grandparents") ? "Vinaka vakalevu, ______" : "Vinaka vakalevu, " + who;
+  return greet + "\n\n______\nxxxxx\n\nLoloma levu mai vei ______";
+}
 /* ================= THE SPOT: POSTCARD, NOTE OR PHOTO =================
    This spot is no longer postcard-only (user, 2026-12-09 late). The
    chooser at the top of the panel picks what the spot holds: a postcard
@@ -2953,6 +2967,14 @@ RENDER.postcard = function(body){
     + '<button type="button" class="chip' + (kind === "postcard" ? " active" : "") + '" data-spot="postcard">Postcard</button>'
     + '<button type="button" class="chip' + (kind === "note" ? " active" : "") + '" data-spot="note">Note</button>'
     + '<button type="button" class="chip' + (kind === "photo" ? " active" : "") + '" data-spot="photo">Photo</button></div>';
+  if(kind !== "photo"){
+    h += '<div style="margin:0 0 14px"><p style="margin:0 0 8px;font-size:14px;color:var(--ink2)">Ideas to start you off — tap one and a note is started for you, with the first words in place. Finish it and make it your own.</p>'
+      + '<div class="chips" style="margin-bottom:8px" role="group" aria-label="Ideas to start you off">'
+      + '<button type="button" class="chip" data-thanks="Mum">Thank you card for Mum</button>'
+      + '<button type="button" class="chip" data-thanks="Dad">Thank you card for Dad</button>'
+      + '<button type="button" class="chip" data-thanks="Grandparents">Thank you card for Grandparents</button></div>'
+      + '<p class="draftnote" style="margin:0"><b>Draft:</b> the Fijian words in these thank you cards are a draft. They have not yet been checked by NAISEMA\u2019s Chief Language Advisor.</p></div>';
+  }
   if(kind === "note"){
     h += '<p>Write your note here, plain and simple. It saves as you type.</p>';
     h += '<div class="postcard"><div style="font-weight:900;color:var(--maroon);letter-spacing:.14em;font-size:13px;margin-bottom:6px">MY NOTE</div>';
@@ -2982,6 +3004,13 @@ RENDER.postcard = function(body){
   body.innerHTML = h;
   var chips = body.querySelectorAll("[data-spot]");
   for(var ci = 0; ci < chips.length; ci++){ chips[ci].addEventListener("click", function(){ S.spotKind = this.getAttribute("data-spot"); save(); RENDER.postcard(body); }); }
+  var tchips = body.querySelectorAll("[data-thanks]");
+  for(var ti = 0; ti < tchips.length; ti++){ tchips[ti].addEventListener("click", function(){
+    S.spotKind = "note";
+    S.noteText = thanksCardText(this.getAttribute("data-thanks"));
+    save(); RENDER.postcard(body);
+    var nt = $("noteText"); if(nt){ nt.focus(); }
+  }); }
   if(kind === "note"){
     $("noteText").addEventListener("input", function(){ S.noteText = this.value; save(); });
   } else if(kind === "photo"){
