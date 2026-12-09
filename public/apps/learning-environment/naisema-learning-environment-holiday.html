@@ -586,20 +586,16 @@
                    accents on charcoal — the default frame, "the brown one"
      Colour rule (user, 2026-12-09): every frame wears colours from its own
      world; the tech frames use charcoal/neutral, never default blue.
-     Shared layout: a floating dock of small raised icon+word buttons along the
-     bottom, grouped by meaning; "Hide the panels" takes every button away for
-     a clean screen; "Widen the view" slims the frame band so the middle gets
-     the maximum screen. All frames are CSS-built — no new images. */
+     Shared layout: every panel opens from ONE button in the side rails (an
+     earlier bottom dock repeated five of them and was removed 2026-12-09 —
+     the user saw the buttons twice); "Hide the panels" takes every button
+     away for a clean screen; "Maximise" (top bar) opens the activity window
+     right up to the frame's inner edge, with every other control behind the
+     one Restore button; "Icons only" (top bar) shrinks the rail buttons to
+     icons alone. All frames are CSS-built — no new images. */
 
   /* the frame selector carries longer labels now — let it use the width */
   select#skinSel{max-width:250px}
-
-  /* ---------- shared: bottom dock + widen ---------- */
-  .dock{display:flex;gap:8px;flex-wrap:wrap;flex:2 1 360px}
-  .dockbtn{flex:1 1 auto;min-width:106px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
-  .dockbtn svg{width:16px;height:16px;flex:none}
-  .widenbtn{flex:0 1 168px}
-  @media (max-width:480px){ .dockbtn{min-width:31%;font-size:13px;padding:10px 6px} .widenbtn{flex:1 1 100%} }
 
   /* ---------- 2. BEACH ---------- */
   html[data-skin="beach"]{--cyan:#2f8f96;--cyan-dim:#57c4bd;--cyan-deep:#0d5a66;
@@ -968,9 +964,6 @@
      (the frame-ink colour is dark there because the cards are light) */
   html[data-skin="steel"] .footline b,html[data-skin="beach"] .footline b{color:#eaf6f4}
 
-  /* ---------- widen the view: frame band slims, middle takes the screen ---------- */
-  html.frame-wide body{padding:6px}
-  html.frame-wide .console{max-width:100%}
 </style>
 <style>
   /* ===== Frame artwork pass (2026-12-09, from the user's phone review):
@@ -1048,6 +1041,118 @@
   html[data-skin="tealedge"] body{background:linear-gradient(180deg,#f8f2e0,#ece0c2)}
   html[data-skin="tealedge"] .console{box-shadow:0 18px 42px rgba(20,60,55,.24),inset 0 1px 0 #ffffff}
 </style>
+<style>
+  /* ===== Maximise, Icons-only, richer Galaxy stars (2026-12-09, the user's
+     voice-call directions, applied across every frame) ===== */
+
+  /* ---------- Galaxy: more stars in the outer surround ----------
+     A complete longhand set, so it cleanly replaces the two earlier galaxy
+     body backgrounds: four nebula glows, then six star layers at different
+     tile sizes and brightnesses over the deep-space gradient. No text sits
+     on this — the words stay on the console's solid blocks, as before. */
+  html[data-skin="galaxy"] body{
+    background-image:
+      radial-gradient(560px 300px at 82% -40px,rgba(124,93,250,.30),rgba(124,93,250,0) 70%),
+      radial-gradient(700px 380px at 8% 108%,rgba(64,120,255,.22),rgba(64,120,255,0) 70%),
+      radial-gradient(420px 260px at 22% 34%,rgba(190,80,200,.12),rgba(190,80,200,0) 70%),
+      radial-gradient(460px 300px at 88% 62%,rgba(50,190,200,.10),rgba(50,190,200,0) 70%),
+      radial-gradient(circle,rgba(255,255,255,.95) 1px,transparent 1.6px),
+      radial-gradient(circle,rgba(200,214,255,.85) 1px,transparent 1.6px),
+      radial-gradient(circle,rgba(255,255,255,.6) 1.5px,transparent 2.3px),
+      radial-gradient(circle,rgba(255,255,255,.8) 1px,transparent 1.5px),
+      radial-gradient(circle,rgba(190,205,255,.65) 1px,transparent 1.5px),
+      radial-gradient(circle,rgba(255,255,255,.5) 1.2px,transparent 1.9px),
+      linear-gradient(165deg,#0a0f24,#04060e 70%);
+    background-size:auto,auto,auto,auto,137px 137px,211px 211px,307px 307px,83px 83px,59px 59px,113px 113px,auto;
+    background-position:0 0,0 0,0 0,0 0,12px 20px,64px 90px,140px 30px,26px 64px,8px 110px,90px 8px,0 0}
+
+  /* ---------- Maximise: the activity window opens right up ----------
+     One mechanism, in the top bar; it replaces "Widen the view" (removed).
+     The rails, the bottom bar, the seam and the footline go away; the
+     console padding and the grid margins slim to a whisker; and the centre
+     — scene or open panel — fills the whole space under the top panel, out
+     close to the frame's inner edge. A small breathing margin stays at the
+     very outer edge (the 6px body padding). Everything sits behind the one
+     Maximise button in the top bar, which becomes "Restore". */
+  html.maximised body{padding:6px}
+  html.maximised .console{max-width:100%;padding:8px 8px 6px}
+  html.maximised .topbar{margin:0 2px 8px}
+  html.maximised .seam{display:none}
+  html.maximised .maingrid{grid-template-columns:1fr;margin:0 2px}
+  html.maximised .rail,
+  html.maximised .bottombar,
+  html.maximised .footline{display:none}
+  html.maximised .centre{min-height:calc(100vh - 148px);min-height:calc(100dvh - 148px)}
+  html.maximised .panel{inset:8px}
+  @media (max-width:980px){
+    html.maximised .centre{min-height:calc(100vh - 208px);min-height:calc(100dvh - 208px)}
+    html.maximised .panel{inset:6px}
+  }
+  .hidebtn[aria-pressed="true"]{box-shadow:0 0 0 2px var(--cyan),0 0 16px rgba(63,227,210,.45)}
+
+  /* ---------- Icons only: the rail buttons shrink to icons alone ----------
+     Off by default — the words stay while a family learns where things are.
+     On: each rail button is just its icon. The word stays on the button as
+     its title and aria-label (a hover names it, a screen reader names it),
+     and tapping opens the panel, whose heading gives the name in full.
+     Count badges stay showing. */
+  .mod .modicon{display:inline-flex;width:19px;height:19px;margin-right:7px;vertical-align:-4px;color:var(--cyan-dim)}
+  .mod .modicon svg{width:100%;height:100%;display:block}
+  .mod.active .modicon{color:var(--cyan)}
+  html.icons-only .mod{display:flex;align-items:center;justify-content:center;padding:13px 6px}
+  html.icons-only .mod .t{display:none}
+  html.icons-only .mod .s{font-size:0;line-height:0;margin:0}
+  html.icons-only .mod .s .badge{font-size:11px}
+  html.icons-only .mod .modicon{width:25px;height:25px;margin:0;color:var(--cyan)}
+  html.icons-only .mod::before{display:none}
+  html.icons-only .helperbtn span{display:none}
+
+  /* ---------- The Journal: a NAISEMA notebook, not a generic app ----------
+     A tabbed header in the panel's maroon-and-teal language with a date
+     chip; the page itself is warm paper-cream with a woven-mat whisper, a
+     stitched bound edge down the left, and faint ruled lines (deep teal at
+     a whisper) on the drawing page and the typing page alike. Small print
+     stays deep teal on the light paper. The frame's accent colour rings
+     the page, so it belongs to whichever frame is active. */
+  .jhead{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--maroon);padding-bottom:0;margin-bottom:12px}
+  .jhead-tab{background:linear-gradient(180deg,var(--maroon),#430c18);color:#fdf6df;font-weight:900;
+    font-size:12.5px;letter-spacing:.18em;padding:9px 18px 8px 14px;
+    clip-path:polygon(0 0,calc(100% - 14px) 0,100% 100%,0 100%)}
+  .jdate{margin-left:auto;background:var(--teal-soft);color:#0e4a44;border:1.5px solid var(--teal);
+    border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:800;margin-bottom:7px}
+  .jintro{margin-bottom:12px}
+  .jpage{position:relative;display:flex;border:2px solid #d8cba6;border-radius:6px 14px 14px 6px;overflow:hidden;
+    background-color:#fdf6df;
+    background-image:
+      repeating-linear-gradient(45deg,rgba(94,18,32,.030) 0 9px,transparent 9px 18px),
+      repeating-linear-gradient(-45deg,rgba(20,102,94,.030) 0 9px,transparent 9px 18px),
+      linear-gradient(165deg,#fffdf2 0%,#fdf3d8 78%,#f7e9c8 100%);
+    box-shadow:0 0 0 1px var(--cyan),0 16px 34px rgba(20,60,50,.18),inset 0 1px 0 #ffffff}
+  .jspine{flex:0 0 30px;position:relative;
+    background:linear-gradient(90deg,#0b2b27,var(--teal) 55%,#0b2b27);
+    box-shadow:inset -3px 0 6px rgba(0,0,0,.35)}
+  .jspine::before{content:"";position:absolute;inset:0;
+    background-image:radial-gradient(circle,rgba(0,0,0,.38) 2.5px,rgba(255,255,255,.28) 3.5px,transparent 4.6px);
+    background-size:30px 46px;background-position:center 14px;background-repeat:repeat-y}
+  .jspine::after{content:"";position:absolute;top:12px;bottom:12px;left:50%;
+    border-left:2px dashed rgba(253,246,223,.8);transform:translateX(-50%)}
+  .jpage-main{flex:1;min-width:0;padding:16px 18px 16px 16px}
+  .jpage .penrow{background:rgba(255,255,255,.55);border:1.5px dashed #c9b98d;border-radius:10px;padding:8px 10px;margin:0 0 12px}
+  .jcanvaswrap{position:relative}
+  .jcanvaswrap canvas.draw{background:#fffef9}
+  .jrules{position:absolute;inset:0;pointer-events:none;border-radius:12px;
+    background-image:
+      repeating-linear-gradient(180deg,transparent 0 27px,rgba(20,102,94,.10) 27px,rgba(20,102,94,.10) 28px),
+      linear-gradient(90deg,transparent 0 34px,rgba(176,58,46,.16) 34px,rgba(176,58,46,.16) 35px,transparent 35px)}
+  .jdateline{display:flex;align-items:center;gap:10px;margin:14px 0 8px}
+  .jdl-lab{font-size:11px;letter-spacing:.2em;font-weight:900;color:var(--maroon);text-transform:uppercase;white-space:nowrap}
+  .jdateline::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--teal),rgba(20,102,94,0))}
+  textarea.journaltext{background-color:rgba(255,254,249,.8);border-color:#c9b98d;line-height:24.8px;
+    background-image:repeating-linear-gradient(180deg,transparent 0 23.8px,rgba(20,102,94,.13) 23.8px,rgba(20,102,94,.13) 24.8px);
+    background-attachment:local}
+  .jfoot{margin-top:14px;border-top:2px dashed #c9b98d;padding-top:12px}
+  @media (max-width:480px){ .jspine{flex-basis:22px} .jpage-main{padding:12px 12px 12px 10px} }
+</style>
 </head>
 <body>
 <div class="console" id="console">
@@ -1080,6 +1185,8 @@
     </div>
     <button class="helperbtn" id="helperBtn" type="button" data-panel="helper" aria-label="Your helper — what it will do when it is switched on"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Helper</span></button>
     <button class="hidebtn" id="hideBtn" type="button">Hide the panels</button>
+    <button class="hidebtn" id="maxBtn" type="button" aria-pressed="false">Maximise</button>
+    <button class="hidebtn" id="iconsBtn" type="button" aria-pressed="false">Icons only</button>
   </div>
 
   <div class="seam"></div>
@@ -1146,13 +1253,6 @@
   </div>
 
   <div class="bottombar">
-    <div class="dock" role="navigation" aria-label="Quick buttons">
-      <button class="bbtn dockbtn" data-panel="reading" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4a1 1 0 0 1 1-1h13v16H6a1 1 0 0 0-1 1z"/><path d="M5 20a1 1 0 0 1 1-1h13"/></svg>Reading</button>
-      <button class="bbtn dockbtn" data-panel="words" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 6V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-2"/></svg>Word Cards</button>
-      <button class="bbtn dockbtn" data-panel="games" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/></svg>Games</button>
-      <button class="bbtn dockbtn" data-panel="journal" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg>My Journal</button>
-      <button class="bbtn dockbtn" data-panel="identity" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/></svg>Where I&rsquo;m From</button>
-    </div>
     <div class="scenedd" id="sceneDropdown">
       <button class="bbtn scenebtn" id="sceneMenuBtn" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="sceneMenuLabel">The Village Yard</span><span class="scene-caret" aria-hidden="true">▾</span></button>
       <div class="scenemenu" id="sceneMenu" role="listbox" aria-label="Choose a scene" hidden>
@@ -1165,7 +1265,6 @@
         <button class="sceneopt" data-scene-choice="reef" type="button" role="option">Coral Reef — From Above</button>
       </div>
     </div>
-    <button class="bbtn widenbtn" id="widenBtn" type="button" aria-pressed="false">Widen the view</button>
   </div>
 
   <p class="footline"><b>NAISEMA Learning Environment.</b> Everything in this file works on this device, and your work is saved in this browser, on this device only. Sign-in and family messages from other people's phones will connect here when the full NAISEMA registration opens. Mai vei keda, kivei keda — from us, for us.</p>
@@ -1251,7 +1350,7 @@ var HINTS = [
 "use strict";
 /* ================= STATE (saved on this device only) ================= */
 var KEY = "naisema-learning-environment-v1";
-var S = {name:"", age:"6-11", skin:"scifihud", scene:"yard", wide:false,
+var S = {name:"", age:"6-11", skin:"scifihud", scene:"yard", max:false, icons:false,
   journalText:"", journalImg:"", postcardImg:"",
   resources:[], goals:[], messages:[], counts:{}, signer:"", grid:{}, mapping:{}, identity:{}, familytree:{}, tutor:null, tutoringFile:[]};
 try{ var saved = JSON.parse(localStorage.getItem(KEY)||"null"); if(saved){ for(var k in S){ if(saved[k]!==undefined) S[k]=saved[k]; } } }catch(e){}
@@ -1264,10 +1363,24 @@ var SKIN_OK = {scifihud:1, steel:1, beach:1, rainforest:1, tealedge:1, black:1, 
 var SKIN_MAP = {lagoon:"steel", deepsea:"steel", night:"rainforest", maroon:"steel", sand:"beach", charcoal:"black", artwall:"steel"};
 function normSkin(v){ if(SKIN_OK[v]) return v; if(SKIN_MAP[v]) return SKIN_MAP[v]; return "scifihud"; }
 S.skin = normSkin(S.skin);
-function applyWide(){
-  document.documentElement.classList.toggle("frame-wide", !!S.wide);
-  var b = $("widenBtn");
-  if(b){ b.setAttribute("aria-pressed", S.wide ? "true" : "false"); b.textContent = S.wide ? "Slim the frame" : "Widen the view"; }
+/* ---- Maximise (replaces "Widen the view", 2026-12-09): one mechanism in
+   the top bar. On: the activity window fills the space under the top panel,
+   out close to the frame's inner edge, and every other control sits behind
+   this one button, which reads "Restore". Off: the full console returns.
+   It never stacks with Hide the panels — turning one on turns the other
+   off, so there are never two overlapping view modes. ---- */
+function applyMax(){
+  document.documentElement.classList.toggle("maximised", !!S.max);
+  var b = $("maxBtn");
+  if(b){ b.setAttribute("aria-pressed", S.max ? "true" : "false"); b.textContent = S.max ? "Restore" : "Maximise"; }
+}
+/* ---- Icons only (2026-12-09): the rail buttons shrink to icons alone, for
+   families who know where everything is and want the space. Off by default;
+   the words stay while a family is learning. Persisted like the rest. ---- */
+function applyIcons(){
+  document.documentElement.classList.toggle("icons-only", !!S.icons);
+  var b = $("iconsBtn");
+  if(b){ b.setAttribute("aria-pressed", S.icons ? "true" : "false"); b.textContent = S.icons ? "Icons + words" : "Icons only"; }
 }
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function $(id){ return document.getElementById(id); }
@@ -1351,9 +1464,38 @@ document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ closeS
 
 
 
-/* ================= HIDE / SHOW PANELS ================= */
-$("hideBtn").addEventListener("click", function(){ $("console").classList.add("panels-hidden"); });
-$("widenBtn").addEventListener("click", function(){ S.wide = !S.wide; save(); applyWide(); });
+/* ================= RAIL BUTTON ICONS ================= */
+/* One small line icon per panel, injected beside each rail button's words.
+   With Icons only on, the icon is all that shows; the word stays on the
+   button as its title and aria-label, so a hover or a screen reader still
+   names it, and the open panel's heading gives the name in full. */
+var MODICONS = {
+  reading:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4a1 1 0 0 1 1-1h13v16H6a1 1 0 0 0-1 1z"/><path d="M5 20a1 1 0 0 1 1-1h13"/></svg>',
+  words:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 6V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-2"/></svg>',
+  games:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/></svg>',
+  songspace:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+  postcard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+  checklist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 4.9M3.5 12l1.2 1.2L7 10.9M3.5 18l1.2 1.2L7 16.9"/></svg>',
+  mapping:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.4a6.5 6.5 0 0 1 13 0C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.3"/></svg>',
+  journal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg>',
+  identity:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/></svg>',
+  wall:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-linecap="round"/></svg>',
+  tutors:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.9-3 2.9-4.5 5.5-4.5s4.6 1.5 5.5 4.5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16.5 15.2c2.3.2 3.9 1.6 4.6 4.3"/></svg>',
+  resources:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  goals:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>',
+  hints:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.7.6 1.1 1.2 1.3 2.1h4.4c.2-.9.6-1.5 1.3-2.1A6 6 0 0 0 12 3z"/></svg>'
+};
+Array.prototype.forEach.call(document.querySelectorAll(".mod[data-panel]"), function(b){
+  var t = b.querySelector(".t");
+  if(t){ b.setAttribute("title", t.textContent); if(!b.getAttribute("aria-label")) b.setAttribute("aria-label", t.textContent); }
+  var ic = MODICONS[b.getAttribute("data-panel")];
+  if(ic){ var s = document.createElement("span"); s.className = "modicon"; s.setAttribute("aria-hidden", "true"); s.innerHTML = ic; b.insertBefore(s, b.firstChild); }
+});
+
+/* ================= HIDE / SHOW PANELS, MAXIMISE, ICONS ONLY ================= */
+$("hideBtn").addEventListener("click", function(){ if(S.max){ S.max = false; save(); applyMax(); } $("console").classList.add("panels-hidden"); });
+$("maxBtn").addEventListener("click", function(){ S.max = !S.max; if(S.max){ $("console").classList.remove("panels-hidden"); } save(); applyMax(); });
+$("iconsBtn").addEventListener("click", function(){ S.icons = !S.icons; save(); applyIcons(); });
 $("showBtn").addEventListener("click", function(){ $("console").classList.remove("panels-hidden"); });
 
 /* ================= PANEL SYSTEM ================= */
@@ -1605,14 +1747,28 @@ function drawQuiz(body){
 "use strict";
 /* ================= JOURNAL ================= */
 RENDER.journal = function(body){
-  var h = '<p>One page for everything: write over it, draw on it, type beside it. Handwriting, drawing and typed notes all live on the same page here.</p>';
+  /* The journal is dressed as a real NAISEMA notebook, not a plain app
+     canvas (the user's direction, 2026-12-09): a tabbed journal header with
+     a date chip, a stitched bound edge down the left of the page, warm
+     paper with a woven-mat whisper, and faint ruled lines on both the
+     drawing page and the typing page. Same page, same tools, same saving —
+     only the dressing is new. */
+  var h = '<div class="journalbook">';
+  h += '<div class="jhead"><div class="jhead-tab">NAISEMA &middot; MY JOURNAL</div><div class="jdate" id="journalDate"></div></div>';
+  h += '<p class="jintro">One page for everything: write over it, draw on it, type beside it. Handwriting, drawing and typed notes all live on the same page here.</p>';
+  h += '<div class="jpage"><div class="jspine" aria-hidden="true"></div><div class="jpage-main">';
   h += penRowHTML("#1d2422");
-  h += '<canvas class="draw" id="journalCanvas" height="380"></canvas>';
+  h += '<div class="jcanvaswrap"><canvas class="draw" id="journalCanvas" height="380"></canvas><div class="jrules" aria-hidden="true"></div></div>';
   h += '<p class="savednote" style="margin:8px 0 4px">Write or draw on the page above with your finger, a stylus or the mouse.</p>';
-  h += '<textarea class="txtarea" id="journalText" placeholder="Type your notes here, on the same page...">'+esc(S.journalText)+'</textarea>';
-  h += '<div class="navrow" style="justify-content:flex-start;margin-top:10px"><button type="button" class="toolbtn" id="journalSave">Save my page</button><button type="button" class="toolbtn alt" id="journalClear">Clear the page</button><span class="savednote" id="journalNote"></span></div>';
-  h += '<div class="voiceslot"><b>Saved on this device only.</b> Your journal is kept in this browser, on this device. It does not leave this device, and nobody else can see it.</div>';
+  h += '<div class="jdateline"><span class="jdl-lab">Today&rsquo;s page</span></div>';
+  h += '<textarea class="txtarea journaltext" id="journalText" placeholder="Type your notes here, on the same page...">'+esc(S.journalText)+'</textarea>';
+  h += '</div></div>';
+  h += '<div class="navrow" style="justify-content:flex-start;margin-top:12px"><button type="button" class="toolbtn" id="journalSave">Save my page</button><button type="button" class="toolbtn alt" id="journalClear">Clear the page</button><span class="savednote" id="journalNote"></span></div>';
+  h += '<div class="voiceslot jfoot"><b>Saved on this device only.</b> Your journal is kept in this browser, on this device. It does not leave this device, and nobody else can see it.</div>';
+  h += '</div>';
   body.innerHTML = h;
+  var jd = $("journalDate");
+  if(jd){ try{ jd.textContent = new Date().toLocaleDateString("en-AU",{weekday:"long", day:"numeric", month:"long", year:"numeric"}); }catch(e){ jd.textContent = ""; } }
   var ctl = setupCanvas($("journalCanvas"), {w:1000, h:380, onDone:function(d){ S.journalImg = d; save(); note("Drawing saved on this device."); }});
   ctl.redraw(S.journalImg);
   wirePens(body, ctl);
@@ -2369,7 +2525,7 @@ RENDER.identity = function(body){
   bindKinship(body);
 };
 /* ================= INIT ================= */
-applyProfile(); applyWide();
+applyProfile(); applyMax(); applyIcons();
 setScene(S.scene || "yard");
 refreshBadges();
 </script>
