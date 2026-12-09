@@ -401,9 +401,9 @@
   .dirbox{margin-top:24px;border-top:2px solid #e2d7ba;padding-top:16px}
   .dirbox>h3{color:var(--maroon);margin-bottom:6px;font-size:19px}
   .dircat{color:var(--maroon);margin:18px 0 8px;font-size:16.5px}
-  a.dirrow{display:block;border:1.5px solid #e2d7ba;background:#fffef9;border-radius:11px;padding:11px 14px;margin-bottom:9px;text-decoration:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:rgba(20,82,74,.18)}
-  a.dirrow:hover{border-color:var(--teal)}
-  a.dirrow:active{background:#f1ecd9}
+  .dirrow{display:block;width:100%;text-align:left;font:inherit;border:1.5px solid #e2d7ba;background:#fffef9;border-radius:11px;padding:11px 14px;margin-bottom:9px;text-decoration:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:rgba(20,82,74,.18)}
+  .dirrow:hover{border-color:var(--teal)}
+  .dirrow:active{background:#f1ecd9}
   .dirrow .dn{font-weight:800;font-size:15.5px;color:var(--teal)}
   .dirrow .dd{font-size:14px;margin-top:2px}
   .dirrow .dc{font-size:12.5px;color:#6b6250;font-weight:700;margin-top:4px}
@@ -415,8 +415,14 @@
   .verifybox h4{color:var(--maroon);font-size:15px;margin-bottom:5px}
   .verifybox p{font-size:13.5px;margin-bottom:6px}
   .verifybox p:last-child{margin-bottom:0}
-  a.dirextra{display:block;border:1.5px dashed #cfc29e;background:#fffef9;border-radius:11px;padding:10px 14px;margin:-3px 0 9px;font-size:13.5px;font-weight:700;color:var(--teal);text-decoration:none}
-  a.dirextra:active{background:#f1ecd9}
+  .dirextra{display:block;width:100%;text-align:left;font:inherit;border:1.5px dashed #cfc29e;background:#fffef9;border-radius:11px;padding:10px 14px;margin:-3px 0 9px;font-size:13.5px;font-weight:700;color:var(--teal);text-decoration:none;cursor:pointer}
+  .dirextra:active{background:#f1ecd9}
+  #resViewer{border:2px solid var(--teal);border-radius:13px;background:#fffef9;padding:10px 12px;margin:0 0 14px}
+  #resViewer .rvhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  #resViewer .rvtitle{font-weight:800;color:var(--teal);flex:1;min-width:140px}
+  #resViewerOut{font-size:13px;font-weight:700;color:var(--teal)}
+  #resViewerFrame{width:100%;height:62vh;border:1.5px solid #e2d7ba;border-radius:9px;background:#fff}
+  .resopen{background:none;border:none;padding:0;font:inherit;color:var(--teal);font-weight:600;font-size:13.5px;cursor:pointer;text-decoration:underline;text-align:left;word-break:break-all}
   /* song space */
   .songgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:14px}
   .songcard{border:2px dashed #b9ab84;border-radius:12px;background:#fffef9;padding:14px 16px}
@@ -2284,7 +2290,7 @@ var DIRECTORY = [
 ];
 function directoryHTML(){
   var h = '<div class="dirbox"><h3>Digital resources \u2014 from elsewhere</h3>';
-  h += "<p>These are other people's resources that NAISEMA points to, listed by name. NAISEMA does not make them, and their Fijian has not been checked by NAISEMA. The links open when this device is online \u2014 everything else in this place works offline.</p>";
+  h += "<p>These are other people's resources that NAISEMA points to, listed by name. NAISEMA does not make them, and their Fijian has not been checked by NAISEMA. Tap one and it opens here, inside this window, so you keep your place \u2014 the links work when this device is online, and everything else in this place works offline.</p>";
   var lastCat = "";
   DIRECTORY.forEach(function(r){
     if(r.cat !== lastCat){
@@ -2292,11 +2298,11 @@ function directoryHTML(){
       h += '<h4 class="dircat">' + esc(r.cat) + '</h4>';
       if(r.cat === "Faith resources"){ h += '<p class="savednote">Bible-sourced \u2014 labelled as such. These are Christian resources, and the Fijian in them is Bible translation Fijian: formal and older in style. They are here for families who keep language through church. They are not general language courses.</p>'; }
     }
-    h += '<a class="dirrow" href="' + r.url + '" target="_blank" rel="noopener"><div class="dn">' + esc(r.name) + '</div>'
+    h += '<button type="button" class="dirrow" data-openurl="' + esc(r.url) + '" data-openname="' + esc(r.name) + '"><div class="dn">' + esc(r.name) + '</div>'
        + '<div class="dd">' + esc(r.desc) + '</div>'
        + '<div class="dc">Cost: ' + esc(r.cost) + '</div>'
-       + '<span class="dirgo">Open online \u2197</span></a>'
-       + (r.url2 ? '<a class="dirextra" href="' + r.url2 + '" target="_blank" rel="noopener">' + esc(r.url2label) + ' \u2014 open online \u2197</a>' : '');
+       + '<span class="dirgo">Open here, inside</span></button>'
+       + (r.url2 ? '<button type="button" class="dirextra" data-openurl="' + esc(r.url2) + '" data-openname="' + esc(r.url2label) + '">' + esc(r.url2label) + ' \u2014 open here, inside</button>' : '');
   });
   h += '</div>';
   return h;
@@ -2305,6 +2311,7 @@ function directoryHTML(){
 RENDER.resources = function(body){
   var h = '<p>Your learning things can come from anywhere — a book at home, a video, a song, a page someone sent you. Log them here by name, so everything stays in one place: your place.</p>';
   h += '<p>Like the old reading logs, this one keeps more than the name — the chapter or pages you looked at, the topic, and what you did with it.</p>';
+  h += '<div id="resViewer" style="display:none"><div class="rvhead"><span class="rvtitle" id="resViewerTitle"></span><a id="resViewerOut" href="#" target="_blank" rel="noopener">Open in a new window &#8599;</a><button type="button" class="smallbtn" id="resViewerClose">Close</button></div><iframe id="resViewerFrame" title="Resource viewer" src="about:blank"></iframe><p class="savednote">If the space above stays blank, that site does not allow opening inside another page. Use "Open in a new window" for that one instead.</p></div>';
   h += '<div class="formrow"><input type="text" class="txtin grow" id="resName" placeholder="Name of the resource"><input type="url" class="txtin grow" id="resLink" placeholder="Link (if it has one)"></div>';
   h += '<div class="formrow"><input type="text" class="txtin grow" id="resPages" placeholder="Chapter or pages"><input type="text" class="txtin grow" id="resTopic" placeholder="Topic"></div>';
   h += '<div class="formrow"><input type="text" class="txtin grow" id="resDid" placeholder="What I did with it"><button type="button" class="toolbtn" id="resAdd">Add to learning log</button></div>';
@@ -2320,12 +2327,24 @@ RENDER.resources = function(body){
       if(r.pages) det.push(esc(r.pages));
       if(r.topic) det.push(esc(r.topic));
       if(r.did) det.push(esc(r.did));
-      hh += '<div class="resrow"><div class="g" style="flex:1;font-weight:700">'+esc(r.name)+(r.link ? '<br><a href="'+esc(r.link)+'" target="_blank" rel="noopener" style="color:var(--teal);font-weight:600;font-size:13.5px">'+esc(r.link)+'</a>' : '')+(det.length ? '<br><span style="font-weight:500;font-size:13.5px;color:var(--ink2)">'+det.join(' &middot; ')+'</span>' : '')+(r.when ? '<br><span style="font-weight:500;font-size:12.5px;color:var(--ink2)">Logged '+esc(r.when)+'</span>' : '')+'</div><button type="button" class="smallbtn" data-delres="'+i+'">Remove</button></div>';
+      hh += '<div class="resrow"><div class="g" style="flex:1;font-weight:700">'+esc(r.name)+(r.link ? '<br><button type="button" class="resopen" data-openurl="'+esc(r.link)+'" data-openname="'+esc(r.name)+'">'+esc(r.link)+'</button>' : '')+(det.length ? '<br><span style="font-weight:500;font-size:13.5px;color:var(--ink2)">'+det.join(' &middot; ')+'</span>' : '')+(r.when ? '<br><span style="font-weight:500;font-size:12.5px;color:var(--ink2)">Logged '+esc(r.when)+'</span>' : '')+'</div><button type="button" class="smallbtn" data-delres="'+i+'">Remove</button></div>';
     });
     L.innerHTML = hh;
     var ds = L.querySelectorAll("[data-delres]");
     for(var i=0;i<ds.length;i++){ ds[i].addEventListener("click", function(){ S.resources.splice(Number(this.getAttribute("data-delres")),1); save(); refreshBadges(); draw(); }); }
+    var os = L.querySelectorAll("[data-openurl]");
+    for(var j=0;j<os.length;j++){ os[j].addEventListener("click", function(){ openViewer(this.getAttribute("data-openname"), this.getAttribute("data-openurl")); }); }
   }
+  function openViewer(name, url){
+    $("resViewerTitle").textContent = name || "Resource";
+    $("resViewerOut").href = url;
+    $("resViewerFrame").src = url;
+    var v = $("resViewer"); v.style.display = "";
+    v.scrollIntoView({block:"nearest"});
+  }
+  $("resViewerClose").addEventListener("click", function(){ $("resViewer").style.display = "none"; $("resViewerFrame").src = "about:blank"; });
+  var db = body.querySelectorAll(".dirbox [data-openurl]");
+  for(var k=0;k<db.length;k++){ db[k].addEventListener("click", function(){ openViewer(this.getAttribute("data-openname"), this.getAttribute("data-openurl")); }); }
   draw();
   $("resAdd").addEventListener("click", function(){
     var n = $("resName").value.trim(); if(!n) return;
