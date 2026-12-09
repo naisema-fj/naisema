@@ -514,6 +514,16 @@
   /* ============ PANELS HIDDEN MODE ============ */
   .console.panels-hidden .rail,.console.panels-hidden .bottombar{display:none}
   .console.panels-hidden .maingrid{grid-template-columns:1fr}
+  /* Icons-only's three-column grid (60px 1fr 60px, in its second-pass
+     block below) is set with a MORE specific selector than the rule above,
+     so it used to win even while the panels were hidden: both rails are
+     display:none, grid auto-placement dropped the centre — the only item
+     left — into the first 60px column, and the rest of the width sat
+     empty. That was the "Hide the panels wipes everything" fault (user
+     screenshots, 2026-12-10; her state was Icons only + Plain Black).
+     This selector outranks the icons-only one, so panels-hidden always
+     means one full-width column, in every mode. */
+  html.icons-only .console.panels-hidden .maingrid{grid-template-columns:1fr}
   .showpanels{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:none;
     background:linear-gradient(180deg,#175c54,var(--teal));border:2.5px solid var(--cyan);color:#fff;font-weight:900;
     font-size:17px;border-radius:999px;padding:16px 30px;cursor:pointer;font-family:inherit;
@@ -1240,8 +1250,12 @@
      pointed out she gained no room. Now, in icons-only mode, each rail
      collapses to a narrow strip of small square icon buttons (48px), and
      the centre takes the freed width. Icons+words mode is untouched. The
-     square itself is the tap target. Panels-hidden still wins (its rule
-     has higher specificity), and Maximise hides the rails outright. */
+     square itself is the tap target. Maximise hides the rails outright.
+     Panels-hidden hides the rails too, but NOTE: this block's grid rule
+     is more specific than the panels-hidden grid rule, so panels-hidden
+     carries its own outranking override up in the PANELS HIDDEN MODE
+     block — without it, hiding the panels in icons-only mode dropped
+     the centre into the 60px column (fixed 2026-12-10). */
   html.icons-only:not(.maximised) .maingrid{grid-template-columns:60px minmax(0,1fr) 60px}
   html.icons-only .rail{align-items:center}
   html.icons-only .mod{width:48px;height:48px;min-height:48px;min-width:0;padding:0;flex:0 0 auto}
