@@ -2239,7 +2239,16 @@ function setScene(key){
      ground away. Contain scenes sit over a blurred cover copy of themselves
      (#sceneBack) so the margins are the scene's own colours, never black. */
   var fitContain = !!(SCENES[key] && SCENES[key].fit === "contain");
-  $("sceneImg").style.objectFit = fitContain ? "contain" : "cover";
+  var simg = $("sceneImg");
+  simg.style.objectFit = fitContain ? "contain" : "cover";
+  /* Contain scenes: the picture also sits inside a 5% inset, because the
+     platform's gentle bob zoom (scale 1.07) would otherwise shave a sliver
+     off the picture's top in the tall centre display. With the inset, the
+     whole picture stays inside at every point of the bob. */
+  simg.style.left = fitContain ? "5%" : "";
+  simg.style.top = fitContain ? "5%" : "";
+  simg.style.width = fitContain ? "90%" : "";
+  simg.style.height = fitContain ? "90%" : "";
   var sbk = $("sceneBack");
   if(sbk){ sbk.style.display = fitContain ? "block" : "none"; }
   var sceneLbl = $("sceneMenuLabel"); if(sceneLbl && SCENES[key]){ sceneLbl.textContent = SCENES[key].chip; }
