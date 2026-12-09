@@ -1884,7 +1884,7 @@
 
       <div class="panel" id="panel" role="dialog" aria-modal="false">
         <div class="panel-head"><div><h2 id="panelTitle"></h2><div class="sub" id="panelSub"></div></div>
-        <button class="panel-close" id="panelClose" type="button">Back to the scene</button></div>
+        <button class="panel-close" id="panelClose" type="button">Back to Main menu</button></div>
         <div class="panel-body" id="panelBody"></div>
       </div>
     </div>
@@ -2478,7 +2478,7 @@ function openPanel(id){
   $("panelSub").textContent = PANELS[id].sub;
   $("welcome").style.display = "none";
   $("panel").classList.add("open");
-  /* Song Space has no "Back to the scene" button (the user's call, 2026-12-10):
+  /* Song Space has no "Back to Main menu" button (the user's call, 2026-12-10):
      panelClose is the one shared header button, so it is hidden only while
      Song Space is open. Song Space still closes by tapping its rail button
      again (or Restore, then the rail button, in Maximise). Every other
