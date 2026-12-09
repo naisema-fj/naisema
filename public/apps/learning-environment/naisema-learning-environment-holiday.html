@@ -2108,7 +2108,7 @@ var HINTS = [
 "use strict";
 /* ================= STATE (saved on this device only) ================= */
 var KEY = "naisema-learning-environment-v1";
-var S = {name:"", age:"6-11", skin:"steel", scene:"yard", max:false, icons:false, carer:false,
+var S = {name:"", age:"6-11", skin:"steel", scene:"yard", max:false, icons:false, carer:false, lastChildAge:"6-11",
   journalText:"", journalImg:"", postcardImg:"", savedMessages:[], spotKind:"postcard", noteText:"", spotImg:"", spotPrompt:"",
   resources:[], goals:[], messages:[], counts:{}, signer:"", grid:{}, mapping:{}, identity:{}, familytree:{}, tutor:null, tutoringFile:[], ytSongs:[], quickNotes:[], notePad:"", notePadInk:"", journalAudio:[], scrap26:{text:"", img:"", audio:[]}, scrap611:{text:"", img:"", audio:[]}};
 try{ var saved = JSON.parse(localStorage.getItem(KEY)||"null"); if(saved){ for(var k in S){ if(saved[k]!==undefined) S[k]=saved[k]; } } }catch(e){}
@@ -2121,9 +2121,13 @@ function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} 
    Adult. The mode lasts exactly while the carer panel is open: opening
    any other panel, or closing the panel, ends it (see openPanel /
    closePanel), so the dropdown always shows the view you are in and
-   there is no state with the mode on but the panel unreachable. ---- */
+   there is no state with the mode on but the panel unreachable.
+   S.lastChildAge remembers the children's group the family last used
+   (2-6 or 6-11; 6-11 until one is picked): the carer panel's Read
+   together buttons step back into that group. ---- */
 if(S.age === "carer"){ S.carer = true; }
 if(S.carer){ S.age = "adult"; }
+if(S.age === "2-6" || S.age === "6-11"){ S.lastChildAge = S.age; }
 /* ---- Frames (finalised 2026-12-09): seven options. The Coral Reef
    Hologram is the default for anyone with no saved choice (user decision,
    2026-12-09 evening — it opens on the Coral Reef frame with the Village
@@ -2220,7 +2224,9 @@ $("ageSel").addEventListener("change", function(){
     openPanel("carer");
     return;
   }
-  S.carer = false; S.age = this.value; save(); applyProfile();
+  S.carer = false; S.age = this.value;
+  if(S.age === "2-6" || S.age === "6-11"){ S.lastChildAge = S.age; }
+  save(); applyProfile();
   if(currentPanel === "carer"){ closePanel(); }
   if(currentPanel === "identity"){ RENDER.identity($("panelBody")); }
 });
@@ -4266,7 +4272,7 @@ RENDER.carer = function(body){
   var goalsDone = 0;
   S.goals.forEach(function(g){ if(g.done) goalsDone++; });
 
-  var h = '<p>This is the space for the parent or carer who oversees this family\'s learning — your child\'s progress, the reading record, and how everything fits together, in one place.</p>';
+  var h = '<p>This is your space, as the parent or carer walking alongside your child\'s learning. Here you can see how they\'re going, keep their reading record, and find everything in one place. There\'s no hurry and no set way to do it — a little time together, often, is what helps the language grow.</p>';
 
   h += '<h3 style="color:var(--maroon);margin:18px 0 6px">Family overview</h3>';
   h += '<div class="hintcard">';
@@ -4294,7 +4300,7 @@ RENDER.carer = function(body){
     + '</div>';
 
   h += '<h3 style="color:var(--maroon);margin:18px 0 6px">Working with your child</h3>';
-  h += '<p>Sit together in this space. The learning is made to be shared — talking, asking and listening together, not a child alone with a screen.</p>';
+  h += '<p>Everything here is made to be shared. Sit with your child in their space, talk about what you find, and let the people who hold your family\'s knowledge be part of it.</p>';
   h += '<div class="hintcard">'
     + '<p style="margin:0 0 8px">The <b>Prompt Cards</b> hold a card of talking points for every section.</p>'
     + '<p style="margin:0 0 8px"><b>Elders and family are the sources of family knowledge.</b> <b>Where I\'m From</b> is where it is gathered, and whoever holds a missing piece can fill it in.</p>'
@@ -4303,6 +4309,11 @@ RENDER.carer = function(body){
     + '</div>';
   h += '<div class="navrow" style="justify-content:flex-start;margin:0 0 4px"><button type="button" class="toolbtn" data-openpanel="prompts">Prompt Cards</button><button type="button" class="toolbtn alt" data-openpanel="identity">Where I\'m From</button><button type="button" class="toolbtn alt" data-openpanel="tutors">Tutors</button><button type="button" class="toolbtn alt" data-openpanel="hints">Hints and Tips</button></div>';
 
+  h += '<h3 style="color:var(--maroon);margin:18px 0 6px">Read together</h3>';
+  h += '<p>A parent or carer can open the children\'s material to read it with their child — or to them. The kinship book, the reading stories and the word cards are here, one tap away.</p>';
+  h += '<div class="navrow" style="justify-content:flex-start;margin:0 0 4px"><button type="button" class="toolbtn" data-readtogether="identity">The kinship book</button><button type="button" class="toolbtn alt" data-readtogether="reading">Reading stories</button><button type="button" class="toolbtn alt" data-readtogether="words">Word cards</button></div>';
+  h += '<p class="savednote">These open in your child\'s age group, and the dropdown at the top changes with you. Choose Parent / Carer in the dropdown when you want to come back here.</p>';
+
   h += '<h3 style="color:var(--maroon);margin:18px 0 6px">Questions?</h3>';
   h += '<p>Questions, feedback, IT help and the rest — write to NAISEMA from here.</p>';
   h += '<div class="navrow" style="justify-content:flex-start;margin:0"><button type="button" class="toolbtn" data-openpanel="contact">Contact NAISEMA</button></div>';
@@ -4310,6 +4321,17 @@ RENDER.carer = function(body){
   body.innerHTML = h;
   var bs = body.querySelectorAll("[data-openpanel]");
   for(var i=0;i<bs.length;i++){ bs[i].addEventListener("click", function(){ openPanel(this.getAttribute("data-openpanel")); }); }
+  var rts = body.querySelectorAll("[data-readtogether]");
+  for(var j=0;j<rts.length;j++){ rts[j].addEventListener("click", function(){
+    /* Read together: step into the child's view of the material, in the
+       children's group the family last used (6-11 if none was picked —
+       the kinship book lives in the 2-6 and 6-11 groups). Setting S.age
+       before openPanel means its carer-mode exit saves and shows the
+       child group, so the dropdown afterwards reads as that group. */
+    var g = (S.lastChildAge === "2-6") ? "2-6" : "6-11";
+    S.age = g; S.lastChildAge = g;
+    openPanel(this.getAttribute("data-readtogether"));
+  }); }
 };
 /* ================= HELPER — visible placeholder, not switched on in this file ================= */
 RENDER.helper = function(body){
