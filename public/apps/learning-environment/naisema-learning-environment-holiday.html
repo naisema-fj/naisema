@@ -2304,7 +2304,10 @@ function directoryHTML(){
 /* ================= RESOURCE LOG ================= */
 RENDER.resources = function(body){
   var h = '<p>Your learning things can come from anywhere — a book at home, a video, a song, a page someone sent you. Log them here by name, so everything stays in one place: your place.</p>';
-  h += '<div class="formrow"><input type="text" class="txtin grow" id="resName" placeholder="Name of the resource"><input type="url" class="txtin grow" id="resLink" placeholder="Link (if it has one)"><button type="button" class="toolbtn" id="resAdd">Add it</button></div>';
+  h += '<p>Like the old reading logs, this one keeps more than the name — the chapter or pages you looked at, the topic, and what you did with it.</p>';
+  h += '<div class="formrow"><input type="text" class="txtin grow" id="resName" placeholder="Name of the resource"><input type="url" class="txtin grow" id="resLink" placeholder="Link (if it has one)"></div>';
+  h += '<div class="formrow"><input type="text" class="txtin grow" id="resPages" placeholder="Chapter or pages"><input type="text" class="txtin grow" id="resTopic" placeholder="Topic"></div>';
+  h += '<div class="formrow"><input type="text" class="txtin grow" id="resDid" placeholder="What I did with it"><button type="button" class="toolbtn" id="resAdd">Add to learning log</button></div>';
   h += '<div id="resList"></div>';
   h += directoryHTML();
   body.innerHTML = h;
@@ -2313,7 +2316,11 @@ RENDER.resources = function(body){
     if(!S.resources.length){ L.innerHTML = '<p class="savednote">Nothing logged yet. Add the first thing you are learning from.</p>'; return; }
     var hh = "";
     S.resources.forEach(function(r, i){
-      hh += '<div class="resrow"><div class="g" style="flex:1;font-weight:700">'+esc(r.name)+(r.link ? '<br><a href="'+esc(r.link)+'" target="_blank" rel="noopener" style="color:var(--teal);font-weight:600;font-size:13.5px">'+esc(r.link)+'</a>' : '')+'</div><button type="button" class="smallbtn" data-delres="'+i+'">Remove</button></div>';
+      var det = [];
+      if(r.pages) det.push(esc(r.pages));
+      if(r.topic) det.push(esc(r.topic));
+      if(r.did) det.push(esc(r.did));
+      hh += '<div class="resrow"><div class="g" style="flex:1;font-weight:700">'+esc(r.name)+(r.link ? '<br><a href="'+esc(r.link)+'" target="_blank" rel="noopener" style="color:var(--teal);font-weight:600;font-size:13.5px">'+esc(r.link)+'</a>' : '')+(det.length ? '<br><span style="font-weight:500;font-size:13.5px;color:var(--ink2)">'+det.join(' &middot; ')+'</span>' : '')+(r.when ? '<br><span style="font-weight:500;font-size:12.5px;color:var(--ink2)">Logged '+esc(r.when)+'</span>' : '')+'</div><button type="button" class="smallbtn" data-delres="'+i+'">Remove</button></div>';
     });
     L.innerHTML = hh;
     var ds = L.querySelectorAll("[data-delres]");
@@ -2322,9 +2329,9 @@ RENDER.resources = function(body){
   draw();
   $("resAdd").addEventListener("click", function(){
     var n = $("resName").value.trim(); if(!n) return;
-    S.resources.unshift({name:n, link: $("resLink").value.trim()});
+    S.resources.unshift({name:n, link: $("resLink").value.trim(), pages: $("resPages").value.trim(), topic: $("resTopic").value.trim(), did: $("resDid").value.trim(), when: new Date().toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"})});
     save(); refreshBadges(); draw();
-    $("resName").value = ""; $("resLink").value = "";
+    $("resName").value = ""; $("resLink").value = ""; $("resPages").value = ""; $("resTopic").value = ""; $("resDid").value = "";
   });
 };
 /* ================= LEARNING GOALS ================= */
