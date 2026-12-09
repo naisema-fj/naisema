@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-age="6-11" data-skin="steel">
+<html lang="en" data-age="6-11" data-skin="scifihud">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -573,6 +573,175 @@
   html[data-skin="steel"] .tb .clocksub{color:#26525c}
   html[data-skin="steel"] .mod .s{color:#2c5f69}
 </style>
+<style>
+  /* ===== The six frames (finalised 2026-12-09) =====
+     1 steel     = Coral Reef Hologram (already built above — reef photo frame)
+     2 beach     = Translucent Beach — the frame is sand and lagoon, kept quiet
+     3 rainforest= Rainforest — village green, Fijian birds and bright flowers,
+                   translucent, neon-green accents, high-tech depth
+     4 tealedge  = Thin Teal Edge — plain, no picture frame, solid buttons
+     5 black     = Plain Black — a clean matte black frame band
+     6 scifihud  = Sci-Fi HUD — constructed holographic interface (Avatar map
+                   displays / Avengers command screens), warm amber and FAWN
+                   accents on charcoal — the default frame, "the brown one"
+     Colour rule (user, 2026-12-09): every frame wears colours from its own
+     world; the tech frames use charcoal/neutral, never default blue.
+     Shared layout: a floating dock of small raised icon+word buttons along the
+     bottom, grouped by meaning; "Hide the panels" takes every button away for
+     a clean screen; "Widen the view" slims the frame band so the middle gets
+     the maximum screen. All frames are CSS-built — no new images. */
+
+  /* the frame selector carries longer labels now — let it use the width */
+  select#skinSel{max-width:250px}
+
+  /* ---------- shared: bottom dock + widen ---------- */
+  .dock{display:flex;gap:8px;flex-wrap:wrap;flex:2 1 360px}
+  .dockbtn{flex:1 1 auto;min-width:106px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+  .dockbtn svg{width:16px;height:16px;flex:none}
+  .widenbtn{flex:0 1 168px}
+  @media (max-width:480px){ .dockbtn{min-width:31%;font-size:13px;padding:10px 6px} .widenbtn{flex:1 1 100%} }
+
+  /* ---------- 2. BEACH ---------- */
+  html[data-skin="beach"]{--cyan:#2f8f96;--cyan-dim:#57c4bd;--cyan-deep:#0d5a66;
+    --steel-1:#fffaf0;--steel-2:#f6ecd2;--steel-3:#efdfba;
+    --tb-1:rgba(255,250,238,.92);--tb-2:rgba(243,232,205,.82);
+    --mod-1:rgba(255,250,238,.9);--mod-2:rgba(240,230,203,.8);
+    --frame-ink:#0d3742;--mod-ink:#0d3742;--hud-sub:#2e5f63;--hud-sub2:#27555c;--hud-faint:#4d7f7d;
+    --brand:#0b3038;--brand-sub:#0d6e7d;--field-bg:rgba(255,253,246,.95);--field-ink:#0d3742;
+    --body-1:#e9dcc0;--body-2:#a8dcd2;--hud-sub:#cfe8dd;--hud-sub2:#e6f2e2;--hud-faint:#a9cdc0}
+  html[data-skin="beach"] body{
+    background:radial-gradient(640px 300px at 50% -60px,rgba(255,244,200,.55),rgba(255,244,200,0) 70%),
+      linear-gradient(180deg,#f4e7c6 0%,#e6efcd 22%,#a9ddd2 48%,#79c2ba 72%,#e9dcbc 100%);
+    padding:26px}
+  @media (min-width:1100px){ html[data-skin="beach"] body{padding:40px} }
+  @media (max-width:480px){ html[data-skin="beach"] body{padding:24px} }
+  html[data-skin="beach"] .console{
+    background:linear-gradient(165deg,rgba(12,80,94,.96) 0%,rgba(9,60,74,.97) 55%,rgba(7,44,56,.98) 100%);
+    -webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);
+    border:1.5px solid rgba(240,220,160,.8);
+    box-shadow:0 24px 60px rgba(8,70,80,.3),0 0 34px rgba(87,196,189,.32),inset 0 1px 0 rgba(255,250,230,.85),inset 0 0 26px rgba(140,225,215,.28)}
+  html[data-skin="beach"] .tb{border-color:rgba(47,143,150,.45);
+    box-shadow:0 4px 14px rgba(8,90,100,.1),inset 0 1px 0 rgba(255,255,255,.85)}
+  html[data-skin="beach"] .mod{border-color:rgba(47,143,150,.3)}
+  html[data-skin="beach"] .mod::before{background:#57c4bd}
+  html[data-skin="beach"] .mod.active{border-color:#2f8f96;
+    box-shadow:0 0 14px rgba(87,196,189,.4),inset 0 0 0 1px rgba(87,196,189,.35)}
+  html[data-skin="beach"] .mod.active::before{background:#2f8f96}
+  html[data-skin="beach"] .bbtn{border-color:rgba(47,143,150,.3)}
+  html[data-skin="beach"] .hidebtn{background:linear-gradient(180deg,#fdf3d8,#f0dfb2);color:#0d4a56;border-color:#c9a959}
+  html[data-skin="beach"] .helperbtn{background:linear-gradient(180deg,#fdf3d8,#f0dfb2);color:#0d4a56;border-color:#c9a959}
+  html[data-skin="beach"] .centrehud{background:rgba(255,250,238,.82);border-bottom:1px solid rgba(47,143,150,.55)}
+  html[data-skin="beach"] .centre{box-shadow:0 0 0 2px rgba(87,196,189,.55),0 0 26px rgba(87,196,189,.18),inset 0 0 0 1px rgba(0,0,0,.35)}
+  html[data-skin="beach"] .seam{background:linear-gradient(90deg,transparent,#e8cf8f,transparent);box-shadow:0 0 8px rgba(232,207,143,.7)}
+  html[data-skin="beach"] .profile input::placeholder{color:#5d7f88}
+  /* small print inside beach's light cards: deep lagoon tones, as on the coral skin */
+  html[data-skin="beach"] .tb .lab{color:#46685f}
+  html[data-skin="beach"] .tb .clocksub{color:#33524b}
+  html[data-skin="beach"] .mod .s{color:#3c6058}
+
+  /* ---------- 3. RAINFOREST ---------- */
+  html[data-skin="rainforest"]{--cyan:#4be07a;--cyan-dim:#2c9e57;--cyan-deep:#14532d;
+    --steel-1:#1e3626;--steel-2:#132619;--steel-3:#091a10;
+    --tb-1:#182c1e;--tb-2:#0f1e14;--mod-1:#1a2e20;--mod-2:#101f15;
+    --frame-ink:#ecf7ea;--mod-ink:#ecf7ea;--hud-sub:#a9cba6;--hud-sub2:#c0dabb;--hud-faint:#82a37f;
+    --brand:#ffffff;--brand-sub:#a9e6b0;--field-bg:#0a140d;--field-ink:#ecf7ea;--body-1:#06130b;--body-2:#132b1a}
+  html[data-skin="rainforest"] body{
+    background:
+      radial-gradient(230px 170px at 10% -10px,rgba(255,90,118,.4),rgba(255,90,118,0) 70%),
+      radial-gradient(210px 160px at 90% -6px,rgba(255,140,58,.42),rgba(255,140,58,0) 70%),
+      radial-gradient(250px 180px at 97% 102%,rgba(255,217,77,.34),rgba(255,217,77,0) 70%),
+      radial-gradient(260px 190px at 3% 103%,rgba(255,120,160,.32),rgba(255,120,160,0) 70%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='130' viewBox='0 0 360 130'%3E%3Cg fill='none' stroke='%239fe8b0' stroke-width='3' stroke-linecap='round' opacity='.5'%3E%3Cpath d='M20 46 Q38 28 56 46 Q74 28 92 46'/%3E%3Cpath d='M126 26 Q138 14 150 26 Q162 14 174 26'/%3E%3Cpath d='M232 62 Q246 48 260 62 Q274 48 288 62'/%3E%3Cpath d='M296 22 Q306 12 316 22 Q326 12 336 22'/%3E%3C/g%3E%3C/svg%3E") right top / 360px 130px no-repeat,
+      linear-gradient(160deg,#14351f,#081a10 60%,#051209);
+    padding:26px}
+  @media (min-width:1100px){ html[data-skin="rainforest"] body{padding:40px} }
+  @media (max-width:480px){ html[data-skin="rainforest"] body{padding:24px} }
+  html[data-skin="rainforest"] .console{border:1px solid rgba(75,224,122,.5);
+    box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 30px rgba(75,224,122,.16),inset 0 1px 0 rgba(190,255,205,.14),inset 0 0 22px rgba(75,224,122,.05)}
+  html[data-skin="rainforest"] .centre{box-shadow:0 0 0 2px rgba(75,224,122,.5),0 0 26px rgba(75,224,122,.18),inset 0 0 0 1px rgba(0,0,0,.6)}
+  html[data-skin="rainforest"] .hidebtn{background:linear-gradient(180deg,#14402a,#0c2817);color:#dffce9;border-color:var(--cyan)}
+  html[data-skin="rainforest"] .helperbtn{background:linear-gradient(180deg,#14402a,#0c2817);color:#dffce9;border-color:var(--cyan)}
+
+  /* ---------- 4. THIN TEAL EDGE (plain) ---------- */
+  html[data-skin="tealedge"]{--cyan:#14665e;--cyan-dim:#2c7d74;--cyan-deep:#0d4a44;
+    --steel-1:#fffdf4;--steel-2:#fdf8ea;--steel-3:#f7f1de;
+    --tb-1:#fffdf4;--tb-2:#f7f1de;--mod-1:#ffffff;--mod-2:#f9f4e4;
+    --frame-ink:#1d2422;--mod-ink:#1d2422;--hud-sub:#4c5a55;--hud-sub2:#42524c;--hud-faint:#71827b;
+    --brand:#123f3a;--brand-sub:#14665e;--field-bg:#ffffff;--field-ink:#1d2422;--body-1:#f3ecd9;--body-2:#f3ecd9}
+  html[data-skin="tealedge"] body{background:#f3ecd9;padding:10px}
+  @media (min-width:1100px){ html[data-skin="tealedge"] body{padding:16px} }
+  html[data-skin="tealedge"] .console{background:#fffdf4;border:2px solid #14665e;border-radius:18px;
+    box-shadow:0 12px 30px rgba(20,60,55,.16)}
+  html[data-skin="tealedge"] .tb,html[data-skin="tealedge"] .mod,html[data-skin="tealedge"] .bbtn{
+    clip-path:none;box-shadow:none;border:1px solid rgba(20,102,94,.45)}
+  html[data-skin="tealedge"] .mod::before{background:#b9cdc9}
+  html[data-skin="tealedge"] .mod.active{border-color:#14665e;box-shadow:0 0 0 1px #14665e}
+  html[data-skin="tealedge"] .mod.active::before{background:#14665e}
+  html[data-skin="tealedge"] .hidebtn{background:#14665e;color:#fffdf4;border-color:#0d4a44}
+  html[data-skin="tealedge"] .helperbtn{background:#14665e;color:#fffdf4;border-color:#0d4a44}
+  html[data-skin="tealedge"] .centrehud{background:#f7f1de;border-bottom:1px solid rgba(20,102,94,.5)}
+  html[data-skin="tealedge"] .centre{box-shadow:0 0 0 2px rgba(20,102,94,.55),inset 0 0 0 1px rgba(0,0,0,.15)}
+  html[data-skin="tealedge"] .scenewrap::before,html[data-skin="tealedge"] .scenewrap::after{display:none}
+  html[data-skin="tealedge"] .platform{box-shadow:0 10px 22px rgba(20,40,35,.28),inset 0 0 0 2px rgba(20,102,94,.6)}
+  html[data-skin="tealedge"] .platform::after{display:none}
+  html[data-skin="tealedge"] .clock{color:#14665e;text-shadow:none}
+  html[data-skin="tealedge"] .seam{background:linear-gradient(90deg,transparent,rgba(20,102,94,.6),transparent);box-shadow:none}
+  html[data-skin="tealedge"] .avatar{box-shadow:none}
+
+  /* ---------- 5. PLAIN BLACK ---------- */
+  html[data-skin="black"]{--cyan:#d9cfb6;--cyan-dim:#9c927c;--cyan-deep:#4c463a;
+    --steel-1:#181818;--steel-2:#101010;--steel-3:#060606;
+    --tb-1:#171717;--tb-2:#0d0d0d;--mod-1:#191919;--mod-2:#0e0e0e;
+    --frame-ink:#f1ebdb;--mod-ink:#f1ebdb;--hud-sub:#a79d88;--hud-sub2:#c0b7a1;--hud-faint:#877f6d;
+    --brand:#ffffff;--brand-sub:#d5cbaf;--field-bg:#0a0a0a;--field-ink:#f1ebdb;--body-1:#000000;--body-2:#0b0b0b}
+  html[data-skin="black"] body{background:#000000;padding:26px}
+  @media (min-width:1100px){ html[data-skin="black"] body{padding:40px} }
+  @media (max-width:480px){ html[data-skin="black"] body{padding:24px} }
+  html[data-skin="black"] .console{border:1px solid #2c2c2c;box-shadow:0 24px 54px rgba(0,0,0,.85)}
+  html[data-skin="black"] .centre{box-shadow:0 0 0 2px rgba(217,207,182,.4),0 0 22px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.6)}
+  html[data-skin="black"] .hidebtn{background:linear-gradient(180deg,#232323,#131313);color:#f1ebdb;border-color:#4c463a}
+  html[data-skin="black"] .helperbtn{background:linear-gradient(180deg,#232323,#131313);color:#f1ebdb;border-color:#4c463a}
+  html[data-skin="black"] .seam{opacity:.35}
+
+  /* ---------- 6. SCI-FI HUD (amber and fawn — the default) ---------- */
+  html[data-skin="scifihud"]{--cyan:#e8a33d;--cyan-dim:#bd8430;--cyan-deep:#7a5518;
+    --steel-1:#2b251c;--steel-2:#1c1712;--steel-3:#110e09;
+    --tb-1:#2e2820;--tb-2:#1a1611;--mod-1:#302a21;--mod-2:#1d1913;
+    --frame-ink:#f6edd8;--mod-ink:#f6edd8;--hud-sub:#cdbb96;--hud-sub2:#ddcda9;--hud-faint:#a38f66;
+    --brand:#fff8ea;--brand-sub:#e6cb90;--field-bg:#16120d;--field-ink:#f6edd8;--body-1:#100d0a;--body-2:#1f1a13}
+  html[data-skin="scifihud"] body{
+    background:
+      repeating-linear-gradient(45deg,rgba(232,163,61,.05) 0 2px,transparent 2px 26px),
+      repeating-linear-gradient(-45deg,rgba(200,168,126,.04) 0 2px,transparent 2px 26px),
+      linear-gradient(160deg,#1c1813,#0d0b09 65%);
+    padding:26px}
+  @media (min-width:1100px){ html[data-skin="scifihud"] body{padding:40px} }
+  @media (max-width:480px){ html[data-skin="scifihud"] body{padding:24px} }
+  html[data-skin="scifihud"] .console{border:1.5px solid rgba(232,163,61,.75);
+    box-shadow:0 30px 64px rgba(0,0,0,.62),0 0 30px rgba(232,163,61,.2),inset 0 0 0 1px rgba(200,168,126,.35),inset 0 0 26px rgba(232,163,61,.07)}
+  html[data-skin="scifihud"] .console::before{content:"";position:absolute;top:-7px;left:-7px;width:52px;height:52px;
+    border-top:3px solid #e8a33d;border-left:3px solid #e8a33d;border-top-left-radius:14px;pointer-events:none}
+  html[data-skin="scifihud"] .console::after{content:"";position:absolute;bottom:-7px;right:-7px;width:52px;height:52px;
+    border-bottom:3px solid #e8a33d;border-right:3px solid #e8a33d;border-bottom-right-radius:14px;pointer-events:none}
+  html[data-skin="scifihud"] .tb{border-color:rgba(232,163,61,.35)}
+  html[data-skin="scifihud"] .mod{border-color:rgba(232,163,61,.28)}
+  html[data-skin="scifihud"] .mod.active{border-color:var(--cyan);
+    box-shadow:0 0 14px rgba(232,163,61,.35),inset 0 0 0 1px rgba(232,163,61,.4)}
+  html[data-skin="scifihud"] .bbtn{border-color:rgba(232,163,61,.3)}
+  html[data-skin="scifihud"] .hidebtn{background:linear-gradient(180deg,#3a2c13,#231a0b);color:#f7dc9f;border-color:var(--cyan)}
+  html[data-skin="scifihud"] .helperbtn{background:linear-gradient(180deg,#3a2c13,#231a0b);color:#f7dc9f;border-color:var(--cyan)}
+  html[data-skin="scifihud"] .clock{text-shadow:0 0 14px rgba(232,163,61,.35)}
+  html[data-skin="scifihud"] .centre{box-shadow:0 0 0 2px rgba(232,163,61,.55),0 0 26px rgba(232,163,61,.18),inset 0 0 0 1px rgba(0,0,0,.6)}
+  html[data-skin="scifihud"] .centrehud{background:rgba(24,19,12,.6);border-bottom:1px solid rgba(232,163,61,.4)}
+
+  /* footline heading on the dark-console frames: light, so it can be read
+     (the frame-ink colour is dark there because the cards are light) */
+  html[data-skin="steel"] .footline b,html[data-skin="beach"] .footline b{color:#eaf6f4}
+
+  /* ---------- widen the view: frame band slims, middle takes the screen ---------- */
+  html.frame-wide body{padding:6px}
+  html.frame-wide .console{max-width:100%}
+</style>
 </head>
 <body>
 <div class="console" id="console">
@@ -588,17 +757,14 @@
         <option value="12-18">12 to 18 years</option>
         <option value="adult">Adult</option>
       </select></div></div>
-    <div class="tb"><div><div class="lab">Frame colour</div>
-      <select class="hudsel" id="skinSel" aria-label="Choose the frame colour">
-        <option value="steel">Hologram HUD</option>
-        <option value="lagoon">Lagoon</option>
-        <option value="deepsea">Deep sea</option>
-        <option value="night">Night reef</option>
-        
-        <option value="maroon">Maroon woven</option>
-        <option value="sand">Lagoon shallows</option>
-        <option value="charcoal">Charcoal reef</option>
-        <option value="artwall">Art Wall</option>
+    <div class="tb"><div><div class="lab">Frame</div>
+      <select class="hudsel" id="skinSel" aria-label="Choose the frame">
+        <option value="scifihud">Sci-Fi HUD — amber and fawn</option>
+        <option value="steel">Coral Reef Hologram</option>
+        <option value="beach">Beach — sand and lagoon</option>
+        <option value="rainforest">Rainforest — birds and flowers</option>
+        <option value="tealedge">Thin Teal Edge — plain</option>
+        <option value="black">Plain Black</option>
       </select></div></div>
     <div class="tb profile">
       <div class="avatar" id="avatarInit">?</div>
@@ -673,6 +839,13 @@
   </div>
 
   <div class="bottombar">
+    <div class="dock" role="navigation" aria-label="Quick buttons">
+      <button class="bbtn dockbtn" data-panel="reading" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4a1 1 0 0 1 1-1h13v16H6a1 1 0 0 0-1 1z"/><path d="M5 20a1 1 0 0 1 1-1h13"/></svg>Reading</button>
+      <button class="bbtn dockbtn" data-panel="words" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 6V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-2"/></svg>Word Cards</button>
+      <button class="bbtn dockbtn" data-panel="games" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/></svg>Games</button>
+      <button class="bbtn dockbtn" data-panel="journal" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg>My Journal</button>
+      <button class="bbtn dockbtn" data-panel="identity" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/></svg>Where I&rsquo;m From</button>
+    </div>
     <div class="scenedd" id="sceneDropdown">
       <button class="bbtn scenebtn" id="sceneMenuBtn" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="sceneMenuLabel">The Village Yard</span><span class="scene-caret" aria-hidden="true">▾</span></button>
       <div class="scenemenu" id="sceneMenu" role="listbox" aria-label="Choose a scene" hidden>
@@ -685,6 +858,7 @@
         <button class="sceneopt" data-scene-choice="reef" type="button" role="option">Coral Reef — From Above</button>
       </div>
     </div>
+    <button class="bbtn widenbtn" id="widenBtn" type="button" aria-pressed="false">Widen the view</button>
   </div>
 
   <p class="footline"><b>NAISEMA Learning Environment.</b> Everything in this file works on this device, and your work is saved in this browser, on this device only. Sign-in and family messages from other people's phones will connect here when the full NAISEMA registration opens. Mai vei keda, kivei keda — from us, for us.</p>
@@ -770,11 +944,24 @@ var HINTS = [
 "use strict";
 /* ================= STATE (saved on this device only) ================= */
 var KEY = "naisema-learning-environment-v1";
-var S = {name:"", age:"6-11", skin:"steel", scene:"yard",
+var S = {name:"", age:"6-11", skin:"scifihud", scene:"yard", wide:false,
   journalText:"", journalImg:"", postcardImg:"",
   resources:[], goals:[], messages:[], counts:{}, signer:"", grid:{}, mapping:{}, identity:{}, familytree:{}, tutor:null, tutoringFile:[]};
 try{ var saved = JSON.parse(localStorage.getItem(KEY)||"null"); if(saved){ for(var k in S){ if(saved[k]!==undefined) S[k]=saved[k]; } } }catch(e){}
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+/* ---- Frames (finalised 2026-12-09): six options. The Sci-Fi HUD (amber and
+   fawn — "the brown one") is the default for anyone with no saved choice.
+   Older saved frame values are carried onto the nearest new frame, so a
+   family's saved choice is still respected and nothing breaks. ---- */
+var SKIN_OK = {scifihud:1, steel:1, beach:1, rainforest:1, tealedge:1, black:1};
+var SKIN_MAP = {lagoon:"steel", deepsea:"steel", night:"rainforest", maroon:"steel", sand:"beach", charcoal:"black", artwall:"steel"};
+function normSkin(v){ if(SKIN_OK[v]) return v; if(SKIN_MAP[v]) return SKIN_MAP[v]; return "scifihud"; }
+S.skin = normSkin(S.skin);
+function applyWide(){
+  document.documentElement.classList.toggle("frame-wide", !!S.wide);
+  var b = $("widenBtn");
+  if(b){ b.setAttribute("aria-pressed", S.wide ? "true" : "false"); b.textContent = S.wide ? "Slim the frame" : "Widen the view"; }
+}
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function $(id){ return document.getElementById(id); }
 
@@ -859,6 +1046,7 @@ document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ closeS
 
 /* ================= HIDE / SHOW PANELS ================= */
 $("hideBtn").addEventListener("click", function(){ $("console").classList.add("panels-hidden"); });
+$("widenBtn").addEventListener("click", function(){ S.wide = !S.wide; save(); applyWide(); });
 $("showBtn").addEventListener("click", function(){ $("console").classList.remove("panels-hidden"); });
 
 /* ================= PANEL SYSTEM ================= */
@@ -1874,7 +2062,7 @@ RENDER.identity = function(body){
   bindKinship(body);
 };
 /* ================= INIT ================= */
-applyProfile();
+applyProfile(); applyWide();
 setScene(S.scene || "yard");
 refreshBadges();
 </script>
