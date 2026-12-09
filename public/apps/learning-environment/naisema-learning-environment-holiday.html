@@ -734,6 +734,236 @@
   html[data-skin="scifihud"] .centre{box-shadow:0 0 0 2px rgba(232,163,61,.55),0 0 26px rgba(232,163,61,.18),inset 0 0 0 1px rgba(0,0,0,.6)}
   html[data-skin="scifihud"] .centrehud{background:rgba(24,19,12,.6);border-bottom:1px solid rgba(232,163,61,.4)}
 
+  /* ===== Sci-Fi HUD detail pass (2026-12-09, from the user's reference
+     photo: a LEGO Star Wars episode-select holographic panel) — the DETAIL
+     and EFFECT of that panel, in amber and fawn, never blue:
+       · a lit, GLOWING RIM — a bright amber edge with a halo outside it
+         and a soft inner line, so panels look switched on, not printed;
+       · a NOTCHED CORNER — the top-right corner cut away on the diagonal;
+       · a TABBED HEADER STRIP — a dark strip across the top of the panel
+         with the title in spaced amber capitals and an angled amber badge
+         cell at its right end (here, the Back button sits in that cell);
+       · panels FLOAT over the scene on a deep soft shadow.
+     Pure CSS — no images added, file size unchanged in practice. ===== */
+
+  /* the console itself: a lit rim with a halo */
+  html[data-skin="scifihud"] .console{border:2px solid rgba(246,197,106,.95);
+    box-shadow:0 30px 64px rgba(0,0,0,.62),
+      0 0 18px rgba(232,163,61,.45),
+      0 0 55px rgba(232,163,61,.28),
+      0 0 130px rgba(232,163,61,.12),
+      inset 0 1px 0 rgba(255,238,200,.5),
+      inset 0 0 0 1px rgba(20,14,6,.55),
+      inset 0 0 34px rgba(232,163,61,.10)}
+  html[data-skin="scifihud"] .console::before,
+  html[data-skin="scifihud"] .console::after{filter:drop-shadow(0 0 7px rgba(232,163,61,.85))}
+
+  /* notched corners on the HUD blocks and buttons: small cut top-left,
+     the reference's big diagonal notch top-right, small cut bottom-right */
+  html[data-skin="scifihud"] .tb,
+  html[data-skin="scifihud"] .mod,
+  html[data-skin="scifihud"] .bbtn{
+    clip-path:polygon(9px 0,calc(100% - 17px) 0,100% 17px,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+  html[data-skin="scifihud"] .tb,
+  html[data-skin="scifihud"] .mod,
+  html[data-skin="scifihud"] .bbtn{filter:drop-shadow(0 3px 8px rgba(0,0,0,.45))}
+  html[data-skin="scifihud"] .mod{border-color:rgba(232,163,61,.45)}
+  html[data-skin="scifihud"] .mod.active{filter:drop-shadow(0 0 9px rgba(232,163,61,.55));
+    box-shadow:inset 0 0 0 1px rgba(232,163,61,.4)}
+  html[data-skin="scifihud"] .hidebtn,
+  html[data-skin="scifihud"] .helperbtn{
+    clip-path:polygon(9px 0,calc(100% - 15px) 0,100% 15px,100% 100%,0 100%,0 9px);border-radius:0}
+  html[data-skin="scifihud"] .hidebtn:hover,
+  html[data-skin="scifihud"] .helperbtn:hover{box-shadow:0 0 18px rgba(232,163,61,.55)}
+  html[data-skin="scifihud"] .avatar{box-shadow:0 0 14px rgba(232,163,61,.5)}
+
+  /* the seam becomes a segmented readout strip — little lit ticks */
+  html[data-skin="scifihud"] .seam{height:3px;opacity:.85;
+    background:repeating-linear-gradient(90deg,rgba(232,163,61,.95) 0 16px,rgba(232,163,61,.10) 16px 30px);
+    box-shadow:0 0 10px rgba(232,163,61,.5)}
+
+  /* the scene's own header strip and rim, lit the same way */
+  html[data-skin="scifihud"] .centrehud{
+    background:linear-gradient(180deg,rgba(58,44,19,.88),rgba(30,22,11,.88));
+    border-bottom:2px solid rgba(232,163,61,.65);
+    box-shadow:0 2px 12px rgba(232,163,61,.25)}
+  html[data-skin="scifihud"] .centre{
+    box-shadow:0 0 0 2px rgba(246,197,106,.85),
+      0 0 30px rgba(232,163,61,.35),
+      0 0 80px rgba(232,163,61,.14),
+      inset 0 0 0 1px rgba(0,0,0,.6)}
+  html[data-skin="scifihud"] .bracket{filter:drop-shadow(0 0 8px rgba(232,163,61,.9))}
+
+  /* the welcome card floating over the scene: lit rim, notched corner,
+     glow carried by drop-shadow so it follows the notch shape */
+  html[data-skin="scifihud"] .welcome{
+    border:2px solid rgba(246,197,106,.9);
+    clip-path:polygon(14px 0,calc(100% - 26px) 0,100% 26px,100% 100%,0 100%,0 14px);
+    filter:drop-shadow(0 0 20px rgba(232,163,61,.45)) drop-shadow(0 22px 34px rgba(0,0,0,.55))}
+
+  /* ===== the panels: glowing rim, tabbed header strip, angled badge ===== */
+  html[data-skin="scifihud"] .panel{
+    border:2px solid rgba(246,197,106,.9);
+    box-shadow:0 24px 60px rgba(0,0,0,.55),
+      0 0 22px rgba(232,163,61,.40),
+      0 0 70px rgba(232,163,61,.16),
+      inset 0 0 0 1px rgba(20,14,6,.35)}
+  html[data-skin="scifihud"] .panel-head{
+    background:linear-gradient(180deg,#3a2c13,#241a0b);
+    border-bottom:2px solid #e8a33d;
+    box-shadow:0 2px 14px rgba(232,163,61,.35),inset 0 1px 0 rgba(255,238,200,.35)}
+  html[data-skin="scifihud"] .panel-head h2{color:#f7dc9f;font-size:17px;
+    letter-spacing:.14em;text-transform:uppercase;
+    text-shadow:0 0 12px rgba(232,163,61,.35)}
+  html[data-skin="scifihud"] .panel-head .sub{color:#cdbb96}
+  /* the Back button sits in the strip's angled amber badge cell */
+  html[data-skin="scifihud"] .panel-close{
+    background:linear-gradient(180deg,#f0b95a,#cf8f27);color:#241a0b;
+    border-radius:0;font-size:14px;letter-spacing:.06em;
+    clip-path:polygon(16px 0,100% 0,100% 100%,0 100%);
+    margin:-13px -18px -13px auto;padding:9px 16px 9px 32px;
+    box-shadow:inset 0 1px 0 rgba(255,244,214,.8)}
+  html[data-skin="scifihud"] .panel-close:hover{background:linear-gradient(180deg,#ffc76e,#dda133)}
+
+  /* the scene menu floats the same way */
+  html[data-skin="scifihud"] .scenemenu{border:2px solid rgba(246,197,106,.85);
+    box-shadow:0 18px 40px rgba(0,0,0,.5),0 0 22px rgba(232,163,61,.35)}
+
+  /* ---------- 7. GALAXY (added 2026-12-09, at the user's direction) ----------
+     A starfield as the frame surround: deep space tones and stars, and the
+     village scene riding on a hovering platform in space — a soft starlight
+     glow beneath the platform and small floating platforms at the scene's
+     sides, like the side platforms in the user's reference photo. It uses
+     the Sci-Fi HUD's detail language (glowing rims, notched corners,
+     tabbed header strip) in the galaxy's own colours — deep space with
+     starlight accents, per the colour rule. An option, never the default.
+     CSS only: the stars are layered radial-gradient dots, no images. */
+  html[data-skin="galaxy"]{--cyan:#d7e0ff;--cyan-dim:#93a7e8;--cyan-deep:#46549c;
+    --steel-1:#171e3d;--steel-2:#0c1126;--steel-3:#05070f;
+    --tb-1:#1a2142;--tb-2:#0d1226;--mod-1:#1c2447;--mod-2:#10162e;
+    --frame-ink:#f0f3ff;--mod-ink:#f0f3ff;--hud-sub:#b3bfea;--hud-sub2:#ccd6ff;--hud-faint:#8b98cc;
+    --brand:#ffffff;--brand-sub:#c3cfff;--field-bg:#0a0e22;--field-ink:#f0f3ff;--body-1:#04060e;--body-2:#0d1330}
+  html[data-skin="galaxy"] body{
+    background:
+      radial-gradient(560px 300px at 82% -40px,rgba(124,93,250,.28),rgba(124,93,250,0) 70%),
+      radial-gradient(700px 380px at 8% 108%,rgba(64,120,255,.20),rgba(64,120,255,0) 70%),
+      radial-gradient(circle,rgba(255,255,255,.95) 1px,transparent 1.6px),
+      radial-gradient(circle,rgba(200,214,255,.8) 1px,transparent 1.6px),
+      radial-gradient(circle,rgba(255,255,255,.55) 1.5px,transparent 2.2px),
+      linear-gradient(165deg,#0a0f24,#04060e 70%);
+    background-size:auto,auto,137px 137px,211px 211px,307px 307px,auto;
+    background-position:0 0,0 0,12px 20px,64px 90px,140px 30px,0 0;
+    padding:26px}
+  @media (min-width:1100px){ html[data-skin="galaxy"] body{padding:40px} }
+  @media (max-width:480px){ html[data-skin="galaxy"] body{padding:24px} }
+  html[data-skin="galaxy"] .console{
+    background:
+      radial-gradient(circle,rgba(255,255,255,.5) 1px,transparent 1.5px),
+      radial-gradient(circle,rgba(200,214,255,.38) 1px,transparent 1.5px),
+      linear-gradient(165deg,rgba(23,30,61,.97) 0%,rgba(12,17,38,.98) 55%,rgba(5,7,15,.99) 100%);
+    background-size:173px 173px,251px 251px,auto;
+    background-position:34px 48px,110px 12px,0 0;
+    border:2px solid rgba(215,224,255,.9);
+    box-shadow:0 30px 64px rgba(0,0,0,.7),
+      0 0 18px rgba(150,170,255,.4),
+      0 0 55px rgba(124,93,250,.3),
+      0 0 130px rgba(124,93,250,.14),
+      inset 0 1px 0 rgba(255,255,255,.4),
+      inset 0 0 0 1px rgba(2,4,12,.6),
+      inset 0 0 34px rgba(150,170,255,.08)}
+  html[data-skin="galaxy"] .console::before{content:"";position:absolute;top:-7px;left:-7px;width:52px;height:52px;
+    border-top:3px solid #d7e0ff;border-left:3px solid #d7e0ff;border-top-left-radius:14px;pointer-events:none;
+    filter:drop-shadow(0 0 7px rgba(150,170,255,.85))}
+  html[data-skin="galaxy"] .console::after{content:"";position:absolute;bottom:-7px;right:-7px;width:52px;height:52px;
+    border-bottom:3px solid #d7e0ff;border-right:3px solid #d7e0ff;border-bottom-right-radius:14px;pointer-events:none;
+    filter:drop-shadow(0 0 7px rgba(150,170,255,.85))}
+  /* the same notched corners and lit edges as the Sci-Fi HUD, in starlight */
+  html[data-skin="galaxy"] .tb,
+  html[data-skin="galaxy"] .mod,
+  html[data-skin="galaxy"] .bbtn{
+    clip-path:polygon(9px 0,calc(100% - 17px) 0,100% 17px,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);
+    filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
+  html[data-skin="galaxy"] .tb{border-color:rgba(147,167,232,.4)}
+  html[data-skin="galaxy"] .mod{border-color:rgba(147,167,232,.45)}
+  html[data-skin="galaxy"] .mod.active{border-color:var(--cyan);
+    filter:drop-shadow(0 0 9px rgba(150,170,255,.55));
+    box-shadow:inset 0 0 0 1px rgba(215,224,255,.4)}
+  html[data-skin="galaxy"] .bbtn{border-color:rgba(147,167,232,.4)}
+  html[data-skin="galaxy"] .hidebtn,
+  html[data-skin="galaxy"] .helperbtn{
+    background:linear-gradient(180deg,#232c58,#121830);color:#e6ebff;border-color:var(--cyan);
+    clip-path:polygon(9px 0,calc(100% - 15px) 0,100% 15px,100% 100%,0 100%,0 9px);border-radius:0}
+  html[data-skin="galaxy"] .hidebtn:hover,
+  html[data-skin="galaxy"] .helperbtn:hover{box-shadow:0 0 18px rgba(150,170,255,.55)}
+  html[data-skin="galaxy"] .avatar{box-shadow:0 0 14px rgba(150,170,255,.55)}
+  html[data-skin="galaxy"] .clock{text-shadow:0 0 14px rgba(150,170,255,.45)}
+  html[data-skin="galaxy"] .seam{height:3px;opacity:.85;
+    background:repeating-linear-gradient(90deg,rgba(215,224,255,.95) 0 16px,rgba(150,170,255,.12) 16px 30px);
+    box-shadow:0 0 10px rgba(150,170,255,.5)}
+  html[data-skin="galaxy"] .centrehud{
+    background:linear-gradient(180deg,rgba(35,44,88,.88),rgba(13,18,38,.88));
+    border-bottom:2px solid rgba(215,224,255,.6);
+    box-shadow:0 2px 12px rgba(150,170,255,.25)}
+  html[data-skin="galaxy"] .centre{
+    box-shadow:0 0 0 2px rgba(215,224,255,.8),
+      0 0 30px rgba(150,170,255,.35),
+      0 0 80px rgba(124,93,250,.2),
+      inset 0 0 0 1px rgba(0,0,0,.6)}
+  html[data-skin="galaxy"] .bracket{filter:drop-shadow(0 0 8px rgba(150,170,255,.9))}
+  /* the village rides a hovering platform: starlight glow beneath it */
+  html[data-skin="galaxy"] .platform{
+    box-shadow:0 34px 48px -12px rgba(2,4,12,.75),0 12px 22px rgba(4,6,18,.5),
+      0 0 26px rgba(150,170,255,.45),
+      inset 0 0 0 2px rgba(215,224,255,.8),
+      inset 0 4px 10px rgba(0,0,0,.3),inset 0 -8px 14px rgba(20,16,60,.45)}
+  html[data-skin="galaxy"] .platshadow{
+    background:radial-gradient(ellipse at center,rgba(148,168,255,.55),rgba(124,93,250,.25) 55%,rgba(124,93,250,0) 75%)}
+  /* small floating platforms at the scene's sides, like the reference photo */
+  html[data-skin="galaxy"] .scenewrap::before{
+    inset:auto;left:-12px;top:16%;width:78px;height:64%;
+    border-radius:14px;border:2px solid rgba(215,224,255,.85);opacity:.95;
+    background:linear-gradient(160deg,rgba(38,48,96,.92),rgba(10,14,34,.94));
+    box-shadow:0 18px 30px rgba(0,0,0,.55),0 0 18px rgba(150,170,255,.5),inset 0 1px 0 rgba(255,255,255,.35);
+    transform:rotate(-2deg);animation:galfloat 8s ease-in-out infinite}
+  html[data-skin="galaxy"] .scenewrap::after{
+    inset:auto;right:-12px;top:30%;width:66px;height:56%;
+    border-radius:14px;border:2px solid rgba(215,224,255,.8);opacity:.9;
+    background:linear-gradient(200deg,rgba(38,48,96,.92),rgba(10,14,34,.94));
+    box-shadow:0 18px 30px rgba(0,0,0,.55),0 0 18px rgba(150,170,255,.45),inset 0 1px 0 rgba(255,255,255,.3);
+    transform:rotate(2deg);animation:galfloat 9s ease-in-out -4s infinite}
+  @keyframes galfloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(-2deg)}}
+  @media (prefers-reduced-motion: reduce){
+    html[data-skin="galaxy"] .scenewrap::before,
+    html[data-skin="galaxy"] .scenewrap::after{animation:none} }
+  /* the welcome card and the panels: lit rim, notch, tabbed strip, badge cell */
+  html[data-skin="galaxy"] .welcome{
+    border:2px solid rgba(215,224,255,.9);
+    clip-path:polygon(14px 0,calc(100% - 26px) 0,100% 26px,100% 100%,0 100%,0 14px);
+    filter:drop-shadow(0 0 20px rgba(150,170,255,.45)) drop-shadow(0 22px 34px rgba(0,0,0,.6))}
+  html[data-skin="galaxy"] .panel{
+    border:2px solid rgba(215,224,255,.9);
+    box-shadow:0 24px 60px rgba(0,0,0,.6),
+      0 0 22px rgba(150,170,255,.4),
+      0 0 70px rgba(124,93,250,.2),
+      inset 0 0 0 1px rgba(2,4,12,.4)}
+  html[data-skin="galaxy"] .panel-head{
+    background:linear-gradient(180deg,#232c58,#121830);
+    border-bottom:2px solid #d7e0ff;
+    box-shadow:0 2px 14px rgba(150,170,255,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+  html[data-skin="galaxy"] .panel-head h2{color:#eef1ff;font-size:17px;
+    letter-spacing:.14em;text-transform:uppercase;
+    text-shadow:0 0 12px rgba(150,170,255,.4)}
+  html[data-skin="galaxy"] .panel-head .sub{color:#b3bfea}
+  html[data-skin="galaxy"] .panel-close{
+    background:linear-gradient(180deg,#e8edff,#aebdf5);color:#121830;
+    border-radius:0;font-size:14px;letter-spacing:.06em;
+    clip-path:polygon(16px 0,100% 0,100% 100%,0 100%);
+    margin:-13px -18px -13px auto;padding:9px 16px 9px 32px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.85)}
+  html[data-skin="galaxy"] .panel-close:hover{background:linear-gradient(180deg,#ffffff,#c3cfff)}
+  html[data-skin="galaxy"] .scenemenu{border:2px solid rgba(215,224,255,.85);
+    box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 22px rgba(150,170,255,.35)}
+
   /* footline heading on the dark-console frames: light, so it can be read
      (the frame-ink colour is dark there because the cards are light) */
   html[data-skin="steel"] .footline b,html[data-skin="beach"] .footline b{color:#eaf6f4}
@@ -765,6 +995,7 @@
         <option value="rainforest">Rainforest — birds and flowers</option>
         <option value="tealedge">Thin Teal Edge — plain</option>
         <option value="black">Plain Black</option>
+        <option value="galaxy">Galaxy — stars and deep space</option>
       </select></div></div>
     <div class="tb profile">
       <div class="avatar" id="avatarInit">?</div>
@@ -953,7 +1184,7 @@ function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} 
    fawn — "the brown one") is the default for anyone with no saved choice.
    Older saved frame values are carried onto the nearest new frame, so a
    family's saved choice is still respected and nothing breaks. ---- */
-var SKIN_OK = {scifihud:1, steel:1, beach:1, rainforest:1, tealedge:1, black:1};
+var SKIN_OK = {scifihud:1, steel:1, beach:1, rainforest:1, tealedge:1, black:1, galaxy:1};
 var SKIN_MAP = {lagoon:"steel", deepsea:"steel", night:"rainforest", maroon:"steel", sand:"beach", charcoal:"black", artwall:"steel"};
 function normSkin(v){ if(SKIN_OK[v]) return v; if(SKIN_MAP[v]) return SKIN_MAP[v]; return "scifihud"; }
 S.skin = normSkin(S.skin);
