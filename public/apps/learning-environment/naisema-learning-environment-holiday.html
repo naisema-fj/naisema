@@ -1517,6 +1517,11 @@
     padding:5.2cqw 6cqw 6.5cqw;
   }
 .kb-stage .kb-face.kb-on{ visibility:visible; display:flex; pointer-events:auto; }
+.kb-stage .kb-fit{
+    display:flex; flex-direction:column; height:100%; width:100%;
+    justify-content:inherit; align-items:inherit; gap:inherit;
+    transform-origin:top center;
+  }
 .kb-stage .kb-face.kb-back{
     transform:rotateY(180deg);
     border-radius:16px 10px 10px 16px;
@@ -4711,10 +4716,62 @@ var KB_CIRCLES = {
       think: "Think about it: Your Yavusa holds your kau, manumanu and ika. Do you know yours yet?"
     }
   };
+/* Fit-to-page (2026-12-10): several book pages carry more content than
+   the fixed page height holds, and the faces' overflow:hidden was
+   clipping the bottom of those pages (e.g. the dashed totem note on
+   page 9). bindKinshipBook gathers each in-flow page's children into a
+   .kb-fit wrapper; this measures the wrapper and, only when it
+   overflows, scales it down just enough for the whole page to sit
+   inside the face. Pages that already fit are never scaled. */
+function kbFitFaceEl(face){
+  if(!face) return;
+  var fit = face.querySelector(":scope > .kb-fit");
+  if(!fit || !face.clientHeight || !fit.clientHeight) return; /* hidden — nothing to measure */
+  fit.style.transform = "";
+  var sh = fit.scrollHeight, ch = fit.clientHeight, sw = fit.scrollWidth, cw = fit.clientWidth;
+  if(sh > ch + 1 || sw > cw + 1){
+    var s = Math.min(ch / sh, cw / sw) * 0.998;
+    if(s < 1) fit.style.transform = "scale(" + s + ")";
+  }
+}
+if(!window.__kbFitBound){
+  window.__kbFitBound = true;
+  var kbFitTimer = null;
+  window.addEventListener("resize", function(){
+    if(kbFitTimer) return;
+    kbFitTimer = setTimeout(function(){
+      kbFitTimer = null;
+      var on = document.querySelectorAll("#panelBody .kb-stage .kb-face.kb-on");
+      for(var i = 0; i < on.length; i++) kbFitFaceEl(on[i]);
+    }, 150);
+  });
+}
 var KB_ACTIVE = null;
 function bindKinshipBook(body){
   var root = body.querySelector(".kb-stage");
   if(!root) return;
+  /* Gather each in-flow page's children into a .kb-fit wrapper so tall
+     pages can be scaled to fit (see kbFitFaceEl). The cover and back
+     cover are built from absolutely-positioned pieces and already fit,
+     so they are left alone; the page number stays pinned to the face. */
+  root.querySelectorAll(".kb-face.kb-front").forEach(function(face){
+    if(face.classList.contains("kb-cover") || face.classList.contains("kb-backcover")) return;
+    var fit = document.createElement("div");
+    fit.className = "kb-fit";
+    var kids = Array.prototype.slice.call(face.childNodes);
+    for(var i = 0; i < kids.length; i++){
+      var n = kids[i];
+      if(n.nodeType === 1 && n.classList.contains("kb-pagenum")) continue;
+      fit.appendChild(n);
+    }
+    face.appendChild(fit);
+  });
+  function kbFitVisible(){
+    requestAnimationFrame(function(){
+      var on = root.querySelectorAll(".kb-face.kb-on");
+      for(var i = 0; i < on.length; i++) kbFitFaceEl(on[i]);
+    });
+  }
   var sheets = Array.prototype.slice.call(root.querySelectorAll(".kb-sheet"));
   var TOTAL = sheets.length, MAX = TOTAL - 1;
   var prevBtn = root.querySelector('[data-kbnav="prev"]');
@@ -4733,6 +4790,7 @@ function bindKinshipBook(body){
       var on = (f === dest) || (st.turning && f.parentElement === st.turning) || (st.turning && f === st.prevVisible);
       f.classList.toggle("kb-on", !!on);
     }
+    kbFitVisible();
   }
   function render(){
     sheets.forEach(function(s, i){ s.classList.toggle("kb-flipped", i < st.current); });
@@ -4796,6 +4854,7 @@ function bindKinshipBook(body){
     for(var i = 0; i < btns.length; i++){ btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-key") === key ? "true" : "false"); }
     var rings = root.querySelectorAll(".kb-ring");
     for(var j = 0; j < rings.length; j++){ rings[j].classList.toggle("kb-dim", rings[j].getAttribute("data-ring") !== key); }
+    kbFitVisible();
   }
   var cbtns = root.querySelectorAll(".kb-circle-btn");
   for(var ci = 0; ci < cbtns.length; ci++){ (function(b){ b.addEventListener("click", function(){ selectCircle(b.getAttribute("data-key")); }); })(cbtns[ci]); }
@@ -4810,6 +4869,7 @@ function bindKinshipBook(body){
       btn.addEventListener("click", function(){
         var open = card.classList.toggle("kb-open");
         btn.setAttribute("aria-expanded", open ? "true" : "false");
+        kbFitVisible();
       });
     })(cards[qi]);
   }
