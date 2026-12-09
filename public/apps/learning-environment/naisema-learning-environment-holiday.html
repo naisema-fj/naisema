@@ -2304,6 +2304,13 @@ function hydrateAudio(root){
     })(aus[i]);
   }
 }
+/* The microphone icon on the voice-note buttons (journal and
+   scrapbook): the same mic drawing as the post-it's button, in the
+   button's own colour (currentColor). It is part of the button's
+   label, so makeVoiceRec keeps it in place when the label swaps
+   between idle and recording. (2026-12-10: the user reported "no mic
+   icon can be seen" on these buttons — they were plain text.) */
+var MIC_SVG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:7px"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg>';
 /* One small recorder behind a button: tap to record, tap again to
    stop. opts: {btn, status, labels:{idle,rec}, onReady(blob, seconds)}.
    Returns {stop, cancel, isRecording} — cancel stops without handing
@@ -2317,7 +2324,7 @@ function makeVoiceRec(opts){
     if(tick){ clearInterval(tick); tick = null; }
     if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
     recording = false;
-    if(opts.btn){ opts.btn.classList.remove("recording"); if(opts.labels) opts.btn.textContent = opts.labels.idle; }
+    if(opts.btn){ opts.btn.classList.remove("recording"); if(opts.labels) opts.btn.innerHTML = MIC_SVG + opts.labels.idle; }
   }
   function stop(){ if(rec && rec.state !== "inactive"){ try{ rec.stop(); }catch(e){} } }
   function cancel(){ cancelled = true; stop(); }
@@ -2346,7 +2353,7 @@ function makeVoiceRec(opts){
       };
       rec.start();
       recording = true; t0 = Date.now();
-      if(opts.btn){ opts.btn.classList.add("recording"); if(opts.labels) opts.btn.textContent = opts.labels.rec; }
+      if(opts.btn){ opts.btn.classList.add("recording"); if(opts.labels) opts.btn.innerHTML = MIC_SVG + opts.labels.rec; }
       setStatus("Recording… 0:00 of 2:00");
       tick = setInterval(function(){
         var el = (Date.now() - t0) / 1000;
@@ -2719,7 +2726,7 @@ RENDER.journal = function(body){
   h += '<div class="navrow" style="justify-content:flex-start;margin-top:12px"><button type="button" class="toolbtn" id="journalSave">Save my page</button><button type="button" class="toolbtn alt" id="journalClear">Clear the page</button><span class="savednote" id="journalNote"></span></div>';
   h += '<div class="jvoice"><div class="jvhead">VOICE NOTES</div>'
      + '<p class="savednote" style="margin:4px 0 8px">Leave a note in your own voice — up to 2 minutes. It stays on this device, with your journal.</p>'
-     + '<div class="navrow" style="justify-content:flex-start;margin:0 0 8px"><button type="button" class="toolbtn" id="journalMic">Record a voice note</button><span class="savednote" id="journalRecStatus" style="display:none"></span></div>'
+     + '<div class="navrow" style="justify-content:flex-start;margin:0 0 8px"><button type="button" class="toolbtn" id="journalMic">' + MIC_SVG + 'Record a voice note</button><span class="savednote" id="journalRecStatus" style="display:none"></span></div>'
      + '<div id="journalVoices"></div></div>';
   h += '<div class="voiceslot jfoot"><b>Saved on this device only.</b> Your journal is kept in this browser, on this device. It does not leave this device, and nobody else can see it.</div>';
   h += '</div>';
@@ -2843,7 +2850,7 @@ function renderScrapbook(body){
   var voiceBox = '<div class="sb-voice">'
     + '<p class="sb-boxlab"><svg width="36" height="25" viewBox="0 0 36 25" aria-hidden="true"><ellipse cx="12" cy="9.5" rx="9.5" ry="7" fill="none" stroke="#46505c" stroke-width="2"/><path d="M6.5 15 L5 21.5 L12 16.5" fill="none" stroke="#46505c" stroke-width="2"/><ellipse cx="27" cy="13" rx="6.5" ry="5" fill="none" stroke="#46505c" stroke-width="2"/><path d="M23.5 17 L22.5 22 L27.5 18" fill="none" stroke="#46505c" stroke-width="2"/></svg>Say it in my voice</p>'
     + '<p class="savednote" style="margin:4px 0 8px">Record your voice — up to 2 minutes. It stays on this device, with your scrapbook.</p>'
-    + '<div class="navrow" style="justify-content:flex-start;margin:0 0 8px"><button type="button" class="toolbtn" id="sbMic">Record a voice note</button><span class="savednote" id="sbRecStatus" style="display:none"></span></div>'
+    + '<div class="navrow" style="justify-content:flex-start;margin:0 0 8px"><button type="button" class="toolbtn" id="sbMic">' + MIC_SVG + 'Record a voice note</button><span class="savednote" id="sbRecStatus" style="display:none"></span></div>'
     + '<div id="sbVoices"></div></div>';
   var h = '<div class="sb-book ' + (young ? "sb-young" : "sb-older") + '">';
   h += '<div class="sb-title"><span class="sb-star">&#9733;</span> My Learning Scrapbook <span class="sb-star">&#9733;</span><span class="sb-cheer"><svg width="34" height="42" viewBox="0 0 44 52" aria-hidden="true"><path d="M15 26 L11 47 L19.5 40.5 L23.5 49 L27 38.5 L34 45 L30.5 25 Z" fill="#14665e" stroke="#3d4652" stroke-width="2" stroke-linejoin="round"/><circle cx="22" cy="17" r="12.5" fill="#f6c453" stroke="#3d4652" stroke-width="2"/><polygon points="22,9.5 24.6,15.4 31,15.7 26.2,19.4 27.8,25.5 22,22.2 16.2,25.5 17.8,19.4 13,15.7 19.4,15.4" fill="#5e1220"/></svg></span></div>';
@@ -3729,7 +3736,7 @@ RENDER.songspace = function(body){
   h += '<div class="videostage"><div class="vlabel">Your camera</div><video id="songLive" autoplay muted playsinline></video></div>';
   h += '<div class="navrow" style="justify-content:flex-start;margin-bottom:12px">'
      + '<button class="toolbtn" id="songCamBtn" type="button">Turn the camera on</button>'
-     + '<button class="toolbtn maroon" id="songRecBtn" type="button" disabled>Start recording</button>'
+     + '<button class="toolbtn maroon" id="songRecBtn" type="button" disabled>' + MIC_SVG + 'Start recording</button>'
      + '<button class="toolbtn alt" id="songStopBtn" type="button" disabled>Stop recording</button></div>';
   h += '<div class="recmsg" id="songMsg">The camera is off. Nothing is recorded until you choose to start.</div>';
   h += '<div class="videostage" id="songPlayStage" style="display:none"><div class="vlabel">Your video</div><video id="songPlay" controls playsinline></video></div>';
