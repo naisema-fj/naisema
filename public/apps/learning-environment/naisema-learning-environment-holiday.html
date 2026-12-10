@@ -1402,113 +1402,7 @@
     background-attachment:local}
   .jfoot{margin-top:14px;border-top:2px dashed #c9b98d;padding-top:12px}
   @media (max-width:480px){ .jspine{flex-basis:22px} .jpage-main{padding:12px 12px 12px 10px} }
-  /* ---------- The Learning Scrapbook (children's journal, 2026-12-10) ----------
-     For the two children's age groups the journal becomes a scrapbook:
-     a spiral-bound page in the spirit of a hand-drawn notebook — rings
-     down the left edge, soft paper, wonky hand-drawn borders, taped
-     boxes, a few small doodles of our own, and one big empty cloud in
-     the middle to fill. The handwriting feel comes from an offline-safe
-     font stack only — no webfonts are loaded for it. */
-  .sb-book{--sbink:#3d4652}
-  .sb-hand,.sb-title,.sb-boxlab{font-family:"Segoe Print","Bradley Hand","Comic Sans MS","Comic Neue",cursive}
-  .sb-title{font-size:30px;font-weight:700;color:var(--teal);text-align:center;
-    transform:rotate(-1.2deg);margin:2px 0 2px;letter-spacing:.01em}
-  .sb-title .sb-star{color:#b57f16;font-size:23px}
-  .sb-date{text-align:center;font-size:14.5px;color:#7a6a4f;margin:0 0 10px}
-  .sb-page{position:relative;display:flex;border:2.5px solid #d8cba6;
-    border-radius:8px 18px 18px 8px;
-    background-color:#fffaf0;
-    background-image:
-      repeating-linear-gradient(45deg,rgba(94,18,32,.022) 0 9px,transparent 9px 18px),
-      repeating-linear-gradient(-45deg,rgba(20,102,94,.022) 0 9px,transparent 9px 18px),
-      linear-gradient(165deg,#fffef8 0%,#fdf6e0 80%,#f9edcb 100%);
-    box-shadow:0 0 0 1px var(--cyan),0 16px 34px rgba(20,60,50,.16)}
-  .sb-spiral{flex:0 0 34px;position:relative;z-index:3;margin-right:-13px;padding:18px 0 8px}
-  .sb-ring{display:block;width:29px;height:29px;margin:0 auto 21px;border:4px solid #46505c;border-radius:50%;
-    background:transparent;box-shadow:1px 2px 2px rgba(30,30,30,.25),inset 1px 1px 1px rgba(255,255,255,.55)}
-  .sb-holes{position:absolute;top:0;bottom:0;left:19px;width:12px;pointer-events:none;
-    background-image:radial-gradient(circle,rgba(61,50,30,.32) 4px,transparent 5.2px);
-    background-size:12px 54px;background-position:center 27px;background-repeat:repeat-y}
-  .sb-main{flex:1;min-width:0;padding:16px 16px 18px 27px;position:relative}
-  .sb-sub{text-align:center;margin:0 0 8px;color:#5a4632;font-size:16.5px}
-  .sb-cloudwrap{position:relative;margin:4px 0 2px}
-  .sb-cloudwrap canvas.draw{display:block;width:100%;border-radius:24px}
-  .sb-cloudsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-  .sb-pens{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0 2px}
-  .sb-pens .sb-penlab{font-weight:700;color:#5a4632;font-size:14.5px}
-  .sb-pen{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(61,70,82,.45);cursor:pointer;padding:0}
-  .sb-pen.active{box-shadow:0 0 0 3.5px var(--teal)}
-  .sb-box{position:relative;background:#fffef9;border:2.5px solid var(--sbink);
-    border-radius:255px 18px 225px 18px/18px 225px 18px 255px;
-    padding:18px 14px 12px;margin:24px 0 6px;transform:rotate(-.4deg)}
-  .sb-box.alt{border-radius:18px 255px 18px 225px/225px 18px 255px 18px;transform:rotate(.5deg)}
-  .sb-tape{position:absolute;width:92px;height:26px;background:rgba(247,226,155,.82);
-    box-shadow:0 1px 3px rgba(60,50,20,.18);top:-13px;z-index:2;pointer-events:none;
-    border-left:2px dashed rgba(120,100,40,.25);border-right:2px dashed rgba(120,100,40,.25)}
-  .sb-tape.l{left:20px;transform:rotate(-38deg)}
-  .sb-tape.r{right:20px;transform:rotate(38deg)}
-  .sb-boxlab{font-size:19px;color:var(--maroon);margin:0 0 8px}
-  .sb-boxlab svg{vertical-align:-4px;margin-right:6px}
-  textarea.sb-text{width:100%;box-sizing:border-box;border:none;background:transparent;resize:vertical;
-    font-family:"Segoe Print","Bradley Hand","Comic Sans MS","Comic Neue",cursive;color:#263238;padding:2px}
-  textarea.sb-text:focus{outline:2px dashed rgba(20,102,94,.4);outline-offset:2px}
-  .sb-voice{margin-top:20px}
-  .sb-voice .sb-boxlab{color:var(--teal)}
-  .sb-foot{margin-top:16px;border-top:2px dashed #c9b98d;padding-top:12px}
-  /* Ages 2 to 6: everything bigger, drawing and voice first. */
-  .sb-young .sb-title{font-size:37px}
-  .sb-young .sb-sub{font-size:19px}
-  .sb-young .sb-pen{width:43px;height:43px}
-  .sb-young .sb-boxlab{font-size:24px}
-  .sb-young textarea.sb-text{font-size:21px;line-height:31px}
-  .sb-young .toolbtn{font-size:19.5px;padding:14px 24px;border-radius:999px}
-  .sb-young .smallbtn{font-size:15.5px;padding:9px 16px}
-  /* Ages 6 to 11: a bigger lined writing box. */
-  .sb-older textarea.sb-text{font-size:17.5px;line-height:26px;
-    background-image:repeating-linear-gradient(180deg,transparent 0 25px,rgba(20,102,94,.16) 25px,rgba(20,102,94,.16) 26px);
-    background-attachment:local}
-  @media (max-width:480px){ .sb-main{padding:13px 10px 15px 21px} .sb-title{font-size:26px} .sb-young .sb-title{font-size:32px} .sb-tape{width:72px} }
-  /* Scrapbook refinements (user, 2026-12-10): layered pages beneath,
-     stamps, and a landscape form with the rings along the top. */
-  .sb-spiral{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly}
-  .sb-page{z-index:0;margin:0 12px 14px 0}
-  .sb-page::before,.sb-page::after{content:"";position:absolute;inset:0;z-index:-1;
-    border:2.5px solid #d8cba6;border-radius:8px 18px 18px 8px}
-  .sb-page::before{transform:translate(6px,7px);background:#fbf0d2}
-  .sb-page::after{transform:translate(12px,14px);background:#f7e9c8}
-  .sb-stamps{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:9px 0 2px}
-  .sb-stampbtn{width:52px;height:52px;border-radius:14px;border:2.5px solid rgba(61,70,82,.5);
-    background:#fffef9;cursor:pointer;padding:5px;display:flex;align-items:center;justify-content:center}
-  .sb-stampbtn svg{width:100%;height:100%}
-  .sb-stampbtn.armed{border-color:var(--teal);box-shadow:0 0 0 3px rgba(20,102,94,.35);background:#eefaf6}
-  .sb-young .sb-stampbtn{width:64px;height:64px}
-  .sb-cheer{display:inline-block;vertical-align:-9px;margin-left:7px}
-  /* Landscape (wider screens): a top-bound notebook — rings along the
-     top edge, page spread wide like an A5 pad. */
-  @media (min-width:760px){
-    .sb-page{flex-direction:column}
-    .sb-spiral{flex:0 0 34px;flex-direction:row;align-items:center;justify-content:space-evenly;
-      margin-right:0;margin-bottom:-13px;padding:0 18px}
-    .sb-ring{margin:0}
-    .sb-holes{left:0;right:0;top:19px;bottom:auto;width:auto;height:12px;
-      background-image:radial-gradient(circle,rgba(61,50,30,.32) 4px,transparent 5.2px);
-      background-size:54px 12px;background-position:27px center;background-repeat:repeat-x}
-    .sb-main{padding:27px 20px 18px 18px}
-  }
-  .sb-title{line-height:1.2}
-  .sb-young .toolbtn{font-size:18px;padding:12px 20px;border-radius:16px}
-  .sb-spiral{justify-content:flex-start}
-  @media (min-width:760px){ .sb-spiral{justify-content:space-evenly} .sb-ring:nth-child(n+10){display:none} }
-  @media (max-width:480px){
-    .sb-spiral{flex-basis:28px}
-    .sb-ring{width:24px;height:24px;border-width:3.5px}
-    .sb-holes{left:15px}
-    .sb-main{padding:13px 8px 15px 18px}
-    .sb-young .sb-title{font-size:27px}
-    .sb-tape{width:60px;height:22px;top:-11px}
-    .sb-tape.l{left:2px;transform:rotate(-30deg)}
-    .sb-tape.r{right:2px;transform:rotate(30deg)}
-  }
+  .sb-book{--sbink:#3d4652}.sb-hand,.sb-title,.sb-boxlab{font-family:"Segoe Print","Bradley Hand","Comic Sans MS","Comic Neue",cursive}.sb-title{font-size:30px;font-weight:700;color:var(--teal);text-align:center;transform:rotate(-1.2deg);margin:2px 0 2px;letter-spacing:.01em}.sb-title .sb-star{color:#b57f16;font-size:23px}.sb-date{text-align:center;font-size:14.5px;color:#7a6a4f;margin:0 0 10px}.sb-page{position:relative;display:flex;border:2.5px solid #d8cba6;border-radius:8px 18px 18px 8px;background-color:#fffaf0;background-image:repeating-linear-gradient(45deg,rgba(94,18,32,.022) 0 9px,transparent 9px 18px),repeating-linear-gradient(-45deg,rgba(20,102,94,.022) 0 9px,transparent 9px 18px),linear-gradient(165deg,#fffef8 0%,#fdf6e0 80%,#f9edcb 100%);box-shadow:0 0 0 1px var(--cyan),0 16px 34px rgba(20,60,50,.16)}.sb-spiral{flex:0 0 34px;position:relative;z-index:3;margin-right:-13px;padding:18px 0 8px}.sb-ring{display:block;width:29px;height:29px;margin:0 auto 21px;border:4px solid #46505c;border-radius:50%;background:transparent;box-shadow:1px 2px 2px rgba(30,30,30,.25),inset 1px 1px 1px rgba(255,255,255,.55)}.sb-holes{position:absolute;top:0;bottom:0;left:19px;width:12px;pointer-events:none;background-image:radial-gradient(circle,rgba(61,50,30,.32) 4px,transparent 5.2px);background-size:12px 54px;background-position:center 27px;background-repeat:repeat-y}.sb-main{flex:1;min-width:0;padding:16px 16px 18px 27px;position:relative}.sb-sub{text-align:center;margin:0 0 8px;color:#5a4632;font-size:16.5px}.sb-cloudwrap{position:relative;margin:4px 0 2px}.sb-cloudwrap canvas.draw{display:block;width:100%;border-radius:24px}.sb-cloudsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}.sb-pens{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0 2px}.sb-pens .sb-penlab{font-weight:700;color:#5a4632;font-size:14.5px}.sb-pen{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(61,70,82,.45);cursor:pointer;padding:0}.sb-pen.active{box-shadow:0 0 0 3.5px var(--teal)}.sb-box{position:relative;background:#fffef9;border:2.5px solid var(--sbink);border-radius:255px 18px 225px 18px/18px 225px 18px 255px;padding:18px 14px 12px;margin:24px 0 6px;transform:rotate(-.4deg)}.sb-box.alt{border-radius:18px 255px 18px 225px/225px 18px 255px 18px;transform:rotate(.5deg)}.sb-tape{position:absolute;width:92px;height:26px;background:rgba(247,226,155,.82);box-shadow:0 1px 3px rgba(60,50,20,.18);top:-13px;z-index:2;pointer-events:none;border-left:2px dashed rgba(120,100,40,.25);border-right:2px dashed rgba(120,100,40,.25)}.sb-tape.l{left:20px;transform:rotate(-38deg)}.sb-tape.r{right:20px;transform:rotate(38deg)}.sb-boxlab{font-size:19px;color:var(--maroon);margin:0 0 8px}.sb-boxlab svg{vertical-align:-4px;margin-right:6px}textarea.sb-text{width:100%;box-sizing:border-box;border:none;background:transparent;resize:vertical;font-family:"Segoe Print","Bradley Hand","Comic Sans MS","Comic Neue",cursive;color:#263238;padding:2px}textarea.sb-text:focus{outline:2px dashed rgba(20,102,94,.4);outline-offset:2px}.sb-voice{margin-top:20px}.sb-voice .sb-boxlab{color:var(--teal)}.sb-foot{margin-top:16px;border-top:2px dashed #c9b98d;padding-top:12px}.sb-young .sb-title{font-size:37px}.sb-young .sb-sub{font-size:19px}.sb-young .sb-pen{width:43px;height:43px}.sb-young .sb-boxlab{font-size:24px}.sb-young textarea.sb-text{font-size:21px;line-height:31px}.sb-young .toolbtn{font-size:19.5px;padding:14px 24px;border-radius:999px}.sb-young .smallbtn{font-size:15.5px;padding:9px 16px}.sb-older textarea.sb-text{font-size:17.5px;line-height:26px;background-image:repeating-linear-gradient(180deg,transparent 0 25px,rgba(20,102,94,.16) 25px,rgba(20,102,94,.16) 26px);background-attachment:local}@media (max-width:480px){.sb-main{padding:13px 10px 15px 21px}.sb-title{font-size:26px}.sb-young .sb-title{font-size:32px}.sb-tape{width:72px}}.sb-spiral{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly}.sb-page{z-index:0;margin:0 12px 14px 0}.sb-page::before,.sb-page::after{content:"";position:absolute;inset:0;z-index:-1;border:2.5px solid #d8cba6;border-radius:8px 18px 18px 8px}.sb-page::before{transform:translate(6px,7px);background:#fbf0d2}.sb-page::after{transform:translate(12px,14px);background:#f7e9c8}.sb-stamps{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:9px 0 2px}.sb-stampbtn{width:52px;height:52px;border-radius:14px;border:2.5px solid rgba(61,70,82,.5);background:#fffef9;cursor:pointer;padding:5px;display:flex;align-items:center;justify-content:center}.sb-stampbtn svg{width:100%;height:100%}.sb-stampbtn.armed{border-color:var(--teal);box-shadow:0 0 0 3px rgba(20,102,94,.35);background:#eefaf6}.sb-young .sb-stampbtn{width:64px;height:64px}@media (min-width:760px){.sb-page{flex-direction:column}.sb-spiral{flex:0 0 34px;flex-direction:row;align-items:center;justify-content:space-evenly;margin-right:0;margin-bottom:-13px;padding:0 18px}.sb-ring{margin:0}.sb-holes{left:0;right:0;top:19px;bottom:auto;width:auto;height:12px;background-image:radial-gradient(circle,rgba(61,50,30,.32) 4px,transparent 5.2px);background-size:54px 12px;background-position:27px center;background-repeat:repeat-x}.sb-main{padding:27px 20px 18px 18px}}.sb-title{line-height:1.2}.sb-young .toolbtn{font-size:18px;padding:12px 20px;border-radius:16px}.sb-spiral{justify-content:flex-start}@media (min-width:760px){.sb-spiral{justify-content:space-evenly}.sb-ring:nth-child(n+10){display:none}}@media (max-width:480px){.sb-spiral{flex-basis:28px}.sb-ring{width:24px;height:24px;border-width:3.5px}.sb-holes{left:15px}.sb-main{padding:13px 8px 15px 18px}.sb-young .sb-title{font-size:27px}.sb-tape{width:60px;height:22px;top:-11px}.sb-tape.l{left:2px;transform:rotate(-30deg)}.sb-tape.r{right:2px;transform:rotate(30deg)}}.sb-pickfirst{font-style:italic;color:#7a6a4f;font-size:14.5px}.sb-stampbtn img{width:100%;height:100%;object-fit:contain;pointer-events:none}.sb-bigbar{display:flex;justify-content:flex-end;gap:8px;margin:0 0 8px}.sb-bigclose{display:none}html.sbbig .sb-bigclose{display:inline-flex}html.sbbig .sb-bigopen{display:none}@media (max-width:640px){.panel-body:has(.sb-book){padding:10px 4px 14px}.sb-page{margin:0 12px 12px 0}}html.sbbig body{padding:6px}html.sbbig .console{max-width:100%;padding:8px 8px 6px}html.sbbig .topbar{margin:0 2px 8px}html.sbbig .seam,html.sbbig .rail,html.sbbig .bottombar,html.sbbig .footline{display:none}html.sbbig .maingrid{grid-template-columns:1fr;margin:0 2px}html.sbbig.icons-only .maingrid{grid-template-columns:1fr}html.sbbig .panel{inset:6px}html.sbbig .panel-body{padding:10px 8px}
 
   /* ---------- The kinship storybook (children, 2026-12-10) ----------
      The "Who Am I Connected To?" book, built into Where I'm From
@@ -2642,6 +2536,7 @@ function openPanel(id){
   /* Leaving the carer panel for any other panel ends the Parent / Carer
      mode (the dropdown returns to Adult, its underlying group). */
   if(id !== "carer" && S.carer){ S.carer = false; save(); applyProfile(); }
+  document.documentElement.classList.remove("sbbig");
   currentPanel = id;
   var mods = document.querySelectorAll("[data-panel]");
   for(var i=0;i<mods.length;i++){ mods[i].classList.toggle("active", mods[i].getAttribute("data-panel")===id); }
@@ -2662,6 +2557,7 @@ function openPanel(id){
 function closePanel(){
   /* Closing the carer panel ends the Parent / Carer mode the same way. */
   if(S.carer){ S.carer = false; save(); applyProfile(); }
+  document.documentElement.classList.remove("sbbig");
   currentPanel = null;
   $("panel").classList.remove("open");
   $("panelClose").style.display = "";
@@ -2950,343 +2846,356 @@ RENDER.journal = function(body){
   });
 };
 var journalRecObj = null;
-/* ================= THE LEARNING SCRAPBOOK (children, 2026-12-10) =================
-   For the two children's age groups, the journal opens as a Learning
-   Scrapbook instead: a spiral-bound page in the spirit of a hand-drawn
-   notebook — rings down the left edge, taped boxes, a few small doodles
-   of our own, and one big empty cloud in the middle that IS the drawing
-   canvas. Nothing here copies anyone else's artwork or words; the
-   layout idea is the user's, the page is NAISEMA's own. Ages 2 to 6 get
-   the bigger version (drawing and voice first, few words); ages 6 to 11
-   get the cloud plus a bigger lined writing box. Each age band keeps
-   its own page on this device, in its own corner of the saved state
-   (scrap26 / scrap611), so the grown-ups' journal is never touched.
-   Voice notes ride the same recorder and the same IndexedDB store
-   ("naisema-media") as the journal's. */
+/* The Learning Scrapbook (children, 2026-12-10): for the two children's age groups the journal opens as this scrapbook page; each age band keeps its own page in the saved state (scrap26 / scrap611), and the grown-ups' journal is never touched. Voice notes ride the journal's recorder and the same IndexedDB store ("naisema-media"). */
 var scrapRecObj = null;
 function scrapStore(){ return S.age === "2-6" ? S.scrap26 : S.scrap611; }
-/* Mini stamps for the scrapbook (user, 2026-12-10): a turtle, a comb
-   and a flower drawn in the spirit of her own masi frame motifs, plus
-   a star and a smiley face — all simple original line drawings made
-   for this page. A stamp is picked up with one tap, then tapping the
-   cloud sticks it onto the page; it is drawn onto the page picture
-   itself, so it saves exactly like a drawing does. */
-function stampSVG(kind){
-  var open = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="none" stroke="#3d4652" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
-  if(kind === "turtle") return open
-    + '<ellipse cx="50" cy="55" rx="29" ry="23" fill="#dff0e4"/>'
-    + '<ellipse cx="50" cy="55" rx="17" ry="12"/>'
-    + '<path d="M50 43 L50 67 M33 55 L67 55"/>'
-    + '<circle cx="50" cy="23" r="8" fill="#dff0e4"/>'
-    + '<path d="M23 39 C13 33 9 39 14 46 M77 39 C87 33 91 39 86 46 M25 73 C17 80 20 86 28 83 M75 73 C83 80 80 86 72 83"/></svg>';
-  if(kind === "comb") return open
-    + '<rect x="16" y="17" width="68" height="11" rx="5.5"/>'
-    + '<path d="M36 22.5 L50 18 L64 22.5"/>'
-    + '<path d="M25 28 L21 78 M37 28 L35 80 M49 28 L49 81 M61 28 L63 80 M73 28 L77 78"/></svg>';
-  if(kind === "flower") return open
-    + '<ellipse cx="50" cy="29" rx="11" ry="19" fill="#fdeec9"/>'
-    + '<ellipse cx="50" cy="29" rx="11" ry="19" fill="#fdeec9" transform="rotate(72 50 48)"/>'
-    + '<ellipse cx="50" cy="29" rx="11" ry="19" fill="#fdeec9" transform="rotate(144 50 48)"/>'
-    + '<ellipse cx="50" cy="29" rx="11" ry="19" fill="#fdeec9" transform="rotate(216 50 48)"/>'
-    + '<ellipse cx="50" cy="29" rx="11" ry="19" fill="#fdeec9" transform="rotate(288 50 48)"/>'
-    + '<circle cx="50" cy="48" r="6" fill="#f6c453"/></svg>';
-  if(kind === "star") return open
-    + '<polygon points="50,8 62,39 94,39 68,59 77,91 50,71 23,91 32,59 6,39 38,39" fill="#f6c453"/></svg>';
-  return open
-    + '<circle cx="50" cy="50" r="36" fill="#fff3b0"/>'
-    + '<circle cx="37" cy="42" r="4" fill="#3d4652" stroke="none"/>'
-    + '<circle cx="63" cy="42" r="4" fill="#3d4652" stroke="none"/>'
-    + '<path d="M33 60 C41 70 59 70 67 60"/></svg>';
+/* Mini stamps: the turtle, comb and flower are her own masi motifs from her artwork, in the form approved in the scrapbook previews (the turtle complete, both front flippers whole), kept as silhouette pictures and tinted with the stamp ink the child picks first; the star and smiley are outline drawings. No clapping-hands picture anywhere in the scrapbook. */
+var STAMP_ART = {turtle:"data:image/webp;base64,UklGRuADAABXRUJQVlA4WAoAAAAQAAAAqwAAzgAAQUxQSFADAAABCUVtG0mapr/lj3jOZRDR/wmIIZqO7AvgQgAXyy52FBFRhJ1o3rMNEVchBQWNR5KCylKoTDSas0MSg9fkiUfuYBSuWMj2e2alxAZJtpMHINmSknfkQW60tjmR9R+Q3LYRJLX+/2jfFjUV21U9s4eICYAESXLbhgLrwIxFursFYP+fj1/sT6Rs5PF/6ofyH8XbVjy48F7pNSufi+1Ey4orPSVNxbvuXN6K/fZVrKD4tl55PNC1JeEb0mZxdaKslPRd9iIUB5TiMICM4QBfZzEXpqQpRGnCsGAQpkTOcsBciUgkrYHJEpPEqSOwKxHxrmWYxCmb8ZmelHIzhzAYk2hPSBaTJH8kAaMRmOWiDOGSTMtTNsVQ1nCG8dcQa+Mn1QW0pVA8I+KHBGciyGAmYH8Wh6PPJDuGsnfAQ8CtukjFjgmScBlRzRC+dlyY0Tjoc8HZ3JVVfOKHCr492bIYcYzFbBczpSOZCgLOnF4gJWlbCwS7Nhga2LILhHhV3jD1I7JJlLBnLQ7H3ux3Y9WRpwBkmOHTrYRUdsnmhxoihirEqvlhqguU4eKf7Kkgg8R7VkeP7QAQ3MlhEG7IFfHBKFmdFQrpIRRiobHfEJMNSDZ4o2LevBI4ahs4UotmkaAVB/60czYibEiSiFX5IadpocAqvw/easKnpzR0cWzfMK4vIn4ZI3OOfduRcEPu3QLhRMKT1RAuaImCVVeLjmWysrfRt9joaZSaq1EgwCt9uK9VvcAxViAjRnfiPa1dgjOiq1xQWVTKbayqfS+lcLNVQ67iGP25B2mojeCHTowzBiZVBejajlENkixvEtCScTI7Txbei5B6LROONVaSgFpSko+l4pCcZ3qlTJDFV3b8c6OWdw8Bly2lFPm0QQjYsGHGp9MQQljmyScxVOVREFbO0p6PwEwKcR80nUzWrdtpGiKHHtSQ3MqIVuSYHIDKxe/z3wUdz5RC5eHWy1YnwES9AVKZqqkCDwoehiZQrQnlB9g6fzCdUb4aosU0hycDeBCWdSJS32lFsHZDK82KMEC4QqcTZWX3HEFayrE10ejI+UXpym7VGjEdfT09VLvfgiNeHEhgQt6S5YFoLxW2Bevq8EUYYCXvQdNLKHrGNY7fyjDcA1ZQOCBqAAAA0AoAnQEqrADPAD/9/v9/v7s2siBIA/A/iWlu4XaxG0AT2vRVwgyCGqpNdtouEGQQ1VJrttFwgyCGqpNdtouEGQQ1VJrttFwgyCGqpNdtouEGQQ1VJrttFwgyCGqpNWAA/v8UMAAAAAAAAA==",flower:"data:image/webp;base64,UklGRrIBAABXRUJQVlA4TKYBAAAvf8AfEA8QEfMfAm4jSYGtQRiYhHChEBqERiiEgHkGYozZ3Xtf+gFE9H8C8O+uGttl9RjL4hN5hdkbZJlk9bbVvGPRo5OtSTJLsZb3WK/XrevRYiDJiGSZkSJL0pAqO/LIG2lyIl1uhEIFvBFLnzIwpQP3NwVY0oAjFdifXnmAV55fHKnAlhZZzpUCTOlOjjBGDCMBw0gBxADgGlO6nEiTV7LxyI5UWcaSIlOKkQWRZFyvwzyySTZrk6xSrellC/KShHus7m2yHvLxJvkcMnuDbIdMHg77ZUNwkWSN4JJEeJM1NsgcAzs+3vZn/Qv5YZI5dskemiRZIq+0wCD7JZM3yXbI4r1ke8nHu+Tzkt0ZJJ9NMlmTZJViba9ax2sWSZZFshsjwCQzkmVFimzJU6q8kUeOJKPJNYZ0YYQAxo8AIwFTOnB/k4ElDThSgP3plQd4pX56nAps58SaU4DlXMnAlP4LagKG0AGAXw3pciNNjiTjkTdSZUeKLGNKlhlJMiQbMAOPdb1qba9Y08vWkEV2uNeq3raKt6zkDaMheARhltVib8a/Cw==",comb:"data:image/webp;base64,UklGRuYAAABXRUJQVlA4TNkAAAAvUsAbEA8QEfMfAm5tbQ2bn6NAyQhoBJWuxEoqndnMs/w4ljkHPiee0wIR/Z8A+6+urwOZkEgSyaR8Ucy6qplPzD7Jhl0KZEIiSYMDKQ9WOi+jfgZejkgDDw7WZEkWxH5vk3SwrzbqOiOXoDhIZELshyIpROgSVAeZRGI/NCGJVKJr0kBxkEggRgKJJBOha1AdZDIhRgKJJJNKdAmqg0wisR+akEwqUSNHo5Ua2HWwQez3FmRNHshLI0egnwGdE+VBlxKJZEKCeRqYuRQ/1S++LCSTRCKZEPvHAA=="};
+var stampBaseImg = {};
+function stampSVG(kind, color){
+var open = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="none" stroke="' + color + '" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+if(kind === "star") return open
++ '<polygon points="50,9 62.5,38.5 94,39.5 68.5,58.5 77.5,90 50,71 22.5,90 31.5,58.5 6,39.5 37.5,38.5"/></svg>';
+return open
++ '<circle cx="50" cy="50" r="37"/>'
++ '<circle cx="37" cy="42" r="4.5" fill="' + color + '" stroke="none"/>'
++ '<circle cx="63" cy="42" r="4.5" fill="' + color + '" stroke="none"/>'
++ '<path d="M33 60 C41 70 59 70 67 60"/></svg>';
+}
+function tintedStampImage(kind, color, cb){
+if(kind === "star" || kind === "smiley"){
+var im = new Image();
+im.onload = function(){ cb(im); };
+im.src = "data:image/svg+xml;utf8," + encodeURIComponent(stampSVG(kind, color));
+return;
+}
+function paint(base){
+var off = document.createElement("canvas");
+off.width = base.naturalWidth; off.height = base.naturalHeight;
+var ox = off.getContext("2d");
+ox.drawImage(base, 0, 0);
+ox.globalCompositeOperation = "source-in";
+ox.fillStyle = color; ox.fillRect(0, 0, off.width, off.height);
+cb(off);
+}
+if(stampBaseImg[kind]){ paint(stampBaseImg[kind]); return; }
+var b = new Image();
+b.onload = function(){ stampBaseImg[kind] = b; paint(b); };
+b.src = STAMP_ART[kind];
 }
 function renderScrapbook(body){
-  var young = S.age === "2-6";
-  var st = scrapStore();
-  $("panelTitle").textContent = "My Learning Scrapbook";
-  $("panelSub").textContent = young ? "Draw in the cloud. Say it in your voice. Keep your words here." : "Your own pages — draw, write, and say it in your voice.";
-  var rings = "";
-  for(var ri = 0; ri < 40; ri++) rings += '<span class="sb-ring"></span>';
-  var cloudPath = "M172,438 C98,438 56,386 70,326 C40,278 64,206 130,190 C124,118 196,64 282,80 C316,18 432,4 506,46 C566,8 690,16 732,76 C826,54 916,116 906,202 C972,236 982,320 936,372 C952,442 876,488 796,466 C756,532 640,548 574,496 C504,552 388,542 344,490 C294,536 216,516 172,438 Z";
-  var cloud = '<div class="sb-cloudwrap"><canvas class="draw" id="sbCanvas" height="' + (young ? 460 : 400) + '"></canvas>'
-    + '<svg class="sb-cloudsvg" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">'
-    + '<path d="' + cloudPath + '" transform="translate(10 8)" fill="none" stroke="rgba(70,80,92,.32)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
-    + '<path d="' + cloudPath + '" fill="none" stroke="#46505c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
-  var pens = '<div class="sb-pens"><span class="sb-penlab">Pens:</span>';
-  for(var pi = 0; pi < PEN_COLORS.length; pi++){ pens += '<button type="button" class="sb-pen' + (pi === 0 ? " active" : "") + '" data-sbpen="' + PEN_COLORS[pi][0] + '" style="background:' + PEN_COLORS[pi][0] + '" title="' + PEN_COLORS[pi][1] + ' pen" aria-label="' + PEN_COLORS[pi][1] + ' pen"></button>'; }
-  pens += '<button type="button" class="smallbtn" data-sbpen="__erase">Eraser</button></div>';
-  var stampKinds = [["turtle","Turtle"],["comb","Comb"],["flower","Flower"],["star","Star"],["smiley","Smiley face"]];
-  var stamps = '<div class="sb-stamps"><span class="sb-penlab">Stamps:</span>';
-  for(var si = 0; si < stampKinds.length; si++){ stamps += '<button type="button" class="sb-stampbtn" data-stamp="' + stampKinds[si][0] + '" title="' + stampKinds[si][1] + ' stamp" aria-label="' + stampKinds[si][1] + ' stamp">' + stampSVG(stampKinds[si][0]) + '</button>'; }
-  stamps += '</div>';
-  var writeBox = '<div class="sb-box' + (young ? "" : " alt") + '"><span class="sb-tape l"></span><span class="sb-tape r"></span>'
-    + '<p class="sb-boxlab"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><rect x="2.5" y="3" width="25" height="16" rx="2.5" fill="none" stroke="#46505c" stroke-width="2"/><path d="M4 5.5 L15 13 L26 5.5" fill="none" stroke="#46505c" stroke-width="2"/></svg>' + (young ? "My words" : "My words — write them here") + '</p>'
-    + '<textarea class="sb-text" id="sbText" rows="' + (young ? 3 : 7) + '" placeholder="' + (young ? "Words I know..." : "Write your words, your story, what you learned...") + '">' + esc(st.text) + '</textarea></div>';
-  var voiceBox = '<div class="sb-voice">'
-    + '<p class="sb-boxlab"><svg width="36" height="25" viewBox="0 0 36 25" aria-hidden="true"><ellipse cx="12" cy="9.5" rx="9.5" ry="7" fill="none" stroke="#46505c" stroke-width="2"/><path d="M6.5 15 L5 21.5 L12 16.5" fill="none" stroke="#46505c" stroke-width="2"/><ellipse cx="27" cy="13" rx="6.5" ry="5" fill="none" stroke="#46505c" stroke-width="2"/><path d="M23.5 17 L22.5 22 L27.5 18" fill="none" stroke="#46505c" stroke-width="2"/></svg>Say it in my voice</p>'
-    + '<p class="savednote" style="margin:4px 0 8px">Record your voice — up to 2 minutes. It stays on this device, with your scrapbook.</p>'
-    + '<div class="navrow" style="justify-content:flex-start;margin:0 0 8px"><button type="button" class="toolbtn" id="sbMic">' + MIC_SVG + 'Record a voice note</button><span class="savednote" id="sbRecStatus" style="display:none"></span></div>'
-    + '<div id="sbVoices"></div></div>';
-  var h = '<div class="sb-book ' + (young ? "sb-young" : "sb-older") + '">';
-  h += '<div class="sb-title"><span class="sb-star">&#9733;</span> My Learning Scrapbook <span class="sb-star">&#9733;</span><span class="sb-cheer"><svg width="34" height="42" viewBox="0 0 44 52" aria-hidden="true"><path d="M15 26 L11 47 L19.5 40.5 L23.5 49 L27 38.5 L34 45 L30.5 25 Z" fill="#14665e" stroke="#3d4652" stroke-width="2" stroke-linejoin="round"/><circle cx="22" cy="17" r="12.5" fill="#f6c453" stroke="#3d4652" stroke-width="2"/><polygon points="22,9.5 24.6,15.4 31,15.7 26.2,19.4 27.8,25.5 22,22.2 16.2,25.5 17.8,19.4 13,15.7 19.4,15.4" fill="#5e1220"/></svg></span></div>';
-  h += '<div class="sb-date sb-hand" id="sbDate"></div>';
-  h += '<div class="sb-page"><div class="sb-spiral" aria-hidden="true">' + rings + '</div><div class="sb-holes" aria-hidden="true"></div><div class="sb-main">';
-  h += '<p class="sb-sub sb-hand">' + (young ? "This page is yours. Draw in the cloud, talk, write — everything you make stays here." : "This page is yours. Fill the cloud, write your words, record your voice — it all stays here.") + '</p>';
-  h += cloud + pens + stamps;
-  h += '<p class="savednote" style="margin:6px 0 0">Draw inside the cloud with your finger, a stylus or the mouse. Pick a stamp, then tap the cloud to stick it on.</p>';
-  if(young){ h += voiceBox + writeBox; } else { h += writeBox + voiceBox; }
-  h += '<div class="navrow" style="justify-content:flex-start;margin-top:14px"><button type="button" class="toolbtn" id="sbSave">Save my page</button><button type="button" class="toolbtn alt" id="sbClear">Clear the page</button><span class="savednote" id="sbNote"></span><span class="sb-cheer"><svg width="46" height="38" viewBox="0 0 48 40" aria-hidden="true"><path d="M24 3 v5 M16.5 5.5 l2.5 4 M31.5 5.5 l-2.5 4" fill="none" stroke="#b57f16" stroke-width="2.4" stroke-linecap="round"/><path d="M19 35 C12.5 32 9.8 24 11.8 17 L12.8 9.8 C13.2 7.4 15.9 7.2 16.5 9.5 L17.4 14 L18.7 8.2 C19.2 5.9 21.9 6.1 22.1 8.6 L22.3 14.5 C24.1 12.8 26.9 14.4 26.5 17.4 C25.9 24.5 23.9 30.5 20.8 36 Z" fill="#f2c894" stroke="#3d4652" stroke-width="2" stroke-linejoin="round"/><g transform="translate(48 0) scale(-1 1)"><path d="M19 35 C12.5 32 9.8 24 11.8 17 L12.8 9.8 C13.2 7.4 15.9 7.2 16.5 9.5 L17.4 14 L18.7 8.2 C19.2 5.9 21.9 6.1 22.1 8.6 L22.3 14.5 C24.1 12.8 26.9 14.4 26.5 17.4 C25.9 24.5 23.9 30.5 20.8 36 Z" fill="#f2c894" stroke="#3d4652" stroke-width="2" stroke-linejoin="round"/></g></svg></span></div>';
-  h += '<div class="voiceslot sb-foot"><b>Saved on this device only.</b> Your scrapbook is kept in this browser, on this device. It does not leave this device, and nobody else can see it.</div>';
-  h += '</div></div></div>';
-  body.innerHTML = h;
-  var sd = $("sbDate");
-  if(sd){ try{ sd.textContent = new Date().toLocaleDateString("en-AU", {weekday:"long", day:"numeric", month:"long", year:"numeric"}); }catch(e){ sd.textContent = ""; } }
-  function sbNote(t){ var n = $("sbNote"); if(n) n.textContent = t; }
-  var penSize = young ? 10 : 6;
-  var ctl = setupCanvas($("sbCanvas"), {w:1000, h:(young ? 460 : 400), onDone:function(d){ st.img = d; save(); sbNote("Saved on this device."); }});
-  ctl.redraw(st.img);
-  ctl.setPen("#1d2422", penSize);
-  var sbPens = body.querySelectorAll("[data-sbpen]");
-  for(var pj = 0; pj < sbPens.length; pj++){ sbPens[pj].addEventListener("click", function(){
-    var v = this.getAttribute("data-sbpen");
-    var all = body.querySelectorAll(".sb-pen"); for(var pk = 0; pk < all.length; pk++) all[pk].classList.remove("active");
-    if(v === "__erase"){ disarmStamp(); ctl.setPen("#fffef9", young ? 26 : 18); }
-    else { disarmStamp(); ctl.setPen(v, penSize); this.classList.add("active"); }
-  }); }
-  var armedStamp = null;
-  var stampBtns = body.querySelectorAll("[data-stamp]");
-  function disarmStamp(){ armedStamp = null; for(var sj = 0; sj < stampBtns.length; sj++) stampBtns[sj].classList.remove("armed"); }
-  for(var sk = 0; sk < stampBtns.length; sk++){ stampBtns[sk].addEventListener("click", function(){
-    var kind = this.getAttribute("data-stamp");
-    if(armedStamp === kind){ disarmStamp(); return; }
-    disarmStamp(); armedStamp = kind; this.classList.add("armed");
-    sbNote("Tap the cloud to stick your stamp on.");
-  }); }
-  var sbCv = $("sbCanvas");
-  function stampAt(clientX, clientY){
-    var kind = armedStamp; if(!kind) return;
-    var r = sbCv.getBoundingClientRect();
-    var cH = young ? 460 : 400;
-    var x = (clientX - r.left) * 1000 / r.width;
-    var y = (clientY - r.top) * cH / r.height;
-    var size = young ? 175 : 135;
-    var svgImg = new Image();
-    svgImg.onload = function(){
-      var cur = new Image();
-      cur.onload = function(){
-        var off = document.createElement("canvas"); off.width = 1000; off.height = cH;
-        var ox = off.getContext("2d");
-        ox.drawImage(cur, 0, 0);
-        ox.drawImage(svgImg, x - size / 2, y - size / 2, size, size);
-        var d = off.toDataURL("image/png");
-        st.img = d; save(); ctl.redraw(d); sbNote("Saved on this device.");
-      };
-      cur.src = sbCv.toDataURL("image/png");
-    };
-    svgImg.src = "data:image/svg+xml;utf8," + encodeURIComponent(stampSVG(kind));
-  }
-  sbCv.addEventListener("mousedown", function(ev){ if(armedStamp){ ev.preventDefault(); ev.stopPropagation(); stampAt(ev.clientX, ev.clientY); } }, true);
-  sbCv.addEventListener("touchstart", function(ev){ if(armedStamp && ev.touches && ev.touches[0]){ ev.preventDefault(); ev.stopPropagation(); stampAt(ev.touches[0].clientX, ev.touches[0].clientY); } }, {capture:true, passive:false});
-  $("sbText").addEventListener("input", function(){ st.text = this.value; save(); });
-  $("sbSave").addEventListener("click", function(){ st.text = $("sbText").value; st.img = $("sbCanvas").toDataURL("image/png"); save(); sbNote("Saved on this device."); });
-  $("sbClear").addEventListener("click", function(){
-    if(confirm("Clear this scrapbook page? The drawing and writing on it will be gone.")){
-      st.text = ""; st.img = ""; save(); renderScrapbook(body);
-    }
-  });
-  /* Voice notes: the same recorder as the journal's, the same
-     IndexedDB store. A finished recording is listed under the page
-     with its date and time. If the panel is drawn again while a
-     recording is running, the old recorder is cancelled first. */
-  if(scrapRecObj){ scrapRecObj.cancel(); scrapRecObj = null; }
-  function drawSbVoices(){
-    var L = $("sbVoices"); if(!L) return;
-    if(!st.audio.length){ L.innerHTML = '<p class="savednote">No voice notes yet.</p>'; return; }
-    var vh = "";
-    st.audio.forEach(function(v, i){
-      vh += '<div class="noterow"><div class="nwhen" style="margin:0 0 6px">' + esc(fmtNoteWhen(v.when)) + ' &middot; ' + fmtDur(v.dur) + '</div><audio controls preload="metadata" data-audioid="' + esc(v.id) + '" style="width:100%;height:36px"></audio><div style="margin-top:6px"><button type="button" class="smallbtn" data-sbvdel="' + i + '">Delete</button></div></div>';
-    });
-    L.innerHTML = vh;
-    hydrateAudio(L);
-    var ds = L.querySelectorAll("[data-sbvdel]");
-    for(var dj = 0; dj < ds.length; dj++){ ds[dj].addEventListener("click", function(){ var gone = st.audio.splice(Number(this.getAttribute("data-sbvdel")), 1)[0]; if(gone) vnDel(gone.id); save(); drawSbVoices(); }); }
-  }
-  drawSbVoices();
-  scrapRecObj = makeVoiceRec({
-    btn: $("sbMic"), status: $("sbRecStatus"),
-    labels: {idle: "Record a voice note", rec: "Stop recording"},
-    onReady: function(blob, dur){
-      var id = vnNewId();
-      vnPut(id, blob).then(function(){
-        st.audio.unshift({id: id, when: Date.now(), dur: Math.round(dur)});
-        save(); drawSbVoices(); sbNote("Voice note saved on this device.");
-      }).catch(function(){ sbNote("That voice note could not be kept on this device."); });
-    }
-  });
+var young = S.age === "2-6";
+var st = scrapStore();
+$("panelTitle").textContent = "My Learning Scrapbook";
+$("panelSub").textContent = young ? "Draw in the cloud. Say it in your voice. Keep your words here." : "Your own pages — draw, write, and say it in your voice.";
+var rings = "";
+for(var ri = 0; ri < 40; ri++) rings += '<span class="sb-ring"></span>';
+var cloudPath = "M110,548 Q68,548 68,505 L68,302 A45,45 0 0 0 68,212 A88,88 0 0 1 241,212 A88,88 0 0 1 414,212 A88,88 0 0 1 587,212 A88,88 0 0 1 760,212 A88,88 0 0 1 932,212 A45,45 0 0 1 932,302 L932,505 Q932,548 890,548 Z";
+var cloud = '<div class="sb-cloudwrap"><canvas class="draw" id="sbCanvas" height="' + (young ? 460 : 400) + '"></canvas>'
++ '<svg class="sb-cloudsvg" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">'
++ '<path d="' + cloudPath + '" transform="translate(10 8)" fill="none" stroke="rgba(70,80,92,.32)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
++ '<path d="' + cloudPath + '" fill="none" stroke="#46505c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
+var pens = '<div class="sb-pens"><span class="sb-penlab">Ink:</span>';
+for(var pi = 0; pi < PEN_COLORS.length; pi++){ pens += '<button type="button" class="sb-pen' + (pi === 0 ? " active" : "") + '" data-sbpen="' + PEN_COLORS[pi][0] + '" style="background:' + PEN_COLORS[pi][0] + '" title="' + PEN_COLORS[pi][1] + ' ink" aria-label="' + PEN_COLORS[pi][1] + ' ink"></button>'; }
+pens += '<button type="button" class="smallbtn" data-sbpen="__erase">Eraser</button></div>';
+var stampKinds = [["turtle","Turtle"],["comb","Comb"],["flower","Flower"],["star","Star"],["smiley","Smiley face"]];
+var stamps = '<div class="sb-stamps sb-stampinks"><span class="sb-penlab">Stamps:</span><span class="sb-pickfirst sb-hand">pick a colour first \u2014</span>';
+for(var ii = 0; ii < PEN_COLORS.length; ii++){ stamps += '<button type="button" class="sb-pen' + (PEN_COLORS[ii][0] === "#14665e" ? " active" : "") + '" data-sbink="' + PEN_COLORS[ii][0] + '" style="background:' + PEN_COLORS[ii][0] + '" title="' + PEN_COLORS[ii][1] + ' ink" aria-label="' + PEN_COLORS[ii][1] + ' stamp ink"></button>'; }
+stamps += '</div><div class="sb-stamps">';
+for(var si = 0; si < stampKinds.length; si++){ stamps += '<button type="button" class="sb-stampbtn" data-stamp="' + stampKinds[si][0] + '" title="' + stampKinds[si][1] + ' stamp" aria-label="' + stampKinds[si][1] + ' stamp"></button>'; }
+stamps += '</div>';
+var writeBox = '<div class="sb-box' + (young ? "" : " alt") + '"><span class="sb-tape l"></span><span class="sb-tape r"></span>'
++ '<p class="sb-boxlab"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><rect x="2.5" y="3" width="25" height="16" rx="2.5" fill="none" stroke="#46505c" stroke-width="2"/><path d="M4 5.5 L15 13 L26 5.5" fill="none" stroke="#46505c" stroke-width="2"/></svg>' + (young ? "My words" : "My words — write them here") + '</p>'
++ '<textarea class="sb-text" id="sbText" rows="' + (young ? 3 : 7) + '" placeholder="' + (young ? "Words I know..." : "Write your words, your story, what you learned...") + '">' + esc(st.text) + '</textarea></div>';
+var voiceBox = '<div class="sb-voice">'
++ '<p class="sb-boxlab"><svg width="36" height="25" viewBox="0 0 36 25" aria-hidden="true"><ellipse cx="12" cy="9.5" rx="9.5" ry="7" fill="none" stroke="#46505c" stroke-width="2"/><path d="M6.5 15 L5 21.5 L12 16.5" fill="none" stroke="#46505c" stroke-width="2"/><ellipse cx="27" cy="13" rx="6.5" ry="5" fill="none" stroke="#46505c" stroke-width="2"/><path d="M23.5 17 L22.5 22 L27.5 18" fill="none" stroke="#46505c" stroke-width="2"/></svg>Say it in my voice</p>'
++ '<p class="savednote" style="margin:4px 0 8px">Record your voice — up to 2 minutes. It stays on this device, with your scrapbook.</p>'
++ '<div class="navrow" style="justify-content:flex-start;margin:0 0 8px"><button type="button" class="toolbtn" id="sbMic">' + MIC_SVG + 'Record a voice note</button><span class="savednote" id="sbRecStatus" style="display:none"></span></div>'
++ '<div id="sbVoices"></div></div>';
+var h = '<div class="sb-book ' + (young ? "sb-young" : "sb-older") + '">';
+h += '<div class="sb-bigbar"><button type="button" class="toolbtn sb-bigopen" id="sbBigOpen">Make my page big</button><button type="button" class="toolbtn sb-bigclose" id="sbBigClose">Back to the small page</button></div>';
+h += '<div class="sb-date sb-hand" id="sbDate"></div>';
+h += '<div class="sb-page"><div class="sb-spiral" aria-hidden="true">' + rings + '</div><div class="sb-holes" aria-hidden="true"></div><div class="sb-main">';
+h += '<p class="sb-sub sb-hand">' + (young ? "This page is yours. Draw in the cloud, talk, write — everything you make stays here." : "This page is yours. Fill the cloud, write your words, record your voice — it all stays here.") + '</p>';
+h += cloud + pens + stamps;
+h += '<p class="savednote" style="margin:6px 0 0">Draw inside the cloud with your finger, a stylus or the mouse.</p><p class="savednote" style="margin:2px 0 0">Pick a stamp, then tap the cloud to stick it on.</p>';
+if(young){ h += voiceBox + writeBox; } else { h += writeBox + voiceBox; }
+h += '<div class="navrow" style="justify-content:flex-start;margin-top:14px"><button type="button" class="toolbtn" id="sbSave">Save my page</button><button type="button" class="toolbtn alt" id="sbClear">Clear the page</button><span class="savednote" id="sbNote"></span></div>';
+h += '<div class="voiceslot sb-foot"><b>Saved on this device only.</b> Your scrapbook is kept in this browser, on this device. It does not leave this device, and nobody else can see it.</div>';
+h += '</div></div></div>';
+body.innerHTML = h;
+var sd = $("sbDate");
+if(sd){ try{ sd.textContent = new Date().toLocaleDateString("en-AU", {weekday:"long", day:"numeric", month:"long", year:"numeric"}) + (young ? " \u00b7 for ages 2 to 6" : " \u00b7 for ages 6 to 11"); }catch(e){ sd.textContent = ""; } }
+function sbNote(t){ var n = $("sbNote"); if(n) n.textContent = t; }
+var penSize = young ? 10 : 6;
+var ctl = setupCanvas($("sbCanvas"), {w:1000, h:(young ? 460 : 400), onDone:function(d){ st.img = d; save(); sbNote("Saved on this device."); }});
+ctl.redraw(st.img);
+ctl.setPen("#1d2422", penSize);
+var sbPens = body.querySelectorAll("[data-sbpen]");
+for(var pj = 0; pj < sbPens.length; pj++){ sbPens[pj].addEventListener("click", function(){
+var v = this.getAttribute("data-sbpen");
+var all = body.querySelectorAll(".sb-pens .sb-pen"); for(var pk = 0; pk < all.length; pk++) all[pk].classList.remove("active");
+if(v === "__erase"){ disarmStamp(); ctl.setPen("#fffef9", young ? 26 : 18); }
+else { disarmStamp(); ctl.setPen(v, penSize); this.classList.add("active"); }
+}); }
+var armedStamp = null;
+var stampBtns = body.querySelectorAll("[data-stamp]");
+function disarmStamp(){ armedStamp = null; for(var sj = 0; sj < stampBtns.length; sj++) stampBtns[sj].classList.remove("armed"); }
+var stampInk = "#14665e";
+function paintStampBtn(btn){
+var kind = btn.getAttribute("data-stamp");
+if(kind === "star" || kind === "smiley"){ btn.innerHTML = stampSVG(kind, stampInk); return; }
+tintedStampImage(kind, stampInk, function(cv){
+btn.innerHTML = "";
+var im = document.createElement("img");
+im.alt = ""; im.src = cv.toDataURL("image/png");
+btn.appendChild(im);
+});
+}
+for(var sj2 = 0; sj2 < stampBtns.length; sj2++) paintStampBtn(stampBtns[sj2]);
+var inkBtns = body.querySelectorAll("[data-sbink]");
+for(var ik = 0; ik < inkBtns.length; ik++){ inkBtns[ik].addEventListener("click", function(){
+stampInk = this.getAttribute("data-sbink");
+for(var ij = 0; ij < inkBtns.length; ij++) inkBtns[ij].classList.toggle("active", inkBtns[ij] === this);
+for(var sj3 = 0; sj3 < stampBtns.length; sj3++) paintStampBtn(stampBtns[sj3]);
+}); }
+for(var sk = 0; sk < stampBtns.length; sk++){ stampBtns[sk].addEventListener("click", function(){
+var kind = this.getAttribute("data-stamp");
+if(armedStamp === kind){ disarmStamp(); return; }
+disarmStamp(); armedStamp = kind; this.classList.add("armed");
+sbNote("Tap the cloud to stick your stamp on.");
+}); }
+var sbCv = $("sbCanvas");
+function stampAt(clientX, clientY){
+var kind = armedStamp; if(!kind) return;
+var r = sbCv.getBoundingClientRect();
+var cH = young ? 460 : 400;
+var x = (clientX - r.left) * 1000 / r.width;
+var y = (clientY - r.top) * cH / r.height;
+var size = young ? 175 : 135;
+tintedStampImage(kind, stampInk, function(glyph){
+var cur = new Image();
+cur.onload = function(){
+var off = document.createElement("canvas"); off.width = 1000; off.height = cH;
+var ox = off.getContext("2d");
+ox.drawImage(cur, 0, 0);
+var gw = glyph.width || glyph.naturalWidth, gh = glyph.height || glyph.naturalHeight;
+var dw = size, dh = size * gh / gw;
+if(dh > size){ dh = size; dw = size * gw / gh; }
+ox.drawImage(glyph, x - dw / 2, y - dh / 2, dw, dh);
+var d = off.toDataURL("image/png");
+st.img = d; save(); ctl.redraw(d); sbNote("Saved on this device.");
+};
+cur.src = sbCv.toDataURL("image/png");
+});
+}
+sbCv.addEventListener("mousedown", function(ev){ if(armedStamp){ ev.preventDefault(); ev.stopPropagation(); stampAt(ev.clientX, ev.clientY); } }, true);
+sbCv.addEventListener("touchstart", function(ev){ if(armedStamp && ev.touches && ev.touches[0]){ ev.preventDefault(); ev.stopPropagation(); stampAt(ev.touches[0].clientX, ev.touches[0].clientY); } }, {capture:true, passive:false});
+$("sbText").addEventListener("input", function(){ st.text = this.value; save(); });
+var sbBigOpen = $("sbBigOpen"), sbBigClose = $("sbBigClose");
+if(sbBigOpen) sbBigOpen.addEventListener("click", function(){ document.documentElement.classList.add("sbbig"); });
+if(sbBigClose) sbBigClose.addEventListener("click", function(){ document.documentElement.classList.remove("sbbig"); });
+$("sbSave").addEventListener("click", function(){ st.text = $("sbText").value; st.img = $("sbCanvas").toDataURL("image/png"); save(); sbNote("Saved on this device."); });
+$("sbClear").addEventListener("click", function(){
+if(confirm("Clear this scrapbook page? The drawing and writing on it will be gone.")){
+st.text = ""; st.img = ""; save(); renderScrapbook(body);
+}
+});
+/* Voice notes: the same recorder as the journal's, the same
+IndexedDB store. A finished recording is listed under the page
+with its date and time. If the panel is drawn again while a
+recording is running, the old recorder is cancelled first. */
+if(scrapRecObj){ scrapRecObj.cancel(); scrapRecObj = null; }
+function drawSbVoices(){
+var L = $("sbVoices"); if(!L) return;
+if(!st.audio.length){ L.innerHTML = '<p class="savednote">No voice notes yet.</p>'; return; }
+var vh = "";
+st.audio.forEach(function(v, i){
+vh += '<div class="noterow"><div class="nwhen" style="margin:0 0 6px">' + esc(fmtNoteWhen(v.when)) + ' &middot; ' + fmtDur(v.dur) + '</div><audio controls preload="metadata" data-audioid="' + esc(v.id) + '" style="width:100%;height:36px"></audio><div style="margin-top:6px"><button type="button" class="smallbtn" data-sbvdel="' + i + '">Delete</button></div></div>';
+});
+L.innerHTML = vh;
+hydrateAudio(L);
+var ds = L.querySelectorAll("[data-sbvdel]");
+for(var dj = 0; dj < ds.length; dj++){ ds[dj].addEventListener("click", function(){ var gone = st.audio.splice(Number(this.getAttribute("data-sbvdel")), 1)[0]; if(gone) vnDel(gone.id); save(); drawSbVoices(); }); }
+}
+drawSbVoices();
+scrapRecObj = makeVoiceRec({
+btn: $("sbMic"), status: $("sbRecStatus"),
+labels: {idle: "Record a voice note", rec: "Stop recording"},
+onReady: function(blob, dur){
+var id = vnNewId();
+vnPut(id, blob).then(function(){
+st.audio.unshift({id: id, when: Date.now(), dur: Math.round(dur)});
+save(); drawSbVoices(); sbNote("Voice note saved on this device.");
+}).catch(function(){ sbNote("That voice note could not be kept on this device."); });
+}
+});
 }
 /* ================= THANK-YOU CARD STARTERS (2026-12-10) =================
-   Soft prompts in the Postcard & Note panel: "Ideas to start you off".
-   Tapping one starts a NOTE (the panel's text composer, which saves as
-   you type) with the user's simple Fijian thank-you template, in her
-   exact wording: the greeting with the recipient in place, a line for
-   the sender's name, a row of kisses (xxxxx), and the closing "Loloma
-   levu mai vei" with a blank left for the sender's name. For
-   Grandparents the greeting keeps a blank too, so the learner writes
-   Grandma or Grandpa — the name they use. The Fijian is a draft for
-   the Chief Language Advisor, and the panel says so. */
+Soft prompts in the Postcard & Note panel: "Ideas to start you off".
+Tapping one starts a NOTE (the panel's text composer, which saves as
+you type) with the user's simple Fijian thank-you template, in her
+exact wording: the greeting with the recipient in place, a line for
+the sender's name, a row of kisses (xxxxx), and the closing "Loloma
+levu mai vei" with a blank left for the sender's name. For
+Grandparents the greeting keeps a blank too, so the learner writes
+Grandma or Grandpa — the name they use. The Fijian is a draft for
+the Chief Language Advisor, and the panel says so. */
 function thanksCardText(who){
-  var greet = (who === "Grandparents") ? "Vinaka vakalevu, ______" : "Vinaka vakalevu, " + who;
-  return greet + "\n\n______\nxxxxx\n\nLoloma levu mai vei ______";
+var greet = (who === "Grandparents") ? "Vinaka vakalevu, ______" : "Vinaka vakalevu, " + who;
+return greet + "\n\n______\nxxxxx\n\nLoloma levu mai vei ______";
 }
 /* ================= CHRISTMAS CARD + POSTCARD STARTERS (2026-12-10) =================
-   More "Ideas to start you off" in the same panel, in the same spirit.
-   The Christmas card note opens with the user's settled Christmas
-   greeting, "Me Nomuni na Marau ni Siga ni Sucu" — a DRAFT for the
-   Chief Language Advisor, and the panel's draft note covers it — then
-   a line for the person's own message, the kisses, and the same
-   closing as the thank you cards. The two postcard starters begin a
-   note written as a postcard: one from the learner's favourite place,
-   one to someone far away. The only Fijian used is the settled items:
-   Bula, the Christmas greeting (draft, as labelled), and the closing
-   already used by the thank you starters. "Draw a Christmas card"
-   does not start a note: it takes the spot to the drawing postcard
-   with a quiet prompt line (S.spotPrompt) shown above the canvas. */
+More "Ideas to start you off" in the same panel, in the same spirit.
+The Christmas card note opens with the user's settled Christmas
+greeting, "Me Nomuni na Marau ni Siga ni Sucu" — a DRAFT for the
+Chief Language Advisor, and the panel's draft note covers it — then
+a line for the person's own message, the kisses, and the same
+closing as the thank you cards. The two postcard starters begin a
+note written as a postcard: one from the learner's favourite place,
+one to someone far away. The only Fijian used is the settled items:
+Bula, the Christmas greeting (draft, as labelled), and the closing
+already used by the thank you starters. "Draw a Christmas card"
+does not start a note: it takes the spot to the drawing postcard
+with a quiet prompt line (S.spotPrompt) shown above the canvas. */
 function cardStarterText(key){
-  if(key === "christmas"){
-    return "Me Nomuni na Marau ni Siga ni Sucu\n\n______\nxxxxx\n\nLoloma levu mai vei ______";
-  }
-  if(key === "favouriteplace"){
-    return "Bula from ______!\n\nI can see ______\n\nToday I ______";
-  }
-  if(key === "faraway"){
-    return "Bula ______,\n\nMy news is ______\n\n______\n\nLoloma levu mai vei ______";
-  }
-  return "";
+if(key === "christmas"){
+return "Me Nomuni na Marau ni Siga ni Sucu\n\n______\nxxxxx\n\nLoloma levu mai vei ______";
+}
+if(key === "favouriteplace"){
+return "Bula from ______!\n\nI can see ______\n\nToday I ______";
+}
+if(key === "faraway"){
+return "Bula ______,\n\nMy news is ______\n\n______\n\nLoloma levu mai vei ______";
+}
+return "";
 }
 /* ================= THE SPOT: POSTCARD, NOTE OR PHOTO =================
-   This spot is no longer postcard-only (user, 2026-12-09 late). The
-   chooser at the top of the panel picks what the spot holds: a postcard
-   (the original writing-and-drawing postcard, unchanged), a note (plain
-   free writing), or a photo picked from this device. The choice and the
-   contents are saved on this device only, like everything else here. */
+This spot is no longer postcard-only (user, 2026-12-09 late). The
+chooser at the top of the panel picks what the spot holds: a postcard
+(the original writing-and-drawing postcard, unchanged), a note (plain
+free writing), or a photo picked from this device. The choice and the
+contents are saved on this device only, like everything else here. */
 RENDER.postcard = function(body){
-  var kind = S.spotKind || "postcard";
-  var h = '<p>This spot is yours. Put a postcard here, or a plain note, or a photo — whichever you want in this place.</p>';
-  h += '<div class="chips" role="group" aria-label="What goes in this spot">'
-    + '<button type="button" class="chip' + (kind === "postcard" ? " active" : "") + '" data-spot="postcard">Postcard</button>'
-    + '<button type="button" class="chip' + (kind === "note" ? " active" : "") + '" data-spot="note">Note</button>'
-    + '<button type="button" class="chip' + (kind === "photo" ? " active" : "") + '" data-spot="photo">Photo</button></div>';
-  if(kind !== "photo"){
-    h += '<div style="margin:0 0 14px"><p style="margin:0 0 4px;font-size:14px;color:var(--ink2)">Ideas to start you off — tap one and a start is made for you, with the first words in place. Finish it and make it your own.</p>'
-      + '<p style="margin:8px 0 6px;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--ink2)">THANK YOU CARDS</p>'
-      + '<div class="chips" style="margin-bottom:4px" role="group" aria-label="Thank you card ideas">'
-      + '<button type="button" class="chip" data-thanks="Mum">Thank you card for Mum</button>'
-      + '<button type="button" class="chip" data-thanks="Dad">Thank you card for Dad</button>'
-      + '<button type="button" class="chip" data-thanks="Grandparents">Thank you card for Grandparents</button></div>'
-      + '<p style="margin:8px 0 6px;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--ink2)">CHRISTMAS CARDS</p>'
-      + '<div class="chips" style="margin-bottom:4px" role="group" aria-label="Christmas card ideas">'
-      + '<button type="button" class="chip" data-starter="christmas">Christmas card</button>'
-      + '<button type="button" class="chip" data-draw="christmas">Draw a Christmas card</button></div>'
-      + '<p style="margin:8px 0 6px;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--ink2)">POSTCARDS</p>'
-      + '<div class="chips" style="margin-bottom:8px" role="group" aria-label="Postcard ideas">'
-      + '<button type="button" class="chip" data-starter="favouriteplace">A postcard from my favourite place</button>'
-      + '<button type="button" class="chip" data-starter="faraway">A postcard to someone far away</button></div>'
-      + '<p class="draftnote" style="margin:0"><b>Draft:</b> the Fijian words in these thank you cards and the Christmas card are a draft. They have not yet been checked by NAISEMA\u2019s Chief Language Advisor.</p></div>';
-  }
-  if(kind === "note"){
-    h += '<p>Write your note here, plain and simple. It saves as you type.</p>';
-    h += '<div class="postcard"><div style="font-weight:900;color:var(--maroon);letter-spacing:.14em;font-size:13px;margin-bottom:6px">MY NOTE</div>';
-    h += '<textarea class="txtarea" id="noteText" placeholder="Write your note here..." style="min-height:180px;background:transparent;border:none;padding:4px 2px">' + esc(S.noteText) + '</textarea></div>';
-    h += '<p class="savednote" style="margin-top:8px">Saved on this device only.</p>';
-  } else if(kind === "photo"){
-    h += '<p>Choose a photo from this device to put in this spot.</p>';
-    h += '<div class="postcard">';
-    if(S.spotImg){ h += '<img class="spotphoto" src="' + S.spotImg + '" alt="Your photo, in this spot">'; }
-    else { h += '<p class="savednote" style="text-align:center;padding:28px 0">No photo here yet. Choose one below.</p>'; }
-    h += '<div class="navrow" style="justify-content:center;margin-top:12px"><label class="toolbtn" for="spotFile" style="cursor:pointer">Choose a photo</label>'
-      + (S.spotImg ? '<button type="button" class="toolbtn alt" id="spotClear">Take the photo down</button>' : '')
-      + '</div><input type="file" id="spotFile" accept="image/*" style="display:none"></div>';
-    h += '<p class="savednote" style="margin-top:8px">The photo is kept on this device only. It does not leave this device.</p>';
-  } else {
-    h += '<p>Write a postcard the way you would on paper: draw or write on it with the pen, then fill in who it is for.</p>';
-    if(S.spotPrompt){ h += '<p style="background:#fffdf4;border:1.5px solid #d8cba6;border-radius:11px;padding:10px 14px;font-size:14.5px;color:var(--ink)">' + esc(S.spotPrompt) + '</p>'; }
-    h += '<div class="postcard"><div class="stampbox">N</div>';
-    h += '<div style="font-weight:900;color:var(--maroon);letter-spacing:.14em;font-size:13px;margin-bottom:6px">A POSTCARD FROM MY FIJI PLACE</div>';
-    h += penRowHTML("#5e1220");
-    h += '<canvas class="draw" id="postCanvas" height="330"></canvas>';
-    h += '<div class="formrow" style="margin-top:12px"><input type="text" class="txtin grow" id="postTo" placeholder="To: who is this postcard for?"><input type="text" class="txtin grow" id="postFrom" placeholder="From: your name"></div>';
-    h += '<input type="text" class="txtin" id="postLine" placeholder="One line to go under your writing...">';
-    h += '</div>';
-    h += '<div class="navrow" style="justify-content:flex-start;margin-top:12px"><button type="button" class="toolbtn" id="postSaveImg">Save the postcard as a picture</button><button type="button" class="toolbtn alt" id="postClear">Start again</button></div>';
-    h += '<p class="savednote" style="margin-top:8px">The picture saves to this device, so you can keep it or share it yourself. Mai vei keda, kivei keda — from us, for us.</p>';
-  }
-  body.innerHTML = h;
-  var chips = body.querySelectorAll("[data-spot]");
-  for(var ci = 0; ci < chips.length; ci++){ chips[ci].addEventListener("click", function(){ S.spotKind = this.getAttribute("data-spot"); S.spotPrompt = ""; save(); RENDER.postcard(body); }); }
-  var tchips = body.querySelectorAll("[data-thanks]");
-  for(var ti = 0; ti < tchips.length; ti++){ tchips[ti].addEventListener("click", function(){
-    S.spotKind = "note";
-    S.noteText = thanksCardText(this.getAttribute("data-thanks"));
-    save(); RENDER.postcard(body);
-    var nt = $("noteText"); if(nt){ nt.focus(); }
-  }); }
-  var schips = body.querySelectorAll("[data-starter]");
-  for(var si = 0; si < schips.length; si++){ schips[si].addEventListener("click", function(){
-    S.spotKind = "note";
-    S.spotPrompt = "";
-    S.noteText = cardStarterText(this.getAttribute("data-starter"));
-    save(); RENDER.postcard(body);
-    var nt2 = $("noteText"); if(nt2){ nt2.focus(); }
-  }); }
-  var dchip = body.querySelector("[data-draw]");
-  if(dchip){ dchip.addEventListener("click", function(){
-    S.spotKind = "postcard";
-    S.spotPrompt = "Draw your Christmas card picture here \u2014 your family, your place, your Christmas.";
-    save(); RENDER.postcard(body);
-  }); }
-  if(kind === "note"){
-    $("noteText").addEventListener("input", function(){ S.noteText = this.value; save(); });
-  } else if(kind === "photo"){
-    var fi = $("spotFile");
-    if(fi){ fi.addEventListener("change", function(){
-      var f = this.files && this.files[0]; if(!f) return;
-      var rd = new FileReader();
-      rd.onload = function(){
-        var img = new Image();
-        img.onload = function(){
-          var max = 1200, w = img.width, hh2 = img.height;
-          if(w > max || hh2 > max){ var r = Math.min(max / w, max / hh2); w = Math.round(w * r); hh2 = Math.round(hh2 * r); }
-          var cv = document.createElement("canvas"); cv.width = w; cv.height = hh2;
-          cv.getContext("2d").drawImage(img, 0, 0, w, hh2);
-          try{ S.spotImg = cv.toDataURL("image/jpeg", 0.85); }catch(e){ S.spotImg = String(rd.result); }
-          save(); RENDER.postcard(body);
-        };
-        img.onerror = function(){ S.spotImg = String(rd.result); save(); RENDER.postcard(body); };
-        img.src = String(rd.result);
-      };
-      rd.readAsDataURL(f);
-    }); }
-    var cl = $("spotClear");
-    if(cl){ cl.addEventListener("click", function(){ S.spotImg = ""; save(); RENDER.postcard(body); }); }
-  } else {
-    var ctl = setupCanvas($("postCanvas"), {w:1000, h:330, onDone:function(d){ S.postcardImg = d; save(); }});
-    ctl.redraw(S.postcardImg);
-    wirePens(body, ctl);
-    $("postClear").addEventListener("click", function(){ S.postcardImg = ""; save(); ctl.clear(); });
-    $("postSaveImg").addEventListener("click", function(){
-      var src = $("postCanvas");
-      var out = document.createElement("canvas"); out.width = 1000; out.height = 470;
-      var c = out.getContext("2d");
-      c.fillStyle = "#fffdf4"; c.fillRect(0,0,1000,470);
-      c.drawImage(src, 0, 0, 1000, 330);
-      c.fillStyle = "#5e1220"; c.font = "900 26px Georgia, serif";
-      c.fillText("To: " + ($("postTo").value || ""), 30, 385);
-      c.fillStyle = "#1d2422"; c.font = "22px Georgia, serif";
-      c.fillText($("postLine").value || "", 30, 425);
-      c.font = "italic 19px Georgia, serif"; c.fillStyle = "#14665e";
-      c.fillText("From: " + ($("postFrom").value || ""), 30, 458);
-      var a = document.createElement("a");
-      a.download = "naisema-postcard.png"; a.href = out.toDataURL("image/png"); a.click();
-    });
-  }
+var kind = S.spotKind || "postcard";
+var h = '<p>This spot is yours. Put a postcard here, or a plain note, or a photo — whichever you want in this place.</p>';
+h += '<div class="chips" role="group" aria-label="What goes in this spot">'
++ '<button type="button" class="chip' + (kind === "postcard" ? " active" : "") + '" data-spot="postcard">Postcard</button>'
++ '<button type="button" class="chip' + (kind === "note" ? " active" : "") + '" data-spot="note">Note</button>'
++ '<button type="button" class="chip' + (kind === "photo" ? " active" : "") + '" data-spot="photo">Photo</button></div>';
+if(kind !== "photo"){
+h += '<div style="margin:0 0 14px"><p style="margin:0 0 4px;font-size:14px;color:var(--ink2)">Ideas to start you off — tap one and a start is made for you, with the first words in place. Finish it and make it your own.</p>'
++ '<p style="margin:8px 0 6px;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--ink2)">THANK YOU CARDS</p>'
++ '<div class="chips" style="margin-bottom:4px" role="group" aria-label="Thank you card ideas">'
++ '<button type="button" class="chip" data-thanks="Mum">Thank you card for Mum</button>'
++ '<button type="button" class="chip" data-thanks="Dad">Thank you card for Dad</button>'
++ '<button type="button" class="chip" data-thanks="Grandparents">Thank you card for Grandparents</button></div>'
++ '<p style="margin:8px 0 6px;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--ink2)">CHRISTMAS CARDS</p>'
++ '<div class="chips" style="margin-bottom:4px" role="group" aria-label="Christmas card ideas">'
++ '<button type="button" class="chip" data-starter="christmas">Christmas card</button>'
++ '<button type="button" class="chip" data-draw="christmas">Draw a Christmas card</button></div>'
++ '<p style="margin:8px 0 6px;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--ink2)">POSTCARDS</p>'
++ '<div class="chips" style="margin-bottom:8px" role="group" aria-label="Postcard ideas">'
++ '<button type="button" class="chip" data-starter="favouriteplace">A postcard from my favourite place</button>'
++ '<button type="button" class="chip" data-starter="faraway">A postcard to someone far away</button></div>'
++ '<p class="draftnote" style="margin:0"><b>Draft:</b> the Fijian words in these thank you cards and the Christmas card are a draft. They have not yet been checked by NAISEMA\u2019s Chief Language Advisor.</p></div>';
+}
+if(kind === "note"){
+h += '<p>Write your note here, plain and simple. It saves as you type.</p>';
+h += '<div class="postcard"><div style="font-weight:900;color:var(--maroon);letter-spacing:.14em;font-size:13px;margin-bottom:6px">MY NOTE</div>';
+h += '<textarea class="txtarea" id="noteText" placeholder="Write your note here..." style="min-height:180px;background:transparent;border:none;padding:4px 2px">' + esc(S.noteText) + '</textarea></div>';
+h += '<p class="savednote" style="margin-top:8px">Saved on this device only.</p>';
+} else if(kind === "photo"){
+h += '<p>Choose a photo from this device to put in this spot.</p>';
+h += '<div class="postcard">';
+if(S.spotImg){ h += '<img class="spotphoto" src="' + S.spotImg + '" alt="Your photo, in this spot">'; }
+else { h += '<p class="savednote" style="text-align:center;padding:28px 0">No photo here yet. Choose one below.</p>'; }
+h += '<div class="navrow" style="justify-content:center;margin-top:12px"><label class="toolbtn" for="spotFile" style="cursor:pointer">Choose a photo</label>'
++ (S.spotImg ? '<button type="button" class="toolbtn alt" id="spotClear">Take the photo down</button>' : '')
++ '</div><input type="file" id="spotFile" accept="image/*" style="display:none"></div>';
+h += '<p class="savednote" style="margin-top:8px">The photo is kept on this device only. It does not leave this device.</p>';
+} else {
+h += '<p>Write a postcard the way you would on paper: draw or write on it with the pen, then fill in who it is for.</p>';
+if(S.spotPrompt){ h += '<p style="background:#fffdf4;border:1.5px solid #d8cba6;border-radius:11px;padding:10px 14px;font-size:14.5px;color:var(--ink)">' + esc(S.spotPrompt) + '</p>'; }
+h += '<div class="postcard"><div class="stampbox">N</div>';
+h += '<div style="font-weight:900;color:var(--maroon);letter-spacing:.14em;font-size:13px;margin-bottom:6px">A POSTCARD FROM MY FIJI PLACE</div>';
+h += penRowHTML("#5e1220");
+h += '<canvas class="draw" id="postCanvas" height="330"></canvas>';
+h += '<div class="formrow" style="margin-top:12px"><input type="text" class="txtin grow" id="postTo" placeholder="To: who is this postcard for?"><input type="text" class="txtin grow" id="postFrom" placeholder="From: your name"></div>';
+h += '<input type="text" class="txtin" id="postLine" placeholder="One line to go under your writing...">';
+h += '</div>';
+h += '<div class="navrow" style="justify-content:flex-start;margin-top:12px"><button type="button" class="toolbtn" id="postSaveImg">Save the postcard as a picture</button><button type="button" class="toolbtn alt" id="postClear">Start again</button></div>';
+h += '<p class="savednote" style="margin-top:8px">The picture saves to this device, so you can keep it or share it yourself. Mai vei keda, kivei keda — from us, for us.</p>';
+}
+body.innerHTML = h;
+var chips = body.querySelectorAll("[data-spot]");
+for(var ci = 0; ci < chips.length; ci++){ chips[ci].addEventListener("click", function(){ S.spotKind = this.getAttribute("data-spot"); S.spotPrompt = ""; save(); RENDER.postcard(body); }); }
+var tchips = body.querySelectorAll("[data-thanks]");
+for(var ti = 0; ti < tchips.length; ti++){ tchips[ti].addEventListener("click", function(){
+S.spotKind = "note";
+S.noteText = thanksCardText(this.getAttribute("data-thanks"));
+save(); RENDER.postcard(body);
+var nt = $("noteText"); if(nt){ nt.focus(); }
+}); }
+var schips = body.querySelectorAll("[data-starter]");
+for(var si = 0; si < schips.length; si++){ schips[si].addEventListener("click", function(){
+S.spotKind = "note";
+S.spotPrompt = "";
+S.noteText = cardStarterText(this.getAttribute("data-starter"));
+save(); RENDER.postcard(body);
+var nt2 = $("noteText"); if(nt2){ nt2.focus(); }
+}); }
+var dchip = body.querySelector("[data-draw]");
+if(dchip){ dchip.addEventListener("click", function(){
+S.spotKind = "postcard";
+S.spotPrompt = "Draw your Christmas card picture here \u2014 your family, your place, your Christmas.";
+save(); RENDER.postcard(body);
+}); }
+if(kind === "note"){
+$("noteText").addEventListener("input", function(){ S.noteText = this.value; save(); });
+} else if(kind === "photo"){
+var fi = $("spotFile");
+if(fi){ fi.addEventListener("change", function(){
+var f = this.files && this.files[0]; if(!f) return;
+var rd = new FileReader();
+rd.onload = function(){
+var img = new Image();
+img.onload = function(){
+var max = 1200, w = img.width, hh2 = img.height;
+if(w > max || hh2 > max){ var r = Math.min(max / w, max / hh2); w = Math.round(w * r); hh2 = Math.round(hh2 * r); }
+var cv = document.createElement("canvas"); cv.width = w; cv.height = hh2;
+cv.getContext("2d").drawImage(img, 0, 0, w, hh2);
+try{ S.spotImg = cv.toDataURL("image/jpeg", 0.85); }catch(e){ S.spotImg = String(rd.result); }
+save(); RENDER.postcard(body);
+};
+img.onerror = function(){ S.spotImg = String(rd.result); save(); RENDER.postcard(body); };
+img.src = String(rd.result);
+};
+rd.readAsDataURL(f);
+}); }
+var cl = $("spotClear");
+if(cl){ cl.addEventListener("click", function(){ S.spotImg = ""; save(); RENDER.postcard(body); }); }
+} else {
+var ctl = setupCanvas($("postCanvas"), {w:1000, h:330, onDone:function(d){ S.postcardImg = d; save(); }});
+ctl.redraw(S.postcardImg);
+wirePens(body, ctl);
+$("postClear").addEventListener("click", function(){ S.postcardImg = ""; save(); ctl.clear(); });
+$("postSaveImg").addEventListener("click", function(){
+var src = $("postCanvas");
+var out = document.createElement("canvas"); out.width = 1000; out.height = 470;
+var c = out.getContext("2d");
+c.fillStyle = "#fffdf4"; c.fillRect(0,0,1000,470);
+c.drawImage(src, 0, 0, 1000, 330);
+c.fillStyle = "#5e1220"; c.font = "900 26px Georgia, serif";
+c.fillText("To: " + ($("postTo").value || ""), 30, 385);
+c.fillStyle = "#1d2422"; c.font = "22px Georgia, serif";
+c.fillText($("postLine").value || "", 30, 425);
+c.font = "italic 19px Georgia, serif"; c.fillStyle = "#14665e";
+c.fillText("From: " + ($("postFrom").value || ""), 30, 458);
+var a = document.createElement("a");
+a.download = "naisema-postcard.png"; a.href = out.toDataURL("image/png"); a.click();
+});
+}
 };
 /* ================= FAMILY MESSAGES WALL ================= */
 function refreshBadges(){
@@ -4700,6 +4609,7 @@ function kinshipHTML(){
   h += '<p>Your lineage chart, here on this page. Sit with elders or family members to record your ancestral roots, traditional responsibilities, sacred totems, and family tree. Fill in each section from your wider homeland down to your household.</p>';
   h += '<p>Every family is different, and <b>every field is optional</b>. Leave a space empty if you don\u2019t know yet \u2014 ask your family. Whoever has the missing piece can help fill it in.</p>';
   h += '<p class="draftnote"><b>Draft:</b> the Fijian wording in these kinship resources is a draft. It has not yet been checked by NAISEMA\u2019s Chief Language Advisor.</p>';
+  h += '<p>Use your own words, in your own dialect. Every family says some things their own way \u2014 write them the way your family says them, in your own Vosa VakaViti.</p>';
   for(var g=0; g<KS_GROUPS.length; g++){
     if(g === 3){
       h += '<h4>Itutu Vakavanua \u2014 Traditional Status & Duty</h4>';
