@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vosa Vakaviti — Interactive Language Learning Arcade (Extended)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f3443 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .tile-tense { background: #0284c7; border-bottom: 4px solid #0369a1; }
+    .tile-verb { background: #e11d48; border-bottom: 4px solid #be123c; }
+    .tile-object { background: #d97706; border-bottom: 4px solid #b45309; }
+    .tile-subject { background: #059669; border-bottom: 4px solid #047857; }
+    .lali-btn:active { transform: scale(0.94); }
+  </style>
+</head>
+<body class="p-4 md:p-8">
+  <div class="max-w-5xl mx-auto">
+    <!-- Top Header & XP Bar -->
+    <header class="glass-card rounded-2xl p-5 mb-6 flex flex-wrap items-center justify-between gap-4 shadow-xl">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🌺</span>
+          <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-teal-300">Vosa Vakaviti Arcade</h1>
+          <span class="text-xs font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-400/40 px-2.5 py-0.5 rounded-full">Extended Edition</span>
+        </div>
+        <p class="text-sm text-slate-300 mt-1">Multi-Level Interactive Fijian Language Revitalisation Games</p>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="bg-slate-900/80 px-4 py-2 rounded-xl border border-teal-500/30 text-center">
+          <div class="text-xs uppercase tracking-wider text-slate-400">Total XP</div>
+          <div id="xp-display" class="text-xl font-extrabold text-amber-400">0 XP</div>
+        </div>
+        <div class="bg-slate-900/80 px-4 py-2 rounded-xl border border-teal-500/30 text-center">
+          <div class="text-xs uppercase tracking-wider text-slate-400">Stars</div>
+          <div id="stars-display" class="text-xl font-extrabold text-teal-300">⭐ 0</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-6">
+      <button onclick="switchTab('kabakaba')" id="tab-kabakaba" class="nav-btn bg-teal-600 text-white font-bold py-3 px-3 rounded-xl text-sm shadow transition">
+        🪜 Kabakaba ni Vosa
+      </button>
+      <button onclick="switchTab('possessive')" id="tab-possessive" class="nav-btn bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-bold py-3 px-3 rounded-xl text-sm shadow transition">
+        🥥 Possessive Lab (3 Lvls)
+      </button>
+      <button onclick="switchTab('redup')" id="tab-redup" class="nav-btn bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-bold py-3 px-3 rounded-xl text-sm shadow transition">
+        🔥 Na Vosa Veisau (3 Lvls)
+      </button>
+      <button onclick="switchTab('lali')" id="tab-lali" class="nav-btn bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-bold py-3 px-3 rounded-xl text-sm shadow transition">
+        🥁 Lali Rhythm (3 Lvls)
+      </button>
+      <button onclick="switchTab('quest')" id="tab-quest" class="nav-btn bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-bold py-3 px-3 rounded-xl text-sm shadow transition col-span-2 sm:col-span-1">
+        🏝️ Na Vanua Quest (3 Chs)
+      </button>
+    </nav>
+
+    <!-- GAME 1: KABAKABA NI VOSA (UNCHANGED) -->
+    <section id="game-kabakaba" class="game-panel glass-card rounded-2xl p-6 shadow-xl">
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+        <div>
+          <h2 class="text-xl font-bold text-teal-300">1. Kabakaba ni Vosa (Sentence Ladder Builder)</h2>
+          <p class="text-sm text-slate-300">Build Fijian sentences in <strong>Tense + Verb + Object + Subject (VOS)</strong> order.</p>
+        </div>
+        <span id="kaba-progress" class="text-xs font-bold bg-slate-900 px-3 py-1.5 rounded-full text-teal-300">Level 1 / 6</span>
+      </div>
+
+      <div class="flex flex-wrap gap-2 text-xs mb-4">
+        <span class="px-2.5 py-1 rounded bg-sky-600/30 border border-sky-500 text-sky-200">Tense/Aspect</span>
+        <span class="px-2.5 py-1 rounded bg-rose-600/30 border border-rose-500 text-rose-200">Verb</span>
+        <span class="px-2.5 py-1 rounded bg-amber-600/30 border border-amber-500 text-amber-200">Object</span>
+        <span class="px-2.5 py-1 rounded bg-emerald-600/30 border border-emerald-500 text-emerald-200">Subject</span>
+      </div>
+
+      <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-700 mb-4">
+        <div class="text-xs uppercase text-slate-400 mb-1">Translate into Vosa Vakaviti:</div>
+        <div id="kaba-english" class="text-lg md:text-xl font-bold text-white"></div>
+      </div>
+
+      <!-- Drop Zone -->
+      <div class="mb-4">
+        <div class="text-xs text-slate-400 mb-2">Your Fijian Sentence Rung (click tiles below to add, click here to remove):</div>
+        <div id="kaba-answer-zone" class="min-h-[64px] bg-slate-950/70 border-2 border-dashed border-slate-600 rounded-xl p-3 flex flex-wrap gap-2 items-center"></div>
+      </div>
+
+      <!-- Tile Bank -->
+      <div id="kaba-bank" class="flex flex-wrap gap-2.5 mb-5"></div>
+
+      <div class="flex flex-wrap gap-3">
+        <button onclick="checkKaba()" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl transition">Check Sentence</button>
+        <button onclick="resetKaba()" class="bg-slate-700 hover:bg-slate-600 text-white font-semibold px-4 py-2.5 rounded-xl transition">Clear</button>
+        <button onclick="nextKaba()" id="kaba-next-btn" class="hidden bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl transition">Next Rung →</button>
+      </div>
+      <div id="kaba-feedback" class="mt-4 text-sm font-medium"></div>
+    </section>
+
+    <!-- GAME 2: POSSESSIVE LAB (EXTENDED TO 3 LEVELS / 44 ITEMS) -->
+    <section id="game-possessive" class="game-panel hidden glass-card rounded-2xl p-6 shadow-xl">
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+        <div>
+          <h2 class="text-xl font-bold text-teal-300">2. Possessive Lab — 3-Level Mastery</h2>
+          <p class="text-sm text-slate-300">Match both the <strong>person suffix</strong> and the <strong>noun class</strong> (General, Food, or Drink). Keys: 1–6.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="poss-level" onchange="changePossLevel()" class="bg-slate-900 border border-teal-500/60 text-xs font-bold text-teal-300 px-3 py-1.5 rounded-full">
+            <option value="1">Level 1: My (-qu) &amp; Your (-mu)</option>
+            <option value="2">Level 2: His/Her (-na) &amp; Our Incl. (-da)</option>
+            <option value="3">Level 3: Dual Our (-daru) &amp; Their (-dra)</option>
+          </select>
+          <label class="flex items-center gap-1.5 text-xs bg-slate-900 border border-slate-700 px-3 py-1.5 rounded-full cursor-pointer text-amber-300 font-semibold">
+            <input type="checkbox" id="poss-tricky-only" onchange="changePossLevel()" class="accent-amber-400" />
+            Tricky Only
+          </label>
+          <span id="poss-progress" class="text-xs font-bold bg-slate-900 px-3 py-1.5 rounded-full text-amber-300">Item 1 / 20</span>
+        </div>
+      </div>
+
+      <!-- Prompt Card -->
+      <div class="bg-slate-900/90 rounded-2xl p-6 text-center border border-slate-700 mb-5 relative">
+        <div id="poss-tricky-badge" class="hidden inline-block bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2">
+          ⚠️ Tricky Classification
+        </div>
+        <div class="mb-2">
+          <span id="poss-person-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-teal-600 text-white"></span>
+        </div>
+        <div id="poss-emoji" class="text-6xl mb-2"></div>
+        <div id="poss-word" class="text-2xl font-extrabold text-white"></div>
+        <div id="poss-meaning" class="text-sm text-slate-300 mt-1"></div>
+      </div>
+
+      <!-- Dynamic 2x3 Button Grid -->
+      <div id="poss-row1-label" class="mb-2 text-xs font-bold uppercase tracking-wider text-teal-300"></div>
+      <div id="poss-row1" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4"></div>
+
+      <div id="poss-row2-label" class="mb-2 text-xs font-bold uppercase tracking-wider text-amber-300"></div>
+      <div id="poss-row2" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4"></div>
+
+      <div id="poss-feedback" class="bg-slate-950/60 border border-slate-700/80 rounded-xl p-3.5 text-sm font-medium min-h-[54px] mb-4">
+        Select the matching possessive marker above!
+      </div>
+
+      <!-- Expanded Possessive Reference Cheat-Sheet -->
+      <details class="bg-slate-900/80 border border-amber-500/30 rounded-xl p-4 text-xs text-slate-300">
+        <summary class="cursor-pointer font-bold text-amber-300 text-sm">💡 Possessive Matrix &amp; Tricky Exceptions Guide (Levels 1–3)</summary>
+        <div class="overflow-x-auto mt-3 mb-3">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-700 text-teal-300">
+                <th class="py-1.5 pr-3">Person / Number</th>
+                <th class="py-1.5 pr-3">Suffix</th>
+                <th class="py-1.5 pr-3">General (no-)</th>
+                <th class="py-1.5 pr-3">Food (ke-)</th>
+                <th class="py-1.5">Drink (me-)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+              <tr><td class="py-1.5 pr-3 font-semibold text-white">My (1st Sing.)</td><td>-qu</td><td>noqu</td><td>kequ</td><td>mequ</td></tr>
+              <tr><td class="py-1.5 pr-3 font-semibold text-white">Your (2nd Sing.)</td><td>-mu</td><td>nomu</td><td>kemu</td><td>memu</td></tr>
+              <tr><td class="py-1.5 pr-3 font-semibold text-white">His / Her (3rd Sing.)</td><td>-na</td><td>nona</td><td>kena</td><td>mena</td></tr>
+              <tr><td class="py-1.5 pr-3 font-semibold text-white">Our — All of us (Incl.)</td><td>-da</td><td>noda</td><td>keda</td><td>meda</td></tr>
+              <tr><td class="py-1.5 pr-3 font-semibold text-white">Our — You &amp; I (Dual Incl.)</td><td>-daru</td><td>nodaru</td><td>kedaru</td><td>medaru</td></tr>
+              <tr><td class="py-1.5 pr-3 font-semibold text-white">Their (3rd Plural)</td><td>-dra</td><td>nodra</td><td>kedra</td><td>medra</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="bg-slate-950/70 p-3 rounded-lg border border-slate-800">
+            <div class="font-bold text-rose-300">🍦 Ice Cream (aisikirimu) &amp; Sugarcane (dovu) → KE-</div>
+            <p class="mt-1">Treated as solid/chewable foods (<em>kequ, kemu, kena, keda, kedaru, kedra</em>).</p>
+          </div>
+          <div class="bg-slate-950/70 p-3 rounded-lg border border-slate-800">
+            <div class="font-bold text-emerald-300">🥣 Soup (su), Coconut Cream (lolo) &amp; Medicine (wainimate) → ME-</div>
+            <p class="mt-1">Liquid meals, broths, and medicines take the drink class (<em>mequ, memu, mena, meda, medaru, medra</em>).</p>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- GAME 3: NA VOSA VEISAU (EXTENDED TO 3 LEVELS / 18 CHALLENGES) -->
+    <section id="game-redup" class="game-panel hidden glass-card rounded-2xl p-6 shadow-xl">
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+        <div>
+          <h2 class="text-xl font-bold text-teal-300">3. Na Vosa Veisau (Word-Building &amp; Reduplication Forge)</h2>
+          <p class="text-sm text-slate-300">Transform base roots using reduplication, causative <strong>vaka-</strong>, and reciprocal <strong>vei-</strong> prefixes.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="redup-level" onchange="changeRedupLevel()" class="bg-slate-900 border border-teal-500/60 text-xs font-bold text-teal-300 px-3 py-1.5 rounded-full">
+            <option value="1">Level 1: Full Reduplication</option>
+            <option value="2">Level 2: Causative (vaka-) &amp; Frequency</option>
+            <option value="3">Level 3: Reciprocal (vei-) &amp; Intensives</option>
+          </select>
+          <span id="redup-progress" class="text-xs font-bold bg-slate-900 px-3 py-1.5 rounded-full text-teal-300">Challenge 1 / 6</span>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/90 p-5 rounded-xl border border-slate-700 mb-5">
+        <div class="flex flex-wrap items-center gap-4 mb-3">
+          <div class="bg-teal-950 border border-teal-500/40 px-4 py-2 rounded-lg">
+            <div class="text-xs text-teal-400 uppercase">Root Word</div>
+            <div id="redup-root" class="text-xl font-extrabold text-white"></div>
+          </div>
+          <div class="text-2xl text-amber-400">➔</div>
+          <div class="bg-amber-950/60 border border-amber-500/40 px-4 py-2 rounded-lg">
+            <div class="text-xs text-amber-300 uppercase">Target Shift</div>
+            <div id="redup-intent" class="text-base font-bold text-white"></div>
+          </div>
+        </div>
+        <div id="redup-options" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4"></div>
+      </div>
+      <div id="redup-feedback" class="text-sm font-medium"></div>
+    </section>
+
+    <!-- GAME 4: LALI RHYTHM (EXTENDED TO 3 LEVELS / 18 WORDS) -->
+    <section id="game-lali" class="game-panel hidden glass-card rounded-2xl p-6 shadow-xl">
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+        <div>
+          <h2 class="text-xl font-bold text-teal-300">4. Lali Rhythm (Syllable Stress &amp; Phonology)</h2>
+          <p class="text-sm text-slate-300">Beat the <strong>Small Lali</strong> for unstressed syllables and the <strong>Big Lali</strong> for the stressed penultimate syllable.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="lali-level" onchange="changeLaliLevel()" class="bg-slate-900 border border-teal-500/60 text-xs font-bold text-teal-300 px-3 py-1.5 rounded-full">
+            <option value="1">Level 1: Core Everyday Words</option>
+            <option value="2">Level 2: Tricky Five (b, d, g, q, c) &amp; Places</option>
+            <option value="3">Level 3: Cultural Compounds &amp; Long Words</option>
+          </select>
+          <span id="lali-progress" class="text-xs font-bold bg-slate-900 px-3 py-1.5 rounded-full text-amber-300">Word 1 / 6</span>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/90 p-5 rounded-xl border border-slate-700 text-center mb-5">
+        <div id="lali-word-full" class="text-2xl font-extrabold text-white mb-1"></div>
+        <div id="lali-phonetic" class="text-sm text-teal-300 mb-4"></div>
+        <div id="lali-syllables" class="flex flex-wrap justify-center gap-2 mb-3"></div>
+        <div id="lali-note" class="text-xs text-slate-400"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 max-w-lg mx-auto mb-4">
+        <button onclick="hitLali('small')" class="lali-btn bg-amber-700 hover:bg-amber-600 border-b-4 border-amber-950 p-5 rounded-2xl text-center shadow-lg">
+          <div class="text-3xl mb-1">🪵</div>
+          <div class="font-extrabold text-white">Small Lali</div>
+          <div class="text-xs text-amber-200">Unstressed syllable</div>
+        </button>
+        <button onclick="hitLali('big')" class="lali-btn bg-rose-700 hover:bg-rose-600 border-b-4 border-rose-950 p-5 rounded-2xl text-center shadow-lg">
+          <div class="text-3xl mb-1">🥁</div>
+          <div class="font-extrabold text-white">Big Lali</div>
+          <div class="text-xs text-rose-200">STRESSED syllable</div>
+        </button>
+      </div>
+      <div id="lali-feedback" class="text-center text-sm font-medium"></div>
+    </section>
+
+    <!-- GAME 5: NA VANUA KEI NA VOSA (EXTENDED TO 3 CHAPTERS / 12 SCENES) -->
+    <section id="game-quest" class="game-panel hidden glass-card rounded-2xl p-6 shadow-xl">
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+        <div>
+          <h2 class="text-xl font-bold text-teal-300">5. Na Vanua kei na Vosa (Village Cultural Quest)</h2>
+          <p class="text-sm text-slate-300">Navigate real Fijian social etiquette across three cultural chapters.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="quest-chapter" onchange="changeQuestChapter()" class="bg-slate-900 border border-teal-500/60 text-xs font-bold text-teal-300 px-3 py-1.5 rounded-full">
+            <option value="1">Chapter 1: Visiting the Koro</option>
+            <option value="2">Chapter 2: Na Makete &amp; Hosting</option>
+            <option value="3">Chapter 3: Sevusevu &amp; Formal Protocol</option>
+          </select>
+          <span id="quest-progress" class="text-xs font-bold bg-slate-900 px-3 py-1.5 rounded-full text-teal-300">Scene 1 / 4</span>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/90 p-5 rounded-xl border border-slate-700 mb-4">
+        <div id="quest-scene-title" class="text-sm font-bold uppercase tracking-wider text-amber-400 mb-1"></div>
+        <p id="quest-story" class="text-base text-slate-100 leading-relaxed mb-4"></p>
+        <div id="quest-choices" class="space-y-2.5"></div>
+      </div>
+      <div id="quest-feedback" class="text-sm font-medium"></div>
+    </section>
+  </div>
+
+  <script>
+    let xp = 0;
+    let stars = 0;
+
+    function addScore(points, starGain = 1) {
+      xp += points;
+      stars += starGain;
+      document.getElementById('xp-display').textContent = `${xp} XP`;
+      document.getElementById('stars-display').textContent = `⭐ ${stars}`;
+    }
+
+    async function playTone(note = 'C4', dur = '8n') {
+      try {
+        await Tone.start();
+        const synth = new Tone.Synth().toDestination();
+        synth.triggerAttackRelease(note, dur);
+      } catch (e) {}
+    }
+
+    function switchTab(id) {
+      document.querySelectorAll('.game-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`game-${id}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.remove('bg-teal-600', 'text-white');
+        b.classList.add('bg-slate-800/80', 'text-slate-200');
+      });
+      const active = document.getElementById(`tab-${id}`);
+      active.classList.remove('bg-slate-800/80', 'text-slate-200');
+      active.classList.add('bg-teal-600', 'text-white');
+    }
+
+    // =========================================================================
+    // GAME 1: KABAKABA NI VOSA (UNCHANGED)
+    // =========================================================================
+    const kabaLevels = [
+      {
+        en: "The girl is eating the cassava.",
+        tiles: [
+          { text: "E", type: "tense" },
+          { text: "kania", type: "verb" },
+          { text: "na tavioka", type: "object" },
+          { text: "na goneyalewa", type: "subject" }
+        ],
+        note: "VOS Order: E (Tense) + kania (eat) + na tavioka (cassava - Object) + na goneyalewa (girl - Subject)."
+      },
+      {
+        en: "The boy drank the water.",
+        tiles: [
+          { text: "A", type: "tense" },
+          { text: "gunuva", type: "verb" },
+          { text: "na wai", type: "object" },
+          { text: "na gonetagane", type: "subject" }
+        ],
+        note: "Past tense marker 'A' + verb 'gunuva' + object 'na wai' + subject 'na gonetagane'."
+      },
+      {
+        en: "The teacher sees the white house.",
+        tiles: [
+          { text: "E", type: "tense" },
+          { text: "raica", type: "verb" },
+          { text: "na vale vulavula", type: "object" },
+          { text: "na qasenivuli", type: "subject" }
+        ],
+        note: "Adjectives follow the noun in Fijian: 'na vale vulavula' (the white house)."
+      },
+      {
+        en: "Mother is cooking the fish.",
+        tiles: [
+          { text: "Sa", type: "tense" },
+          { text: "vakasasaqa", type: "verb" },
+          { text: "na ika", type: "object" },
+          { text: "o Tinaqu", type: "subject" }
+        ],
+        note: "Proper names and kinship titles like 'Tinaqu' take the personal article 'o' instead of 'na'."
+      },
+      {
+        en: "The children are reading the book.",
+        tiles: [
+          { text: "Era", type: "tense" },
+          { text: "wilika", type: "verb" },
+          { text: "na ivola", type: "object" },
+          { text: "na gone", type: "subject" }
+        ],
+        note: "'Era' marks 3rd-person plural present tense before the verb 'wilika'."
+      },
+      {
+        en: "Father bought the red canoe.",
+        tiles: [
+          { text: "A", type: "tense" },
+          { text: "volia", type: "verb" },
+          { text: "na waqa damudamu", type: "object" },
+          { text: "o Tamaqu", type: "subject" }
+        ],
+        note: "Vinaka! You mastered VOS word order with tense markers, colour modifiers, and personal articles."
+      }
+    ];
+
+    let kabaIdx = 0;
+    let kabaSelected = [];
+    let kabaPool = [];
+
+    function initKaba() {
+      const lvl = kabaLevels[kabaIdx];
+      document.getElementById('kaba-progress').textContent = `Level ${kabaIdx + 1} / ${kabaLevels.length}`;
+      document.getElementById('kaba-english').textContent = lvl.en;
+      document.getElementById('kaba-feedback').textContent = '';
+      document.getElementById('kaba-next-btn').classList.add('hidden');
+      kabaSelected = [];
+      kabaPool = [...lvl.tiles].sort(() => Math.random() - 0.5);
+      renderKaba();
+    }
+
+    function renderKaba() {
+      const ansZone = document.getElementById('kaba-answer-zone');
+      const bankZone = document.getElementById('kaba-bank');
+      ansZone.innerHTML = '';
+      bankZone.innerHTML = '';
+
+      kabaSelected.forEach((tile, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `tile-${tile.type} text-white font-bold px-4 py-2 rounded-lg shadow cursor-pointer`;
+        btn.textContent = tile.text;
+        btn.onclick = () => {
+          kabaSelected.splice(idx, 1);
+          kabaPool.push(tile);
+          renderKaba();
+        };
+        ansZone.appendChild(btn);
+      });
+
+      kabaPool.forEach((tile, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `tile-${tile.type} text-white font-bold px-4 py-2 rounded-lg shadow cursor-pointer hover:opacity-90`;
+        btn.textContent = tile.text;
+        btn.onclick = () => {
+          kabaPool.splice(idx, 1);
+          kabaSelected.push(tile);
+          playTone('E4', '16n');
+          renderKaba();
+        };
+        bankZone.appendChild(btn);
+      });
+    }
+
+    function resetKaba() { initKaba(); }
+
+    function checkKaba() {
+      const lvl = kabaLevels[kabaIdx];
+      const userStr = kabaSelected.map(t => t.text).join(' ');
+      const targetStr = lvl.tiles.map(t => t.text).join(' ');
+      const fb = document.getElementById('kaba-feedback');
+      if (userStr === targetStr) {
+        playTone('G5', '8n');
+        fb.innerHTML = `<span class="text-emerald-400 font-bold">✅ Vinaka vakalevu!</span> ${lvl.note}`;
+        addScore(25, 1);
+        document.getElementById('kaba-next-btn').classList.remove('hidden');
+      } else {
+        playTone('C3', '8n');
+        fb.innerHTML = `<span class="text-rose-400 font-bold">❌ Tovolea tale!</span> Remember: Tense + Verb + Object + Subject.`;
+      }
+    }
+
+    function nextKaba() {
+      kabaIdx = (kabaIdx + 1) % kabaLevels.length;
+      initKaba();
+    }
+
+    // =========================================================================
+    // GAME 2: POSSESSIVE LAB (EXTENDED TO 3 LEVELS)
+    // =========================================================================
+    const possLevelConfig = {
+      1: {
+        row1Label: "Row 1 — MY (1st Person Singular: -qu)",
+        row2Label: "Row 2 — YOUR (2nd Person Singular: -mu)",
+        buttons: [
+          { key: '1', code: 'noqu', title: '1. NOQU (My)', sub: 'General, clothes, tools, family', style: 'bg-indigo-600 hover:bg-indigo-500 border-indigo-800 text-indigo-100' },
+          { key: '2', code: 'kequ', title: '2. KEQU (My)', sub: 'Food, fruits & ice cream', style: 'bg-rose-600 hover:bg-rose-500 border-rose-800 text-rose-100' },
+          { key: '3', code: 'mequ', title: '3. MEQU (My)', sub: 'Drinks, kava, soup & medicine', style: 'bg-emerald-600 hover:bg-emerald-500 border-emerald-800 text-emerald-100' },
+          { key: '4', code: 'nomu', title: '4. NOMU (Your)', sub: 'Your general items & clothes', style: 'bg-indigo-800 hover:bg-indigo-700 border-indigo-950 text-indigo-200' },
+          { key: '5', code: 'kemu', title: '5. KEMU (Your)', sub: 'Your food & chewable treats', style: 'bg-rose-800 hover:bg-rose-700 border-rose-950 text-rose-200' },
+          { key: '6', code: 'memu', title: '6. MEMU (Your)', sub: 'Your drinks, broth & medicine', style: 'bg-emerald-800 hover:bg-emerald-700 border-emerald-950 text-emerald-200' }
+        ],
+        badges: {
+          p1: { label: "👤 MY (1st Person: -qu)", cls: "bg-teal-600 text-white" },
+          p2: { label: "👉 YOUR (2nd Person: -mu)", cls: "bg-amber-500 text-slate-950" }
+        },
+        items: [
+          { emoji: "🍦", word: "aisikirimu", person: "p1", meaning: "My ice cream", cat: "kequ", tricky: true, phrase: "Na kequ aisikirimu", why: "Ice cream is classified as a solid treat/food (kequ), not a drink." },
+          { emoji: "🍦", word: "aisikirimu", person: "p2", meaning: "Your ice cream", cat: "kemu", tricky: true, phrase: "Na kemu aisikirimu", why: "2nd-person singular (-mu) + food class (ke-) = kemu!" },
+          { emoji: "🥥", word: "bu", person: "p2", meaning: "Your green drinking coconut", cat: "memu", tricky: false, phrase: "Na memu bu", why: "Green coconut is drunk, so it takes me- + -mu = memu." },
+          { emoji: "👗", word: "sulu", person: "p1", meaning: "My sulu (wrap/garment)", cat: "noqu", tricky: true, phrase: "Na noqu sulu", why: "Clothing always belongs to the general class (noqu / nomu)." },
+          { emoji: "👕", word: "sote", person: "p2", meaning: "Your shirt", cat: "nomu", tricky: true, phrase: "Na nomu sote", why: "Garments take general alienable markers: no- + -mu = nomu." },
+          { emoji: "🥣", word: "su ni ika", person: "p2", meaning: "Your fish soup / broth", cat: "memu", tricky: true, phrase: "Na memu su ni ika", why: "Soups and broths are consumed like drinks, taking mequ / memu." },
+          { emoji: "💊", word: "wainimate", person: "p1", meaning: "My medicine", cat: "mequ", tricky: true, phrase: "Na mequ wainimate", why: "Medicine (historically herbal infusions) takes the drink class (mequ)." },
+          { emoji: "🎋", word: "dovu", person: "p2", meaning: "Your sugarcane", cat: "kemu", tricky: true, phrase: "Na kemu dovu", why: "Chewing sugarcane puts it in the food class (kequ / kemu)." },
+          { emoji: "🍊", word: "moli", person: "p1", meaning: "My orange / mandarin", cat: "kequ", tricky: true, phrase: "Na kequ moli", why: "Whole fruits eaten by biting take kequ (whereas squeezed juice takes mequ)." },
+          { emoji: "🧃", word: "wai ni moli", person: "p2", meaning: "Your orange juice", cat: "memu", tricky: true, phrase: "Na memu wai ni moli", why: "Once squeezed into juice, it shifts from kemu to memu!" },
+          { emoji: "🥣", word: "yaqona", person: "p2", meaning: "Your kava", cat: "memu", tricky: false, phrase: "Na memu yaqona", why: "Yaqona is a ceremonial drink, taking mequ / memu." },
+          { emoji: "🐟", word: "kokoda", person: "p1", meaning: "My marinated raw fish", cat: "kequ", tricky: false, phrase: "Na kequ kokoda", why: "Kokoda is an edible dish, taking kequ / kemu." },
+          { emoji: "🍠", word: "tavioka", person: "p2", meaning: "Your cassava", cat: "kemu", tricky: false, phrase: "Na kemu tavioka", why: "Staple root crops take kequ / kemu." },
+          { emoji: "🏠", word: "vale", person: "p2", meaning: "Your house", cat: "nomu", tricky: false, phrase: "Na nomu vale", why: "Houses and property take noqu / nomu." },
+          { emoji: "🥥", word: "lolo", person: "p1", meaning: "My coconut cream (for sipping)", cat: "mequ", tricky: true, phrase: "Na mequ lolo", why: "Liquid coconut cream takes the drink class (mequ / memu)." },
+          { emoji: "🍬", word: "loli", person: "p2", meaning: "Your lolly / candy", cat: "kemu", tricky: true, phrase: "Na kemu loli", why: "Sweets and candies take the food class (kequ / kemu)." },
+          { emoji: "💧", word: "wai", person: "p2", meaning: "Your drinking water", cat: "memu", tricky: false, phrase: "Na memu wai", why: "Fresh water takes mequ / memu." },
+          { emoji: "👟", word: "ivava", person: "p2", meaning: "Your shoes", cat: "nomu", tricky: true, phrase: "Na nomu ivava", why: "Footwear belongs to the general class (noqu / nomu)." },
+          { emoji: "🥬", word: "rourou", person: "p2", meaning: "Your taro leaf dish", cat: "kemu", tricky: false, phrase: "Na kemu rourou", why: "Cooked greens take kequ / kemu." },
+          { emoji: "📱", word: "talevoni", person: "p1", meaning: "My phone", cat: "noqu", tricky: false, phrase: "Na noqu talevoni", why: "Modern devices take noqu / nomu." }
+        ]
+      },
+      2: {
+        row1Label: "Row 1 — HIS / HER (3rd Person Singular: -na)",
+        row2Label: "Row 2 — OUR, ALL OF US (1st Person Plural Inclusive: -da)",
+        buttons: [
+          { key: '1', code: 'nona', title: '1. NONA (His/Her)', sub: 'General, clothes, family, tools', style: 'bg-indigo-600 hover:bg-indigo-500 border-indigo-800 text-indigo-100' },
+          { key: '2', code: 'kena', title: '2. KENA (His/Her)', sub: 'Food, fruits & ice cream', style: 'bg-rose-600 hover:bg-rose-500 border-rose-800 text-rose-100' },
+          { key: '3', code: 'mena', title: '3. MENA (His/Her)', sub: 'Drinks, kava, soup & medicine', style: 'bg-emerald-600 hover:bg-emerald-500 border-emerald-800 text-emerald-100' },
+          { key: '4', code: 'noda', title: '4. NODA (Our - Incl.)', sub: 'Our shared land, language, items', style: 'bg-indigo-800 hover:bg-indigo-700 border-indigo-950 text-indigo-200' },
+          { key: '5', code: 'keda', title: '5. KEDA (Our - Incl.)', sub: 'Our shared feast & food', style: 'bg-rose-800 hover:bg-rose-700 border-rose-950 text-rose-200' },
+          { key: '6', code: 'meda', title: '6. MEDA (Our - Incl.)', sub: 'Our shared drinks & broth', style: 'bg-emerald-800 hover:bg-emerald-700 border-emerald-950 text-emerald-200' }
+        ],
+        badges: {
+          p1: { label: "🧑 HIS / HER (3rd Singular: -na)", cls: "bg-sky-600 text-white" },
+          p2: { label: "🤝 OUR — ALL OF US (Inclusive: -da)", cls: "bg-purple-600 text-white" }
+        },
+        items: [
+          { emoji: "🏡", word: "vale", person: "p1", meaning: "His / Her house", cat: "nona", tricky: false, phrase: "Na nona vale", why: "3rd-person singular (-na) + general class (no-) = nona." },
+          { emoji: "🐟", word: "ika", person: "p1", meaning: "His / Her fish (to eat)", cat: "kena", tricky: false, phrase: "Na kena ika", why: "Fish meant for eating takes food class (ke-) + -na = kena." },
+          { emoji: "🥣", word: "yaqona", person: "p1", meaning: "His / Her kava", cat: "mena", tricky: false, phrase: "Na mena yaqona", why: "Yaqona is a drink (me-) + -na = mena." },
+          { emoji: "🏝️", word: "vanua", person: "p2", meaning: "Our land (inclusive)", cat: "noda", tricky: false, phrase: "Na noda vanua", why: "Shared land/heritage takes general class (no-) + inclusive -da = noda." },
+          { emoji: "🍽️", word: "magiti", person: "p2", meaning: "Our feast / food (inclusive)", cat: "keda", tricky: false, phrase: "Na keda magiti", why: "A communal feast is food (ke-) + inclusive -da = keda." },
+          { emoji: "💧", word: "wai", person: "p2", meaning: "Our drinking water (inclusive)", cat: "meda", tricky: false, phrase: "Na meda wai", why: "Drinking water takes me- + inclusive -da = meda." },
+          { emoji: "🍦", word: "aisikirimu", person: "p1", meaning: "His / Her ice cream", cat: "kena", tricky: true, phrase: "Na kena aisikirimu", why: "Tricky! Ice cream stays in the food class: kena." },
+          { emoji: "💊", word: "wainimate", person: "p1", meaning: "His / Her medicine", cat: "mena", tricky: true, phrase: "Na mena wainimate", why: "Tricky! Medicine takes the drink class: mena." },
+          { emoji: "🗣️", word: "vosa", person: "p2", meaning: "Our language (inclusive)", cat: "noda", tricky: false, phrase: "Na noda vosa", why: "Vosa (language) belongs to the general class: noda vosa." },
+          { emoji: "🥣", word: "su ni toa", person: "p2", meaning: "Our chicken soup (inclusive)", cat: "meda", tricky: true, phrase: "Na meda su ni toa", why: "Tricky! Soup/broth is classified as a drink: meda." },
+          { emoji: "👗", word: "isulu", person: "p1", meaning: "His / Her clothes", cat: "nona", tricky: true, phrase: "Na nona isulu", why: "Clothing always uses the general class: nona." },
+          { emoji: "🎋", word: "dovu", person: "p2", meaning: "Our sugarcane (inclusive)", cat: "keda", tricky: true, phrase: "Na keda dovu", why: "Tricky! Sugarcane is chewed, so it takes keda." }
+        ]
+      },
+      3: {
+        row1Label: "Row 1 — OUR, YOU & I (Dual Inclusive: -daru)",
+        row2Label: "Row 2 — THEIR (3rd Person Plural: -dra)",
+        buttons: [
+          { key: '1', code: 'nodaru', title: '1. NODARU (Our - Dual)', sub: 'Belonging to just you & me', style: 'bg-indigo-600 hover:bg-indigo-500 border-indigo-800 text-indigo-100' },
+          { key: '2', code: 'kedaru', title: '2. KEDARU (Our - Dual)', sub: 'Food for just you & me', style: 'bg-rose-600 hover:bg-rose-500 border-rose-800 text-rose-100' },
+          { key: '3', code: 'medaru', title: '3. MEDARU (Our - Dual)', sub: 'Drinks for just you & me', style: 'bg-emerald-600 hover:bg-emerald-500 border-emerald-800 text-emerald-100' },
+          { key: '4', code: 'nodra', title: '4. NODRA (Their)', sub: 'Their general items & village', style: 'bg-indigo-800 hover:bg-indigo-700 border-indigo-950 text-indigo-200' },
+          { key: '5', code: 'kedra', title: '5. KEDRA (Their)', sub: 'Their food & crops', style: 'bg-rose-800 hover:bg-rose-700 border-rose-950 text-rose-200' },
+          { key: '6', code: 'medra', title: '6. MEDRA (Their)', sub: 'Their drinks, tea & broth', style: 'bg-emerald-800 hover:bg-emerald-700 border-emerald-950 text-emerald-200' }
+        ],
+        badges: {
+          p1: { label: "✌️ OUR — YOU & I (Dual: -daru)", cls: "bg-pink-600 text-white" },
+          p2: { label: "👥 THEIR (3rd Plural: -dra)", cls: "bg-cyan-600 text-white" }
+        },
+        items: [
+          { emoji: "🛶", word: "waqa", person: "p1", meaning: "Our canoe (just you and I)", cat: "nodaru", tricky: false, phrase: "Na nodaru waqa", why: "Dual inclusive (-daru) + general class (no-) = nodaru." },
+          { emoji: "🥥", word: "bu", person: "p1", meaning: "Our drinking coconuts (you & I)", cat: "medaru", tricky: false, phrase: "Na medaru bu", why: "Drinking coconuts take me- + -daru = medaru." },
+          { emoji: "🍠", word: "dalo", person: "p1", meaning: "Our taro (just you and I)", cat: "kedaru", tricky: false, phrase: "Na kedaru dalo", why: "Food (ke-) + dual inclusive (-daru) = kedaru." },
+          { emoji: "🏘️", word: "koro", person: "p2", meaning: "Their village", cat: "nodra", tricky: false, phrase: "Na nodra koro", why: "3rd-person plural (-dra) + general class (no-) = nodra." },
+          { emoji: "🥬", word: "rourou", person: "p2", meaning: "Their taro leaf dish", cat: "kedra", tricky: false, phrase: "Na kedra rourou", why: "Food (ke-) + their (-dra) = kedra." },
+          { emoji: "☕", word: "ti", person: "p2", meaning: "Their tea", cat: "medra", tricky: false, phrase: "Na medra ti", why: "Tea is a drink (me-) + their (-dra) = medra." },
+          { emoji: "🍦", word: "aisikirimu", person: "p1", meaning: "Our ice cream (you & I)", cat: "kedaru", tricky: true, phrase: "Na kedaru aisikirimu", why: "Tricky! Ice cream takes the food class: kedaru." },
+          { emoji: "🥣", word: "lolo", person: "p2", meaning: "Their coconut cream", cat: "medra", tricky: true, phrase: "Na medra lolo", why: "Tricky! Liquid coconut cream takes the drink class: medra." },
+          { emoji: "💊", word: "wainimate", person: "p2", meaning: "Their medicine", cat: "medra", tricky: true, phrase: "Na medra wainimate", why: "Tricky! Medicine takes the drink class: medra." },
+          { emoji: "👟", word: "ivava", person: "p1", meaning: "Our shoes (you & I)", cat: "nodaru", tricky: true, phrase: "Na nodaru ivava", why: "Footwear belongs to the general class: nodaru." },
+          { emoji: "🍊", word: "moli", person: "p2", meaning: "Their oranges", cat: "kedra", tricky: true, phrase: "Na kedra moli", why: "Tricky! Whole oranges take the food class: kedra." },
+          { emoji: "🧃", word: "wai ni moli", person: "p1", meaning: "Our orange juice (you & I)", cat: "medaru", tricky: true, phrase: "Na medaru wai ni moli", why: "Tricky! Squeezed juice takes the drink class: medaru." }
+        ]
+      }
+    };
+
+    let currentPossLevel = 1;
+    let activePossItems = [];
+    let possIdx = 0;
+
+    function changePossLevel() {
+      currentPossLevel = parseInt(document.getElementById('poss-level').value, 10);
+      const trickyOnly = document.getElementById('poss-tricky-only').checked;
+      const cfg = possLevelConfig[currentPossLevel];
+      activePossItems = trickyOnly ? cfg.items.filter(i => i.tricky) : [...cfg.items];
+      possIdx = 0;
+      buildPossButtons();
+      renderPoss();
+      document.getElementById('poss-feedback').textContent = `Switched to Level ${currentPossLevel}. Select the matching possessive marker!`;
+    }
+
+    function buildPossButtons() {
+      const cfg = possLevelConfig[currentPossLevel];
+      document.getElementById('poss-row1-label').textContent = cfg.row1Label;
+      document.getElementById('poss-row2-label').textContent = cfg.row2Label;
+      const r1 = document.getElementById('poss-row1');
+      const r2 = document.getElementById('poss-row2');
+      r1.innerHTML = '';
+      r2.innerHTML = '';
+      cfg.buttons.forEach((b, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `${b.style} p-3.5 rounded-xl text-left border-b-4 transition`;
+        btn.innerHTML = `<div class="font-extrabold text-base text-white">${b.title}</div><div class="text-xs opacity-90">${b.sub}</div>`;
+        btn.onclick = () => sortPossessive(b.code);
+        (idx < 3 ? r1 : r2).appendChild(btn);
+      });
+    }
+
+    function renderPoss() {
+      const cfg = possLevelConfig[currentPossLevel];
+      const item = activePossItems[possIdx];
+      document.getElementById('poss-progress').textContent = `Item ${possIdx + 1} / ${activePossItems.length}`;
+      document.getElementById('poss-emoji').textContent = item.emoji;
+      document.getElementById('poss-word').textContent = item.word;
+      document.getElementById('poss-meaning').textContent = item.meaning;
+
+      const badgeInfo = cfg.badges[item.person];
+      const personBadge = document.getElementById('poss-person-badge');
+      personBadge.textContent = badgeInfo.label;
+      personBadge.className = `inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider ${badgeInfo.cls}`;
+
+      const trickyBadge = document.getElementById('poss-tricky-badge');
+      trickyBadge.classList.toggle('hidden', !item.tricky);
+    }
+
+    function sortPossessive(choice) {
+      const cfg = possLevelConfig[currentPossLevel];
+      const item = activePossItems[possIdx];
+      const fb = document.getElementById('poss-feedback');
+      if (choice === item.cat) {
+        playTone('A4', '16n');
+        addScore(item.tricky ? 25 : 15, 1);
+        fb.innerHTML = `<span class="text-emerald-400 font-bold">✅ Donu! ${item.phrase}</span><br><span class="text-slate-300 text-xs">${item.why}</span>`;
+        possIdx = (possIdx + 1) % activePossItems.length;
+        renderPoss();
+      } else {
+        playTone('D3', '8n');
+        const expectedPerson = cfg.badges[item.person].label;
+        fb.innerHTML = `<span class="text-rose-400 font-bold">❌ Sega!</span> Check both person (<strong>${expectedPerson}</strong>) and category: <strong>${item.cat.toUpperCase()}</strong>.<br><span class="text-slate-300 text-xs">${item.why}</span>`;
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('game-possessive').classList.contains('hidden')) {
+        const cfg = possLevelConfig[currentPossLevel];
+        const match = cfg.buttons.find(b => b.key === e.key);
+        if (match) sortPossessive(match.code);
+      }
+    });
+
+    // =========================================================================
+    // GAME 3: NA VOSA VEISAU (EXTENDED TO 3 LEVELS / 18 CHALLENGES)
+    // =========================================================================
+    const redupLevels = {
+      1: [
+        { root: "lako (go)", intent: "Continuous / leisurely action: 'walking around'", options: ["lakolako", "vakalako", "lakoina"], correct: 0, explain: "Full reduplication: lakolako = walking around / strolling." },
+        { root: "kana (eat)", intent: "Habitual / social gathering: 'feasting / dining'", options: ["kanakina", "kanakana", "veikana"], correct: 1, explain: "kanakana = feasting, dining together." },
+        { root: "dromo (yellow)", intent: "Colour state / quality: 'yellow'", options: ["dromodromo", "dromoi", "vakadromo"], correct: 0, explain: "Most Fijian colour adjectives reduplicate the root: dromodromo." },
+        { root: "vosa (speak)", intent: "Frequent / ongoing chatter: 'talking continuously'", options: ["vosaki", "vosavosa", "vosaqa"], correct: 1, explain: "vosavosa = talking on and on / chattering." },
+        { root: "damu (red)", intent: "Colour state / quality: 'red'", options: ["damudamu", "damuna", "vakadamu"], correct: 0, explain: "damudamu = red." },
+        { root: "rai (see / look)", intent: "Looking around / sightseeing", options: ["rairai", "raici", "vakarai"], correct: 0, explain: "rairai = looking around / appearance." }
+      ],
+      2: [
+        { root: "levu (big)", intent: "Causative (vaka-): 'enlarge / make bigger'", options: ["vakalevutaka", "levulevu", "veilevu"], correct: 0, explain: "vaka- + levu + -taka = vakalevutaka (to make larger / increase)." },
+        { root: "vinaka (good)", intent: "Causative + reduplication: 'give thanks / praise'", options: ["vinakaki", "vakavinavinaka", "veivinaka"], correct: 1, explain: "vakavinavinaka = to thank / express gratitude." },
+        { root: "dodonu (straight / right)", intent: "Causative: 'straighten / correct something'", options: ["dodonudonu", "veidodonu", "vakadodonutaka"], correct: 2, explain: "vakadodonutaka = to straighten or set right." },
+        { root: "bula (life / healthy)", intent: "Causative: 'save / heal / restore life'", options: ["vakabula", "bulaki", "veibula"], correct: 0, explain: "vakabula = to save, heal, or bring back to life." },
+        { root: "savasava (clean)", intent: "Causative: 'clean / purify something'", options: ["veisavasava", "vakasavasavataka", "savaki"], correct: 1, explain: "vakasavasavataka = to clean or cleanse something." },
+        { root: "siga (day)", intent: "Frequency / distributive: 'every day / daily'", options: ["veisiga", "sigasiga", "vakasiga"], correct: 0, explain: "veisiga = daily, every single day." }
+      ],
+      3: [
+        { root: "loloma (love)", intent: "Reciprocal (vei-): 'love one another'", options: ["veilomani", "vakaloloma", "lomaloma"], correct: 0, explain: "vei- + loma + -ni = veilomani (mutual love and care)." },
+        { root: "talanoa (story)", intent: "Reciprocal: 'converse / share stories together'", options: ["talatalanoa", "veitalanoa", "vakatalanoa"], correct: 1, explain: "veitalanoa = reciprocal storytelling / open conversation." },
+        { root: "vukei (help)", intent: "Reciprocal: 'help one another / mutual support'", options: ["vukevuke", "vakavuke", "veivukei"], correct: 2, explain: "veivukei = helping one another in community." },
+        { root: "rokoroko (respect)", intent: "Reciprocal: 'honour and respect one another'", options: ["veirokorokovi", "vakaroko", "rokorokoina"], correct: 0, explain: "veirokorokovi = mutual respect and reverence." },
+        { root: "bula (alive / healthy)", intent: "Intensive reduplication: 'thriving / vibrant / flourishing'", options: ["veibula", "bulabula", "bulaki"], correct: 1, explain: "bulabula = thriving, healthy, and vibrant." },
+        { root: "bata (cold)", intent: "Reduplicated state: 'chilly / cold'", options: ["batabata", "vakabata", "veibata"], correct: 0, explain: "batabata = cold / cool." }
+      ]
+    };
+
+    let currentRedupLevel = 1;
+    let redupIdx = 0;
+
+    function changeRedupLevel() {
+      currentRedupLevel = parseInt(document.getElementById('redup-level').value, 10);
+      redupIdx = 0;
+      document.getElementById('redup-feedback').textContent = '';
+      renderRedup();
+    }
+
+    function renderRedup() {
+      const list = redupLevels[currentRedupLevel];
+      const item = list[redupIdx];
+      document.getElementById('redup-progress').textContent = `Challenge ${redupIdx + 1} / ${list.length}`;
+      document.getElementById('redup-root').textContent = item.root;
+      document.getElementById('redup-intent').textContent = item.intent;
+      const optBox = document.getElementById('redup-options');
+      optBox.innerHTML = '';
+      item.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'bg-slate-800 hover:bg-teal-700 border border-slate-600 p-4 rounded-xl font-extrabold text-lg text-white transition';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          const fb = document.getElementById('redup-feedback');
+          if (i === item.correct) {
+            playTone('E5', '8n');
+            addScore(currentRedupLevel * 15, 1);
+            fb.innerHTML = `<span class="text-emerald-400 font-bold">✅ Vinaka!</span> ${item.explain}`;
+            redupIdx = (redupIdx + 1) % list.length;
+            setTimeout(renderRedup, 900);
+          } else {
+            playTone('C3', '8n');
+            fb.innerHTML = `<span class="text-rose-400 font-bold">❌ Try again!</span> Check the target prefix or reduplication pattern.`;
+          }
+        };
+        optBox.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // GAME 4: LALI RHYTHM (EXTENDED TO 3 LEVELS / 18 WORDS)
+    // =========================================================================
+    const laliLevels = {
+      1: [
+        { word: "vakavinavinaka", syllables: ["va", "ka", "vi", "na", "vi", "NA", "ka"], stressIdx: 5, meaning: "Thank you", note: "Stress falls on the second-to-last (penultimate) syllable: NA." },
+        { word: "veitalanoa", syllables: ["vei", "ta", "la", "NO", "a"], stressIdx: 3, meaning: "Storytelling / conversation", note: "Stress falls on NO (penultimate syllable)." },
+        { word: "bula", syllables: ["BU", "la"], stressIdx: 0, meaning: "Life / Hello", note: "Pronounced 'MBU-la' — Fijian 'b' is prenasalized (mb)." },
+        { word: "yaqona", syllables: ["ya", "QO", "na"], stressIdx: 1, meaning: "Kava", note: "Pronounced 'ya-NGGO-na' — Fijian 'q' is prenasalized (ngg)." },
+        { word: "moce", syllables: ["MO", "ce"], stressIdx: 0, meaning: "Sleep / Goodbye", note: "Pronounced 'MO-the' — Fijian 'c' sounds like 'th' in 'this'." },
+        { word: "vanua", syllables: ["va", "NU", "a"], stressIdx: 1, meaning: "Land / people / home", note: "Stress falls on NU (penultimate syllable)." }
+      ],
+      2: [
+        { word: "Sigatoka", syllables: ["si", "ga", "TO", "ka"], stressIdx: 2, meaning: "Town in Viti Levu", note: "Pronounced 'sing-a-TO-ka' — Fijian 'g' is 'ng' as in 'singer'." },
+        { word: "Nadi", syllables: ["NA", "di"], stressIdx: 0, meaning: "City in Western Viti Levu", note: "Pronounced 'NA-ndi' — Fijian 'd' is prenasalized (nd)." },
+        { word: "Mamanuca", syllables: ["ma", "ma", "NU", "ca"], stressIdx: 2, meaning: "Mamanuca Islands", note: "Pronounced 'ma-ma-NU-tha' — Fijian 'c' is voiced 'th'." },
+        { word: "qasenivuli", syllables: ["qa", "se", "ni", "VU", "li"], stressIdx: 3, meaning: "Teacher", note: "Pronounced 'ngga-se-ni-VU-li' — 'q' = 'ngg' as in 'finger'." },
+        { word: "goneyalewa", syllables: ["go", "ne", "ya", "LE", "wa"], stressIdx: 3, meaning: "Girl / young woman", note: "Pronounced 'ngo-ne-ya-LE-wa' — starts with soft 'ng'." },
+        { word: "dromodromo", syllables: ["dro", "mo", "DRO", "mo"], stressIdx: 2, meaning: "Yellow", note: "Pronounced 'ndro-mo-NDRO-mo' — 'dr' is prenasalized 'ndr'." }
+      ],
+      3: [
+        { word: "veikauwaitaki", syllables: ["vei", "kau", "wai", "TA", "ki"], stressIdx: 3, meaning: "Care / hospitality", note: "Diphthongs 'vei', 'kau', 'wai' flow smoothly before stressed TA." },
+        { word: "vakarokoroko", syllables: ["va", "ka", "ro", "ko", "RO", "ko"], stressIdx: 4, meaning: "Respect / reverence", note: "Primary stress falls cleanly on the penultimate RO." },
+        { word: "matavuvale", syllables: ["ma", "ta", "vu", "VA", "le"], stressIdx: 3, meaning: "Family / household", note: "Compound of 'mata' + 'vuvale'; stress lands on VA." },
+        { word: "turaganikoro", syllables: ["tu", "ra", "ga", "ni", "KO", "ro"], stressIdx: 4, meaning: "Village headman", note: "Watch the soft 'ng' in 'ga' and hit the Big Lali on KO." },
+        { word: "kerekere", syllables: ["ke", "re", "KE", "re"], stressIdx: 2, meaning: "Customary polite request", note: "Reduplicated root with primary stress on the second KE." },
+        { word: "cakacaka", syllables: ["ca", "ka", "CA", "ka"], stressIdx: 2, meaning: "Work / occupation", note: "Pronounced 'tha-ka-THA-ka' — keep both 'c' sounds as voiced 'th'." }
+      ]
+    };
+
+    let currentLaliLevel = 1;
+    let laliWordIdx = 0;
+    let laliSylIdx = 0;
+
+    function changeLaliLevel() {
+      currentLaliLevel = parseInt(document.getElementById('lali-level').value, 10);
+      laliWordIdx = 0;
+      laliSylIdx = 0;
+      document.getElementById('lali-feedback').textContent = '';
+      renderLali();
+    }
+
+    function renderLali() {
+      const list = laliLevels[currentLaliLevel];
+      const w = list[laliWordIdx];
+      document.getElementById('lali-progress').textContent = `Word ${laliWordIdx + 1} / ${list.length}`;
+      document.getElementById('lali-word-full').textContent = w.word;
+      document.getElementById('lali-phonetic').textContent = `${w.syllables.join('-')} (${w.meaning})`;
+      document.getElementById('lali-note').textContent = w.note;
+      const box = document.getElementById('lali-syllables');
+      box.innerHTML = '';
+      w.syllables.forEach((s, i) => {
+        const span = document.createElement('span');
+        const isCurrent = i === laliSylIdx;
+        const isDone = i < laliSylIdx;
+        span.className = `px-3 py-1.5 rounded-lg font-extrabold text-sm ${
+          isCurrent ? 'bg-amber-400 text-slate-950 scale-110 shadow' :
+          isDone ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300'
+        }`;
+        span.textContent = s;
+        box.appendChild(span);
+      });
+    }
+
+    function hitLali(size) {
+      const list = laliLevels[currentLaliLevel];
+      const w = list[laliWordIdx];
+      const expected = laliSylIdx === w.stressIdx ? 'big' : 'small';
+      const fb = document.getElementById('lali-feedback');
+      if (size === expected) {
+        playTone(size === 'big' ? 'C3' : 'G4', '16n');
+        laliSylIdx++;
+        if (laliSylIdx >= w.syllables.length) {
+          addScore(currentLaliLevel * 20, 1);
+          fb.innerHTML = `<span class="text-emerald-400 font-bold">🥁 Vinaka! Perfect rhythm on "${w.word}"!</span>`;
+          laliWordIdx = (laliWordIdx + 1) % list.length;
+          laliSylIdx = 0;
+        } else {
+          fb.textContent = '';
+        }
+        renderLali();
+      } else {
+        playTone('F2', '16n');
+        fb.innerHTML = `<span class="text-rose-400 font-bold">❌ Off-beat!</span> That syllable is <strong>${expected === 'big' ? 'STRESSED (Big Lali)' : 'unstressed (Small Lali)'}</strong>.`;
+      }
+    }
+
+    // =========================================================================
+    // GAME 5: NA VANUA KEI NA VOSA (EXTENDED TO 3 CHAPTERS / 12 SCENES)
+    // =========================================================================
+    const questChapters = {
+      1: [
+        {
+          title: "Chapter 1, Scene 1: Arriving at the Koro (Village)",
+          story: "You arrive at your aunt and uncle's home in the village. Elders are seated on the veranda. How do you greet them respectfully?",
+          choices: [
+            { text: "Ni sa bula vinaka! (Respectful plural greeting)", correct: true, feedback: "Vinaka! Using 'Ni' shows warm respect to elders and groups." },
+            { text: "Bula iko! (Informal singular)", correct: false, feedback: "Too casual for elders — use 'Ni sa bula vinaka' for respectful plural address." }
+          ]
+        },
+        {
+          title: "Chapter 1, Scene 2: Walking Past Seated Elders",
+          story: "You need to walk across the woven mat (ibe) in front of seated elders to reach the kitchen.",
+          choices: [
+            { text: "Walk upright without saying anything", correct: false, feedback: "In Fijian etiquette, walking upright past seated elders without asking pardon is impolite." },
+            { text: "Stoop slightly and say 'Tulou, tulou'", correct: true, feedback: "Donu! Lowering your posture and saying 'Tulou' shows deep cultural humility." }
+          ]
+        },
+        {
+          title: "Chapter 1, Scene 3: Receiving a Bilo of Yaqona",
+          story: "The cupbearer offers you a coconut shell cup (bilo) of yaqona during the evening talanoa.",
+          choices: [
+            { text: "Clap once with cupped hands (cobo), say 'Bula!', drink in one go, then clap three times", correct: true, feedback: "Vinaka vakalevu! Cobo before and after honoring the bilo is classic Fijian protocol." },
+            { text: "Take a tiny sip and hand the half-full cup back", correct: false, feedback: "Traditionally you finish the bilo in one draught ('maca') and clap afterwards." }
+          ]
+        },
+        {
+          title: "Chapter 1, Scene 4: Departing for the Night",
+          story: "The talanoa concludes and you head back to your bure to rest.",
+          choices: [
+            { text: "Ni sa moce, vinaka vakalevu na veikauwaitaki.", correct: true, feedback: "Ka talei! You completed Chapter 1 with grace and respect." },
+            { text: "Au sa lako ga.", correct: false, feedback: "A bit abrupt — include 'Ni sa moce' and thank your hosts." }
+          ]
+        }
+      ],
+      2: [
+        {
+          title: "Chapter 2, Scene 1: Buying at Na Makete (The Market)",
+          story: "You visit the Saturday market to buy a bundle of fresh dalo from a vendor. How do you ask the price politely?",
+          choices: [
+            { text: "Bula! E vica na ibinibini dalo oqo, yalo vinaka?", correct: true, feedback: "Vinaka! Greeting first and adding 'yalo vinaka' (please) makes every market exchange warm." },
+            { text: "Vica oqo?", correct: false, feedback: "Too blunt — always open with 'Bula' and use the full polite question 'E vica...?'" }
+          ]
+        },
+        {
+          title: "Chapter 2, Scene 2: The Call of 'Mai Kana!'",
+          story: "Walking past a neighbour's open doorway at lunchtime, they smile and call out 'Mai kana!' (Come eat!). You have already eaten. How should you reply?",
+          choices: [
+            { text: "Sega! Au sega ni via kana.", correct: false, feedback: "Too abrupt — 'Mai kana!' is an expression of warmth and hospitality." },
+            { text: "Vinaka vakalevu, au sa mamau tiko!", correct: true, feedback: "Donu! Thanking them warmly and saying 'I am full' honors their hospitality." }
+          ]
+        },
+        {
+          title: "Chapter 2, Scene 3: Serving Food to an Elder",
+          story: "You are placing a plate of freshly cooked fish in front of your grandfather (Tukaqu). Which possessive shows respect?",
+          choices: [
+            { text: "Oqo na kemuni ika, Tukaqu.", correct: true, feedback: "Vinaka vakalevu! 'Kemuni' uses the food class (ke-) with the respectful plural/honorific suffix (-muni)." },
+            { text: "Oqo na nomu ika.", correct: false, feedback: "Two slips: fish to eat uses 'ke-' (not 'no-'), and elders deserve respectful '-muni' over singular '-mu'." }
+          ]
+        },
+        {
+          title: "Chapter 2, Scene 4: Thanking Your Hosts After a Feast",
+          story: "The Sunday lovo meal finishes and everyone is relaxing. How do you express appreciation?",
+          choices: [
+            { text: "Vinaka vakalevu na magiti, sa rui totoka!", correct: true, feedback: "Ka talei! Praising the meal ('sa rui totoka' — truly wonderful) delights your hosts." },
+            { text: "Au sa oti.", correct: false, feedback: "Saying only 'I am finished' misses the chance to thank the cooks and hosts." }
+          ]
+        }
+      ],
+      3: [
+        {
+          title: "Chapter 3, Scene 1: Preparing for a Sevusevu",
+          story: "You are visiting a new Fijian village for the first time with friends. What is the proper cultural preparation?",
+          choices: [
+            { text: "Bring a bundle of yaqona (waka), wear a sulu covering the knees, and remove hats/sunglasses inside the village", correct: true, feedback: "Donu! Presenting a sevusevu and dressing modestly shows deep respect for the vanua and chiefs." },
+            { text: "Walk straight to the beach wearing a cap and greet people on your way back", correct: false, feedback: "In a traditional village, hats are removed and visitors are formally welcomed via sevusevu first." }
+          ]
+        },
+        {
+          title: "Chapter 3, Scene 2: Choosing the Right Pronoun Register",
+          story: "You are asking an elder auntie where she is heading this afternoon. Which phrasing is respectful?",
+          choices: [
+            { text: "O lai vei?", correct: false, feedback: "'O' is informal singular — fine for close friends your age, but too casual for an elder." },
+            { text: "Ni lai vei, Nana?", correct: true, feedback: "Vinaka! Using 'Ni' (respectful plural/honorific 'you') honors elders even when speaking to one person." }
+          ]
+        },
+        {
+          title: "Chapter 3, Scene 3: Making a Polite Request (Kerekere)",
+          story: "You need to borrow a woven basket (kato) from a cousin for a community event. How do you ask?",
+          choices: [
+            { text: "Au kerea mada na nomu kato, yalo vinaka.", correct: true, feedback: "Donu! 'Au kerea mada...' softens the request with courtesy and grace." },
+            { text: "Solia mai na nomu kato.", correct: false, feedback: "'Solia mai' (give me) is a bare command — soften requests with 'Au kerea mada'." }
+          ]
+        },
+        {
+          title: "Chapter 3, Scene 4: Parting Blessing (Veitalatala)",
+          story: "Your stay in the village is over and the family gathers to wave goodbye. What is the warmest farewell?",
+          choices: [
+            { text: "Ni tiko bulabula, kalougata tiko na nomuni vuvale!", correct: true, feedback: "Vinaka vakalevu! Wishing them thriving health and blessings completes all 3 chapters of Na Vanua Quest!" },
+            { text: "Moce mada ga.", correct: false, feedback: "Polite enough for a quick goodbye, but a departure after a full stay calls for a warmer blessing." }
+          ]
+        }
+      ]
+    };
+
+    let currentQuestChapter = 1;
+    let questIdx = 0;
+
+    function changeQuestChapter() {
+      currentQuestChapter = parseInt(document.getElementById('quest-chapter').value, 10);
+      questIdx = 0;
+      renderQuest();
+    }
+
+    function renderQuest() {
+      const list = questChapters[currentQuestChapter];
+      const s = list[questIdx];
+      document.getElementById('quest-progress').textContent = `Scene ${questIdx + 1} / ${list.length}`;
+      document.getElementById('quest-scene-title').textContent = s.title;
+      document.getElementById('quest-story').textContent = s.story;
+      document.getElementById('quest-feedback').textContent = '';
+      const box = document.getElementById('quest-choices');
+      box.innerHTML = '';
+      s.choices.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left bg-slate-800 hover:bg-teal-800/70 border border-slate-600 p-4 rounded-xl font-semibold text-white transition';
+        btn.textContent = c.text;
+        btn.onclick = () => {
+          const fb = document.getElementById('quest-feedback');
+          if (c.correct) {
+            playTone('G5', '8n');
+            addScore(currentQuestChapter * 20, 1);
+            fb.innerHTML = `<span class="text-emerald-400 font-bold">✅ ${c.feedback}</span>`;
+            questIdx = (questIdx + 1) % list.length;
+            setTimeout(renderQuest, 1400);
+          } else {
+            playTone('C3', '8n');
+            fb.innerHTML = `<span class="text-rose-400 font-bold">❌ ${c.feedback}</span>`;
+          }
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    // Boot all games
+    initKaba();
+    changePossLevel();
+    renderRedup();
+    renderLali();
+    renderQuest();
+  </script>
+</body>
+</html>
