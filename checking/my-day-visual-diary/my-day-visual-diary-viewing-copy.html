@@ -1,0 +1,1683 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>My Day Visual Diary — Viewing Copy</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        color: #22344D; background: #FFF1E2;
+        -webkit-font-smoothing: antialiased;
+      }
+      button { font-family: inherit; cursor: pointer; min-height: 2.25rem; }
+      input, textarea { font-family: inherit; min-height: 2.25rem; }
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { scrollbar-width: none; }
+      main { max-width: 48rem; margin: 0 auto; padding: 0.5rem 1rem 2.5rem; }
+
+      /* Viewing-copy banner */
+      .vc-banner { margin-top: 0.75rem; border-radius: 20px; background: #17456E; color: #fff; padding: 0.8rem 1rem; font-size: 14px; font-weight: 700; line-height: 1.45; box-shadow: 0 1px 3px rgba(23,69,110,.25); }
+      .vc-banner strong { color: #FCD9A0; }
+
+      /* Tabs */
+      .tabs { display: flex; gap: 0.375rem; border-radius: 999px; background: #fff; padding: 0.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); border: 1px solid #F0D9BE; margin-top: 0.75rem; }
+      .tabs button { flex: 1; border: none; border-radius: 999px; padding: 0.6rem 0.2rem; font-size: 11.5px; font-weight: 900; line-height: 1.25; background: transparent; color: #6B7A90; }
+      .tabs button[aria-selected="true"] { background: #1D6FB8; color: #fff; box-shadow: 0 1px 4px rgba(29,111,184,.4); }
+
+      .card-white { border-radius: 24px; background: #fff; border: 1px solid #F0D9BE; }
+      .soft-panel { border-radius: 24px; background: rgba(255,255,255,.85); border: 1px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.06); padding: 1rem; }
+      h1, h2, h3 { margin: 0; }
+      .muted { color: #6B7A90; }
+      .fj-word { color: #17456E; font-weight: 900; }
+      .tag-check { display: inline-block; border-radius: 999px; background: #FEF3C7; border: 1px solid #FCD34D; padding: 0 0.45rem; font-size: 8.5px; font-weight: 900; line-height: 1.7; color: #92400E; vertical-align: middle; white-space: nowrap; }
+      .tag-check.big { font-size: 9px; padding: 0 0.55rem; }
+      .tag-taniela { display: inline-block; border-radius: 999px; background: #DCFCE7; border: 1px solid #86EFAC; padding: 0 0.45rem; font-size: 8.5px; font-weight: 900; line-height: 1.7; color: #166534; vertical-align: middle; white-space: nowrap; }
+      .tag-taniela.big { font-size: 9px; padding: 0 0.55rem; }
+      .to-be-checked { border-bottom: 2px dashed #D6D3D1; padding-bottom: 2px; font-size: 11px; font-style: italic; line-height: 1.25; color: #A8A29E; }
+      .to-be-checked.small { font-size: 10px; border-bottom: none; padding-bottom: 0; }
+      .blank-space { display: inline-block; min-width: 3rem; border-bottom: 3px dashed #7DD3FC; margin: 0 0.125rem; vertical-align: baseline; }
+      .blank-space.light { border-bottom-color: #B7791F; }
+
+      .btn-blue { border: none; border-radius: 999px; background: #1D6FB8; color: #fff; padding: 0.65rem 1.25rem; font-size: 14px; font-weight: 900; box-shadow: 0 1px 4px rgba(29,111,184,.35); }
+      .btn-blue:disabled { opacity: .4; box-shadow: none; }
+      .btn-outline { border-radius: 999px; background: #fff; border: 2px solid #1D6FB8; color: #1D6FB8; padding: 0.6rem 1.25rem; font-size: 14px; font-weight: 900; }
+      .btn-ghost { border-radius: 999px; background: #fff; border: 1px solid #F0D9BE; color: #6B7A90; padding: 0.45rem 1rem; font-size: 12px; font-weight: 900; }
+      .btn-white-blue { border-radius: 999px; background: #fff; border: 1px solid #BFD9F2; color: #1D6FB8; padding: 0.6rem 1.25rem; font-size: 14px; font-weight: 900; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+      /* Picture cards */
+      .pcard { position: relative; flex-shrink: 0; width: 118px; border-radius: 20px; border: 3px solid #F0D9BE; background: #fff; padding: 0.5rem 0.5rem 0.75rem; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.07); }
+      .pcard.selected { border-color: #1D6FB8; box-shadow: 0 0 0 4px #E0F2FE; }
+      .pcard .pick { display: block; width: 100%; border: none; background: none; padding: 0; }
+      .pcard .pick:active { transform: scale(.97); }
+      .pcard .visual { display: flex; justify-content: center; padding-top: 0.25rem; }
+      .pcard .words { margin-top: 0.5rem; padding: 0 0.25rem; }
+      .pcard .fj { font-size: 15px; font-weight: 900; line-height: 1.2; color: #17456E; }
+      .pcard .en { margin-top: 0.25rem; font-size: 15px; font-weight: 900; line-height: 1.2; color: #22344D; }
+      .pcard .en-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #A8A29E; }
+      .pcard .onboard { margin-top: 0.25rem; font-size: 11px; font-weight: 900; color: #1D6FB8; }
+      .pcard .zoom { position: absolute; right: 0.375rem; top: 0.375rem; display: flex; height: 2rem; width: 2rem; min-height: 2rem; align-items: center; justify-content: center; border-radius: 999px; background: #F0F9FF; font-size: 14px; border: 1px solid #E0F2FE; box-shadow: 0 1px 2px rgba(0,0,0,.08); padding: 0; }
+
+      .vis-num { display: flex; align-items: center; justify-content: center; border-radius: 16px; background: #fff; box-shadow: inset 0 2px 6px rgba(0,0,0,.08); font-weight: 900; color: #22344D; }
+      .vis-cal { display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 16px; border: 2px solid #BFDBFE; }
+      .vis-cal .cal-kicker { font-size: 10px; font-weight: 900; letter-spacing: .15em; color: #60A5FA; }
+      .vis-round { display: flex; align-items: center; justify-content: center; border-radius: 999px; line-height: 1; }
+
+      /* Board slots */
+      .slot { width: 100%; min-width: 0; flex: 1; border-radius: 18px; padding: 0.5rem 0.25rem; text-align: center; background: rgba(255,255,255,.6); border: 3px dashed #D9C3A5; transition: transform .05s; }
+      .slot:active { transform: scale(.98); }
+      .slot.filled { border-style: solid; background: #fff; box-shadow: 0 4px 10px rgba(0,0,0,.10); }
+      .slot.active { box-shadow: 0 0 0 4px #BAE6FD; }
+      .slot .slot-inner { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; }
+      .slot .slot-en { font-size: 14px; font-weight: 900; line-height: 1; }
+      .slot .slot-label { font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; }
+      .slot .slot-fj { font-size: 11px; font-weight: 900; line-height: 1.15; color: #17456E; }
+      .slot .empty-inner { display: flex; height: 76px; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; }
+      .slot .plus { font-size: 24px; font-weight: 900; color: #D6D3D1; line-height: 1; }
+      .slot .empty-label { font-size: 12px; font-weight: 900; }
+      .slot .empty-hint { font-size: 10px; font-weight: 700; color: #A8A29E; }
+
+      .board { margin-top: 1rem; border-radius: 28px; border: 4px solid #F0D9BE; padding: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.06); background-image: radial-gradient(rgba(0,0,0,0.07) 1px, transparent 1px); background-size: 22px 22px; }
+      .board h1 { font-size: 22px; font-weight: 900; line-height: 1.2; }
+      .count-pill { border-radius: 999px; background: #fff; padding: 0.25rem 0.75rem; font-size: 12px; font-weight: 900; color: #1D6FB8; border: 1px solid #F0D9BE; white-space: nowrap; }
+      .slot-head { margin-bottom: 0.25rem; font-size: 14px; font-weight: 900; }
+      .slot-head.small { font-size: 12px; }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+      .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; }
+
+      .readout { margin-top: 1rem; border-radius: 16px; background: #17456E; padding: 0.75rem 1rem; color: #fff; }
+      .readout .ro-kicker { font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .12em; color: #BAE6FD; }
+      .readout .ro-en { margin-top: 0.25rem; font-size: 17px; font-weight: 700; line-height: 1.35; }
+      .readout .ro-fj-wrap { margin-top: 0.75rem; border-top: 1px solid rgba(255,255,255,.2); padding-top: 0.75rem; }
+      .readout .ro-fj { margin-top: 0.25rem; font-size: 17px; font-weight: 700; line-height: 1.35; color: #F0F9FF; }
+      .rec-note { display: flex; align-items: center; gap: 0.375rem; font-size: 11px; font-weight: 900; color: #BAE6FD; margin-top: 0.5rem; }
+
+      /* Wallet pockets */
+      .pockets { margin-top: 1.25rem; display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.25rem; }
+      .pocket { flex-shrink: 0; border-radius: 999px; padding: 0.6rem 1rem; font-size: 14px; font-weight: 900; border: 2px solid; background: #fff; }
+
+      /* Overlays / sheets */
+      .overlay { position: fixed; inset: 0; z-index: 50; }
+      .overlay .scrim { position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: rgba(0,0,0,.45); cursor: default; padding: 0; }
+      .overlay .scrim.dark { background: rgba(0,0,0,.6); }
+      .sheet { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; width: 100%; max-width: 48rem; border-radius: 28px 28px 0 0; border-top: 4px solid; background: #FFF8EC; padding: 0.75rem 1rem max(1rem, env(safe-area-inset-bottom)); box-shadow: 0 -8px 30px rgba(0,0,0,.3); max-height: 92vh; overflow-y: auto; }
+      .sheet .grab { margin: 0 auto; height: 6px; width: 48px; border-radius: 999px; background: #F0D9BE; }
+      .sheet .cards-row { margin-top: 0.75rem; display: flex; gap: 0.75rem; overflow-x: auto; padding-bottom: 0.5rem; }
+      .zoom-sheet { max-width: 32rem; border-top: none; padding: 1.25rem 1.25rem max(1.25rem, env(safe-area-inset-bottom)); text-align: center; }
+
+      /* Chips / radios */
+      .chip { border-radius: 999px; border: 2px solid #E8EDF3; background: #fff; padding: 0.45rem 0.9rem 0.45rem 0.45rem; font-size: 14px; font-weight: 900; display: inline-flex; align-items: center; gap: 0.375rem; }
+      .chip[aria-checked="true"] { border-color: #17456E; background: #F0F9FF; }
+      .chip.plain { padding: 0.45rem 0.9rem; }
+      .chip.plain[aria-checked="true"] { background: #FFF7ED; }
+      .chip .dot { height: 24px; width: 24px; border-radius: 999px; border: 1px solid rgba(0,0,0,.1); flex-shrink: 0; }
+      .swatch { display: flex; height: 40px; width: 40px; min-height: 40px; align-items: center; justify-content: center; border-radius: 999px; border: 4px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); font-size: 14px; font-weight: 900; color: transparent; padding: 0; }
+      .swatch[aria-checked="true"] { border-color: #17456E; transform: scale(1.1); color: #fff; }
+      .swatch.sm { height: 36px; width: 36px; min-height: 36px; font-size: 12px; }
+      .age-btn { height: 40px; width: 40px; min-height: 40px; border-radius: 999px; font-size: 14px; font-weight: 900; background: #fff; border: 1px solid #E8EDF3; color: #17456E; padding: 0; }
+      .age-btn[aria-checked="true"] { background: #1D6FB8; color: #fff; border-color: #1D6FB8; box-shadow: 0 1px 4px rgba(29,111,184,.4); }
+      .tool-btn { border-radius: 999px; padding: 0.6rem 1rem; font-size: 14px; font-weight: 900; border: 2px solid #BFD9F2; background: #fff; color: #17456E; }
+      .tool-btn[aria-checked="true"] { background: #1D6FB8; color: #fff; border-color: #1D6FB8; box-shadow: 0 1px 4px rgba(29,111,184,.35); }
+      .tool-btn.dark[aria-checked="true"] { background: #17456E; border-color: #17456E; }
+
+      .field { width: 100%; min-width: 0; border-radius: 16px; border: 2px solid #BFD9F2; background: #fff; padding: 0.6rem 1rem; font-size: 16px; font-weight: 700; outline: none; }
+      .field:focus { border-color: #1D6FB8; }
+      .field.big { text-align: center; font-size: 19px; font-weight: 900; padding: 0.75rem 0.5rem; }
+      @media (min-width: 640px) { .field.big { font-size: 24px; padding-left: 1rem; padding-right: 1rem; } }
+      label.flabel { display: block; font-size: 14px; font-weight: 900; color: #17456E; }
+      .hint { font-size: 12px; font-weight: 700; color: #6B7A90; line-height: 1.4; }
+      .chosen-line { margin-top: 0.5rem; font-size: 14px; font-weight: 900; }
+
+      .banner-head { background: #1D6FB8; padding: 1rem 1.25rem; text-align: center; color: #fff; }
+      .banner-head .kicker { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .25em; color: #BAE6FD; }
+      .banner-head h1 { margin-top: 2px; font-size: 30px; font-weight: 900; line-height: 1.15; }
+      .banner-head p { margin: 0.25rem 0 0; font-size: 14px; font-weight: 700; color: #E0F2FE; }
+      .cover { overflow: hidden; border-radius: 28px; border: 4px solid #BFD9F2; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+      .cover-body { padding: 1rem; }
+      @media (min-width: 640px) { .cover-body { padding: 1.25rem; } }
+
+      .photo-frame { display: flex; height: 176px; width: 176px; flex-direction: column; align-items: center; justify-content: center; border-radius: 24px; border: 4px dashed #fff; background: rgba(255,255,255,.5); text-align: center; box-shadow: inset 0 2px 8px rgba(0,0,0,.08); }
+      .photo-img { height: 176px; width: 176px; border-radius: 24px; border: 4px solid #fff; object-fit: cover; box-shadow: 0 4px 12px rgba(0,0,0,.15); display: block; }
+      .draw-wrap { position: relative; width: 100%; overflow: hidden; border-radius: 16px; }
+      .draw-guide { pointer-events: none; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 0.5rem; text-align: center; font-weight: 900; line-height: 1; opacity: .22; }
+      .draw-wrap canvas { position: relative; display: block; width: 100%; touch-action: none; }
+      .art-kit { border-radius: 16px; border: 2px solid #BFD9F2; background: #FFF8EC; padding: 0.75rem; }
+      .pad-frame { border-radius: 16px; border: 2px solid #BFD9F2; background: #fff; overflow: hidden; }
+      .pad-frame.tan { border-color: #F0D9BE; }
+
+      .own-card { border-radius: 18px; border: 3px dashed #B7791F; background: rgba(255,255,255,.7); padding: 0.75rem; }
+
+      .showcase-sec { border-radius: 24px; border: 1px solid #F0D9BE; background: rgba(255,255,255,.7); padding: 0.75rem; }
+      .showcase-sec h2 { padding: 0 0.25rem; font-size: 18px; font-weight: 900; }
+      .showcase-sec .cards-row { margin-top: 0.75rem; display: flex; gap: 0.75rem; overflow-x: auto; padding-bottom: 0.5rem; }
+
+      .dark-head { border-radius: 24px; background: #17456E; padding: 1.25rem; color: #fff; }
+      .dark-head h1 { font-size: 22px; font-weight: 900; line-height: 1.2; }
+      .dark-head p { font-size: 14px; font-weight: 700; line-height: 1.55; color: #E0F2FE; }
+      .count-chip { border-radius: 999px; background: rgba(255,255,255,.15); padding: 0.25rem 0.75rem; font-size: 12px; font-weight: 900; color: #fff; }
+      .count-chip.amber { background: #FCD34D; color: #78350F; }
+      .count-chip.green { background: #86EFAC; color: #14532D; }
+
+      .check-group { margin-top: 1rem; overflow: hidden; border-radius: 24px; border: 1px solid #F0D9BE; background: #fff; }
+      .check-group > h2 { padding: 0.75rem 1rem; font-size: 16px; font-weight: 900; background: #FFF8EC; }
+      .check-group > h2 .sub { font-size: 12px; font-weight: 700; color: #A8A29E; }
+      .check-note { border-bottom: 1px solid #F7E8D2; background: #FFFBEB; padding: 0.6rem 1rem; font-size: 13px; font-weight: 700; line-height: 1.45; color: #78350F; }
+      .check-list { list-style: none; margin: 0; padding: 0; }
+      .check-list li { padding: 0.75rem 1rem; }
+      .check-list li + li { border-top: 1px solid #F7E8D2; }
+      .check-row-top { display: flex; align-items: flex-start; gap: 0.75rem; }
+      .check-num { width: 24px; flex-shrink: 0; padding-top: 2px; text-align: center; font-size: 12px; font-weight: 900; color: #D6D3D1; }
+      .check-en { display: block; font-size: 15px; font-weight: 900; line-height: 1.25; }
+      .check-en-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #A8A29E; }
+      .rec-pill { display: flex; width: 118px; flex-shrink: 0; align-items: center; gap: 0.375rem; border-radius: 999px; background: #FFFBEB; border: 1px solid #FDE68A; padding: 0.375rem 0.6rem; font-size: 10px; font-weight: 900; line-height: 1.3; color: #92400E; }
+      .check-body { margin-top: 0.375rem; padding-left: 2.25rem; }
+      .check-fj { display: block; font-size: 15px; font-weight: 900; line-height: 1.25; color: #17456E; }
+      .check-blank { display: block; border-bottom: 2px dashed #D6D3D1; padding-bottom: 0.25rem; font-size: 12px; font-style: italic; color: #A8A29E; }
+      .check-removed { display: block; border-radius: 12px; background: #F5F5F4; border: 1px solid #E7E5E4; padding: 0.5rem 0.75rem; font-size: 13px; font-weight: 700; line-height: 1.45; color: #78716C; }
+      .check-actions { margin-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem; padding-left: 2.25rem; }
+      .btn-sm-blue { border: none; border-radius: 999px; background: #1D6FB8; color: #fff; padding: 0.5rem 1rem; font-size: 12px; font-weight: 900; }
+      .btn-sm-red-o { border-radius: 999px; background: #fff; border: 2px solid #C53030; color: #C53030; padding: 0.45rem 1rem; font-size: 12px; font-weight: 900; }
+      .btn-sm-blue-o { border-radius: 999px; background: #fff; border: 2px solid #1D6FB8; color: #1D6FB8; padding: 0.45rem 1rem; font-size: 12px; font-weight: 900; }
+      .btn-sm-red { border: none; border-radius: 999px; background: #C53030; color: #fff; padding: 0.5rem 1rem; font-size: 12px; font-weight: 900; }
+      .btn-sm-ghost { border-radius: 999px; background: #fff; border: 1px solid #F0D9BE; color: #6B7A90; padding: 0.5rem 1rem; font-size: 12px; font-weight: 900; }
+      .confirm-box { display: block; margin-top: 0.5rem; border-radius: 12px; background: #FEF2F2; border: 1px solid #FECACA; padding: 0.5rem 0.75rem; font-size: 13px; font-weight: 700; line-height: 1.45; color: #7F1D1D; }
+      .err-line { display: block; margin-top: 0.5rem; font-size: 13px; font-weight: 700; color: #B91C1C; }
+
+      .folder-cover { display: flex; width: 100%; align-items: center; gap: 0.75rem; border-radius: 24px; border: 4px solid #BFD9F2; padding: 1rem; text-align: left; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+      .entry-btn { width: 100%; border-radius: 16px; border: 2px solid #F0D9BE; background: #FFF8EC; padding: 0.75rem 1rem; text-align: left; }
+      .entry-btn.open { border-color: #1D6FB8; background: #F0F9FF; }
+      .mini-card { display: flex; width: 86px; flex-direction: column; align-items: center; border-radius: 16px; border: 2px solid; background: #fff; padding: 0.5rem 0.25rem; text-align: center; }
+      .print-overlay { position: fixed; inset: 0; z-index: 80; overflow-y: auto; background: rgba(0,0,0,.5); }
+      .print-sheet { margin: 1rem auto; width: calc(100% - 1rem); max-width: 42rem; background: #fff; padding: 1.5rem; color: #22344D; box-shadow: 0 20px 50px rgba(0,0,0,.35); padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+      @media (min-width: 640px) { .print-sheet { padding: 2rem; } }
+      .print-card { display: flex; width: 118px; flex-direction: column; align-items: center; border-radius: 16px; border: 3px solid; padding: 0.75rem 0.5rem; text-align: center; }
+      @media print {
+        body * { visibility: hidden; }
+        .print-sheet, .print-sheet * { visibility: visible; }
+        .print-sheet { position: absolute; inset: 0; margin: 0; width: 100%; max-width: none; box-shadow: none; }
+        .print-hide { display: none !important; }
+      }
+      .story-body p { margin: 0 0 1rem; font-size: 15.5px; font-weight: 700; line-height: 1.65; color: #22344D; }
+      .story-body p:last-child { margin-bottom: 0; }
+      .toggle-box { border-radius: 20px; background: rgba(255,255,255,.85); border: 1px solid #fff; padding: 0.75rem 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+      .seg-btn { border-radius: 999px; padding: 0.6rem 1rem; font-size: 14px; font-weight: 900; border: 2px solid #BFD9F2; background: #fff; color: #17456E; }
+      .seg-btn[aria-checked="true"] { background: #1D6FB8; color: #fff; border-color: #1D6FB8; box-shadow: 0 1px 4px rgba(29,111,184,.35); }
+      .hidden { display: none !important; }
+      .grid2r { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
+      @media (min-width: 640px) { .grid2r { grid-template-columns: 1fr 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main id="app">
+      <div class="vc-banner" role="note">💛 <strong>Bula! This is a viewing copy</strong> of the My Day Visual Diary — made for looking through and having a play, just as the diary stands now. Tap the cards, try the board, take a peek at our checking — <strong>nothing you type or pick here is saved</strong>, and nothing from the real diary carries over. When you close the page, it all goes back to how it was.</div>
+
+      <div class="tabs" role="tablist" aria-label="Diary views" id="tabs"></div>
+
+      <!-- ALL ABOUT ME -->
+      <section id="view-about" aria-label="All About Me — the front page of my journal" style="margin-top:1rem"></section>
+
+      <!-- ABOUT / STORY -->
+      <section id="view-story" aria-label="About this diary — where it comes from and what it is" style="margin-top:1rem" class="hidden"></section>
+
+      <!-- BOARD + SHOWCASE -->
+      <div id="view-boardwrap" class="hidden">
+        <div class="card-white" style="margin-top:1rem; padding:0.75rem 1rem; font-size:15px; font-weight:700; line-height:1.55">
+          <p style="margin:0">Visual aids are pictures that help us say and remember things. They are often used by children, and by people who find talking, remembering, or daily routines easier with pictures — including learners with special needs.</p>
+          <p style="margin:0.5rem 0 0">This diary is a communication and memory aid. It can also be used for learning language: putting the day's information in place builds the words and phrases that go with it.</p>
+        </div>
+        <section class="board" id="board-section" aria-label="My diary board"></section>
+        <div class="pockets no-scrollbar" role="tablist" aria-label="Card wallet pockets" id="pockets"></div>
+        <div id="board-area"></div>
+      </div>
+
+      <!-- FOLDER -->
+      <section id="view-folder" aria-label="My folder — every saved diary entry, filed by date" style="margin-top:1rem" class="hidden"></section>
+
+      <!-- MY FIJIAN DIARY -->
+      <section id="view-fijian" aria-label="My Fijian diary — everything I have filled in, as one diary entry in Fijian" style="margin-top:1rem" class="hidden"></section>
+
+      <!-- FOR TANIELA -->
+      <section id="view-taniela" aria-label="For Taniela checking and recording" style="margin-top:1rem" class="hidden"></section>
+    </main>
+
+    <div id="overlay-root"></div>
+    <div id="print-root"></div>
+
+<script>
+/* ============ DATA — copied exactly from the My Day Visual Diary ============ */
+var CATS = [
+  { id: "emotion", label: "Emotion", prompt: "I'm feeling", color: "#92400E", bg: "#FEF3C7", options: ["Happy","Sad","Tired","Excited","Calm","Angry","Proud","Sick"] },
+  { id: "weather", label: "Weather", prompt: "The weather is", color: "#0F766E", bg: "#CCFBF1", options: ["Sunny","Rainy","Cloudy","Windy","Stormy","Hot","Cold","Rainbow"] },
+  { id: "day", label: "Day of the week", prompt: "Today is", color: "#1D6FB8", bg: "#DBEAFE", options: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"] },
+  { id: "date", label: "Date", prompt: "The date is", color: "#553C9A", bg: "#E9D8FD", options: Array.from({length:31},function(_,i){return String(i+1);}) },
+  { id: "month", label: "Month", prompt: "", color: "#2B6CB0", bg: "#BEE3F8", options: ["January","February","March","April","May","June","July","August","September","October","November","December"] },
+  { id: "year", label: "Year", prompt: "", color: "#285E61", bg: "#B2F5EA", options: ["2024","2025","2026","2027","2028","2029","2030"] },
+  { id: "season", label: "Season", prompt: "The season is", color: "#276749", bg: "#C6F6D5", options: ["Spring","Summer","Autumn","Winter","Wet Season","Dry Season"] },
+  { id: "went", label: "I went to", prompt: "I went to", color: "#2C5282", bg: "#EBF4FF", options: ["School","Home","The park","The beach","The shops","The library","Grandma's house","Church","The pool","The garden"] },
+  { id: "ate", label: "I ate", prompt: "I ate", color: "#9C4221", bg: "#FEEBC8", options: ["Rice","Fish","Chicken","Bread","Fruit","Banana","Eggs","Pizza","Soup","Cake","Milk","Noodles"] },
+  { id: "iam", label: "I am", prompt: "I am", color: "#B7791F", bg: "#FEFCBF", options: ["a winner","a star","a legend","an overcomer","strong","smart","intelligent","kind"] }
+];
+function catById(id){ for (var i=0;i<CATS.length;i++) if (CATS[i].id===id) return CATS[i]; return null; }
+
+var FRAME_WORDS = ["Today is","The date is","The weather is","I'm feeling","The season is","The year is","My Day","and","I went to","I ate","I am","My favourite colour is","I am … years old","My name is","I'm from","I live at","My favourite food is","My favourite animal is","Hello"];
+var PHRASES = ["Today is ___ .","It is the ___ of ___ .","The season is ___ .","The weather is ___ .","I'm feeling ___ .","I went to ___ .","I ate ___ .","I am ___ .","My favourite colour is ___ .","I am ___ years old .","My name is ___ .","I'm from ___ .","I live at ___ .","My favourite food is ___ .","My favourite animal is ___ ."];
+var GREETINGS = ["Hello","Bula","Bula Vinaka","Yadra","Malo Bula","Bula Sia","Bula Re","Hi"];
+
+var FIJIAN_BY_CAT = {
+  day: { Monday: "Moniti", Tuesday: "Tusiti", Wednesday: "Vukelulu", Thursday: "Lotulevu", Friday: "Vakaraubuka", Saturday: "Vakarauwai", Sunday: "Sigatabu" },
+  month: { January: "Janueri", February: "Feperueri", March: "Maji", April: "Epereli", May: "Me", June: "Jiune", July: "Jiulai", August: "Okosita", September: "Sepiteba", October: "Okotova", November: "Noveva", December: "Tiseba" },
+  weather: { Sunny: "Sigalevu", Rainy: "Uca", Cloudy: "O loaloa", Windy: "Cagi", Stormy: "Cagilaba", Hot: "Katakata", Cold: "Batabata", Rainbow: "Druadrua" },
+  emotion: { Happy: "Marau", Sad: "Rarawa", Tired: "Oca", Excited: "Marau vakalevu", Calm: "Vakacegu", Angry: "Cudru", Proud: "Doudou", Sick: "Tauvimate" },
+  season: { Spring: "Vula i cabe", Summer: "Vula i katakata", Autumn: "Vula i lutu", Winter: "Vula i batabata", "Wet Season": "Vula i uca", "Dry Season": "Vula i mamaca" },
+  went: { School: "Koronivuli", Home: "Vale", "The park": "Na paka", "The beach": "Baravi", "The shops": "Na sitoa", "The library": "Vale ni vola", "Grandma's house": "Na vale nei Bubu", Church: "Valenilotu", "The pool": "Na tobu ni sisili", "The garden": "Na teitei" },
+  ate: { Rice: "Raisi", Fish: "Ika", Chicken: "Moa", Bread: "Madrai", Fruit: "Vuanikau", Banana: "Jaina", Eggs: "Yaloka", Pizza: "Piza", Soup: "Supu", Cake: "Keke", Milk: "Sucu", Noodles: "Nudulu" },
+  iam: { "a winner": "Na qaqa", "a star": "Na kalokalo", "a legend": "Na tamata rogo", "an overcomer": "Na dau vorata na dredre", strong: "Kaukauwa", smart: "Vuku", intelligent: "Vuku vakalevu", kind: "Yalololoma" },
+  date: { "1": "Dua", "2": "Rua", "3": "Tolu", "4": "Va", "5": "Lima", "6": "Ono", "7": "Vitu", "8": "Walu", "9": "Ciwa", "10": "Tini", "11": "Tinikadua", "12": "Tinikarua", "13": "Tinikatolu", "14": "Tinikava", "15": "Tinikalima", "16": "Tinikaono", "17": "Tinikavitu", "18": "Tinikawalu", "19": "Tinikaciwa", "20": "Ruasagavulu", "21": "Ruasagavulu ka dua", "22": "Ruasagavulu ka rua", "23": "Ruasagavulu ka tolu", "24": "Ruasagavulu ka va", "25": "Ruasagavulu ka lima", "26": "Ruasagavulu ka ono", "27": "Ruasagavulu ka vitu", "28": "Ruasagavulu ka walu", "29": "Ruasagavulu ka ciwa", "30": "Tolusagavulu", "31": "Tolusagavulu ka dua" },
+  year: { "2024": "Rua na udolu ruasagavulu ka va", "2025": "Rua na udolu ruasagavulu ka lima", "2026": "Rua na udolu ruasagavulu ka ono", "2027": "Rua na udolu ruasagavulu ka vitu", "2028": "Rua na udolu ruasagavulu ka walu", "2029": "Rua na udolu ruasagavulu ka ciwa", "2030": "Rua na udolu tolusagavulu" }
+};
+var FIJIAN_COLORS = { Red: "Damudamu", Orange: "Moli", Yellow: "Dromodromo", Green: "Droka", Blue: "Karakarawa", Purple: "Lokaloka", Pink: "Damudamu mamaca", Brown: "Qele", Teal: "Karakarawa droka", Black: "Loaloa", Grey: "Sika", White: "Vulavula" };
+var FIJIAN_ANIMALS = { Dog: "Koli", Cat: "Pusi", Horse: "Ose", Cow: "Bulumakau", Pig: "Vuaka", Chicken: "Moa", Duck: "Ga", Bird: "Manumanu vuka", Fish: "Ika", Turtle: "Vonu", Dolphin: "Dolofini", Butterfly: "Bebekalou", Rabbit: "Rapiti", Frog: "Boto" };
+var FIJIAN_FRAMES = {
+  "Today is": "Na siga nikua o", "The date is": "Na tikina o", "The weather is": "Na draki e",
+  "I'm feeling": "Au sa", "The season is": "Na vula o", "The year is": "Na yabaki o",
+  "My Day": "Na Noqu Siga", "and": "kei", "I went to": "Au a lako ki", "I ate": "Au a kana",
+  "I am": "Au o", "My favourite colour is": "Na roka au taleitaka duadua o",
+  "I am … years old": "Au sa … na yabaki", "My name is": "Na yacaqu o", "I'm from": "Au lako mai",
+  "I live at": "Au vakaitikotiko e", "My favourite food is": "Na kakana au taleitaka duadua o",
+  "My favourite animal is": "Na manumanu au taleitaka duadua o", "Hello": "Bula"
+};
+var FIJIAN_PHRASES = {
+  "Today is ___ .": "Na siga nikua o ___ .", "It is the ___ of ___ .": "Sa i ka ___ ni ___ .",
+  "The season is ___ .": "Na vula o ___ .", "The weather is ___ .": "Na draki e ___ .",
+  "I'm feeling ___ .": "Au sa ___ .", "I went to ___ .": "Au a lako ki ___ .",
+  "I ate ___ .": "Au a kana ___ .", "I am ___ .": "Au o ___ .",
+  "My favourite colour is ___ .": "Na roka au taleitaka duadua o ___ .",
+  "I am ___ years old .": "Au sa ___ na yabaki.", "My name is ___ .": "Na yacaqu o ___ .",
+  "I'm from ___ .": "Au lako mai ___ .", "I live at ___ .": "Au vakaitikotiko e ___ .",
+  "My favourite food is ___ .": "Na kakana au taleitaka duadua o ___ .",
+  "My favourite animal is ___ .": "Na manumanu au taleitaka duadua o ___ ."
+};
+var FIJIAN_GREETINGS = { Hello: "Bula", Bula: "Bula", "Bula Vinaka": "Bula Vinaka", Yadra: "Yadra", "Malo Bula": "Malo Bula", "Bula Sia": "Bula Sia", "Bula Re": "Bula Re", Hi: "Bula" };
+
+var JOURNAL_COLORS = [
+  { name: "Creamy peach", hex: "#FFF1E2" }, { name: "Sky blue", hex: "#DCEEFF" },
+  { name: "Leaf green", hex: "#DFF7E8" }, { name: "Soft pink", hex: "#FFE0EC" },
+  { name: "Lavender", hex: "#EAE4FF" }, { name: "Sunny yellow", hex: "#FFF3BF" },
+  { name: "Warm coral", hex: "#FFE5C7" }, { name: "White", hex: "#FFFFFF" }
+];
+var DEFAULT_JOURNAL_COLOR = "#FFF1E2";
+var FAV_COLORS = [
+  { name: "Red", hex: "#EF4444" }, { name: "Orange", hex: "#F97316" }, { name: "Yellow", hex: "#EAB308" },
+  { name: "Green", hex: "#22C55E" }, { name: "Blue", hex: "#3B82F6" }, { name: "Purple", hex: "#A855F7" },
+  { name: "Pink", hex: "#EC4899" }, { name: "Brown", hex: "#92400E" }, { name: "Teal", hex: "#14B8A6" },
+  { name: "Black", hex: "#111827" }, { name: "Grey", hex: "#9CA3AF" }, { name: "White", hex: "#FFFFFF" }
+];
+var TRACE_COLORS = [
+  { name: "Blue", hex: "#1D6FB8" }, { name: "Dark navy", hex: "#22344D" }, { name: "Red", hex: "#EF4444" },
+  { name: "Orange", hex: "#F97316" }, { name: "Gold", hex: "#B7791F" }, { name: "Green", hex: "#22C55E" },
+  { name: "Teal", hex: "#14B8A6" }, { name: "Purple", hex: "#A855F7" }, { name: "Pink", hex: "#EC4899" },
+  { name: "Brown", hex: "#92400E" }
+];
+var CARD_BGS = ["#FFF8EC","#FFE5C7","#DCEEFF","#DFF7E8","#FFE0EC","#EAE4FF","#FFF3BF"];
+var ANIMAL_OPTIONS = ["Dog","Cat","Horse","Cow","Pig","Chicken","Duck","Bird","Fish","Turtle","Dolphin","Butterfly","Rabbit","Frog"];
+var FOOD_OPTIONS = catById("ate").options;
+
+function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+function lowerFirst(s){ return s.charAt(0).toLowerCase() + s.slice(1); }
+function ordinal(n){ var r100 = n % 100; if (r100 >= 11 && r100 <= 13) return n + "th"; switch (n % 10) { case 1: return n + "st"; case 2: return n + "nd"; case 3: return n + "rd"; default: return n + "th"; } }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function fijianFor(catId, value){ var m = FIJIAN_BY_CAT[catId]; return (m && m[value] != null) ? m[value] : null; }
+
+/* ============ STATE (this page only — nothing is saved anywhere) ============ */
+var state = {
+  view: "about",
+  active: "weather",
+  picker: null,
+  zoom: null,
+  sel: { emotion:null, weather:null, day:null, date:null, month:null, year:null, season:null, went:null, ate:null, iam:null },
+  ownText: "",
+  ownImageUrl: null,
+  showEnglish: true,
+  entries: [],
+  folderEntryId: null,
+  nextEntryId: 1,
+  savedFlash: false,
+  checks: {} // key -> { fijian: string } or { removed: true } — Taniela's in-page tries
+};
+var profile = {
+  nameText: "", favColor: null, age: null, fromText: "", liveAt: "",
+  favFood: "", favAnimal: "", greeting: "",
+  journalColor: DEFAULT_JOURNAL_COLOR,
+  photoUrl: null, drawingUrl: null, audioUrl: null,
+  favFoodImageUrl: null, favAnimalImageUrl: null
+};
+
+/* Taniela's decisions resolved over the dictionary drafts */
+function staticResolved(base){ return base ? { text: base, status: "draft" } : { text: null, status: "none" }; }
+function resolveKey(key, base){
+  var c = state.checks[key];
+  if (c && c.removed) return { text: null, status: "removed" };
+  if (c && c.fijian) return { text: c.fijian, status: "taniela" };
+  return staticResolved(base);
+}
+var fj = {
+  word: function(c, v){ return resolveKey("w:" + c + ":" + v, fijianFor(c, v)); },
+  color: function(n){ return resolveKey("c:" + n, FIJIAN_COLORS[n] != null ? FIJIAN_COLORS[n] : null); },
+  animal: function(n){ return resolveKey("a:" + n, FIJIAN_ANIMALS[n] != null ? FIJIAN_ANIMALS[n] : null); },
+  greeting: function(n){ return resolveKey("g:" + n, FIJIAN_GREETINGS[n] != null ? FIJIAN_GREETINGS[n] : null); },
+  phrase: function(en){ var r = resolveKey("p:" + en, FIJIAN_PHRASES[en] != null ? FIJIAN_PHRASES[en] : null); return r.text != null ? r.text : en; }
+};
+
+var CHECK_GROUPS = [];
+CATS.forEach(function(c){
+  CHECK_GROUPS.push({ title: (c.prompt ? c.prompt + " — " : "") + c.label, color: c.color,
+    items: c.options.map(function(v){ return { en: cap(v), fijian: fijianFor(c.id, v), key: "w:" + c.id + ":" + v }; }) });
+});
+CHECK_GROUPS.push({ title: "Diary phrases — the sentence patterns the read-out fills in", color: "#1D6FB8",
+  items: PHRASES.map(function(w){ return { en: w, fijian: FIJIAN_PHRASES[w] != null ? FIJIAN_PHRASES[w] : null, key: "p:" + w }; }) });
+CHECK_GROUPS.push({ title: "Simple diary-entry words", color: "#1D6FB8",
+  items: FRAME_WORDS.map(function(w){ return { en: w, fijian: FIJIAN_FRAMES[w] != null ? FIJIAN_FRAMES[w] : null, key: "f:" + w }; }) });
+CHECK_GROUPS.push({ title: "My greeting choices — including dialect words like Yadra (Ra) to confirm", color: "#1D6FB8",
+  items: GREETINGS.map(function(w){ return { en: w, fijian: FIJIAN_GREETINGS[w] != null ? FIJIAN_GREETINGS[w] : null, key: "g:" + w }; }) });
+CHECK_GROUPS.push({ title: "My favourite colour choices", color: "#1D6FB8",
+  items: Object.keys(FIJIAN_COLORS).map(function(w){ return { en: w, fijian: FIJIAN_COLORS[w], key: "c:" + w }; }) });
+CHECK_GROUPS.push({ title: "My favourite animal choices", color: "#1D6FB8",
+  items: Object.keys(FIJIAN_ANIMALS).map(function(w){ return { en: w, fijian: FIJIAN_ANIMALS[w], key: "a:" + w }; }) });
+function effGroups(){
+  return CHECK_GROUPS.map(function(g){
+    return { title: g.title, color: g.color, items: g.items.map(function(it){
+      return { en: it.en, fijian: it.fijian, key: it.key, resolved: resolveKey(it.key, it.fijian) };
+    }) };
+  });
+}
+var TOTAL_WORDS = CATS.reduce(function(a,c){ return a + c.options.length; }, 0) + FRAME_WORDS.length + PHRASES.length + GREETINGS.length + FAV_COLORS.length + ANIMAL_OPTIONS.length;
+
+/* ============ SHARED RENDER HELPERS ============ */
+function fijianLineHTML(fijian, status, size){
+  if (!fijian) return '<div class="to-be-checked' + (size === "small" ? " small" : "") + '">to be checked</div>';
+  var tag = status === "taniela"
+    ? '<span class="tag-taniela">Taniela\'s wording ✓</span>'
+    : '<span class="tag-check">For checking — Taniela</span>';
+  return '<div><div class="' + (size === "small" ? "slot-fj" : "fj") + '" style="' + (size === "small" ? "" : "font-size:15px;font-weight:900;line-height:1.2;color:#17456E") + '">' + esc(fijian) + '</div><div style="margin-top:2px">' + tag + '</div></div>';
+}
+function readOutHTML(text, light){
+  return text.split("___").map(function(seg, i, arr){
+    return esc(seg) + (i < arr.length - 1 ? '<span class="blank-space' + (light ? " light" : "") + '" role="img" aria-label="space for a word still to come">&nbsp;</span>' : "");
+  }).join("");
+}
+function visualHTML(cat, value, size){
+  var s = size || 56;
+  if (cat === "date" || cat === "year")
+    return '<div class="vis-num" style="width:' + s + 'px;height:' + s + 'px"><span style="font-size:' + Math.round(s * (cat === "year" ? 0.28 : 0.5)) + 'px">' + esc(value) + '</span></div>';
+  if (cat === "day")
+    return '<div class="vis-cal" style="width:' + s + 'px;height:' + s + 'px;background:#EBF4FF"><span class="cal-kicker">DAY</span><span style="font-weight:900;color:#1D4ED8;font-size:' + Math.round(s * 0.32) + 'px">' + esc(value.slice(0,3).toUpperCase()) + '</span></div>';
+  if (cat === "month")
+    return '<div class="vis-cal" style="width:' + s + 'px;height:' + s + 'px;background:#EBF8FF"><span class="cal-kicker">MONTH</span><span style="font-weight:900;color:#1D4ED8;font-size:' + Math.round(s * 0.28) + 'px">' + esc(value.slice(0,3).toUpperCase()) + '</span></div>';
+  if (cat === "season") {
+    var bgMap = { Spring:"#FED7E2", Summer:"#FEEBC8", Autumn:"#FEEBC8", Winter:"#EBF8FF", "Wet Season":"#BEE3F8", "Dry Season":"#FEFCBF" };
+    var symS = { Spring:"✿", Summer:"☀", Autumn:"🍂", Winter:"❄", "Wet Season":"☔", "Dry Season":"☀" };
+    return '<div class="vis-round" style="width:' + s + 'px;height:' + s + 'px;background:' + (bgMap[value] || "#F0FFF4") + ';font-size:' + Math.round(s * 0.5) + 'px">' + (symS[value] || "•") + '</div>';
+  }
+  if (cat === "weather") {
+    var symW = { Sunny:"☀️", Rainy:"🌧️", Cloudy:"☁️", Windy:"💨", Stormy:"⛈️", Hot:"🌡️", Cold:"❄️", Rainbow:"🌈" };
+    return '<div class="vis-round" style="width:' + s + 'px;height:' + s + 'px;background:#F0FDFA;font-size:' + Math.round(s * 0.62) + 'px">' + (symW[value] || "☀️") + '</div>';
+  }
+  if (cat === "went") {
+    var symP = { "School":"🏫", "Home":"🏠", "The park":"🌳", "The beach":"🏖️", "The shops":"🛍️", "The library":"📚", "Grandma's house":"🏡", "Church":"⛪", "The pool":"🏊", "The garden":"🌻" };
+    return '<div class="vis-round" style="width:' + s + 'px;height:' + s + 'px;background:#EFF6FF;font-size:' + Math.round(s * 0.62) + 'px">' + (symP[value] || "📍") + '</div>';
+  }
+  if (cat === "ate") {
+    var symF = { "Rice":"🍚", "Fish":"🐟", "Chicken":"🍗", "Bread":"🍞", "Fruit":"🍎", "Banana":"🍌", "Eggs":"🥚", "Pizza":"🍕", "Soup":"🍲", "Cake":"🍰", "Milk":"🥛", "Noodles":"🍜" };
+    return '<div class="vis-round" style="width:' + s + 'px;height:' + s + 'px;background:#FFF7ED;font-size:' + Math.round(s * 0.62) + 'px">' + (symF[value] || "🍽️") + '</div>';
+  }
+  if (cat === "iam") {
+    var symI = { "a winner":"🏆", "a star":"⭐", "a legend":"🌟", "an overcomer":"🦸", "strong":"💪", "smart":"🧠", "intelligent":"💡", "kind":"💛" };
+    return '<div class="vis-round" style="width:' + s + 'px;height:' + s + 'px;background:#FEFCE8;font-size:' + Math.round(s * 0.62) + 'px">' + (symI[value] || "⭐") + '</div>';
+  }
+  var mouth = { Happy:"M14 22 Q24 32 34 22", Sad:"M14 30 Q24 20 34 30", Tired:"M16 26 H32", Excited:"M14 21 Q24 34 34 21", Calm:"M16 24 Q24 28 32 24", Angry:"M14 30 Q24 20 34 30", Proud:"M14 22 Q24 30 34 22", Sick:"M16 27 Q20 24 24 27 Q28 30 32 27" };
+  var brow = { Angry:"M12 14 L20 17 M36 14 L28 17", Happy:"", Sad:"M12 12 L20 15 M36 12 L28 15" };
+  return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#FDE68A" stroke="#D97706" stroke-width="2"/><circle cx="17" cy="20" r="2.5" fill="#22344D"/><circle cx="31" cy="20" r="2.5" fill="#22344D"/>' +
+    (brow[value] ? '<path d="' + brow[value] + '" stroke="#22344D" stroke-width="2" fill="none" stroke-linecap="round"/>' : "") +
+    '<path d="' + (mouth[value] || mouth.Happy) + '" stroke="#22344D" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
+}
+function pictureCardHTML(cat, value){
+  var r = fj.word(cat.id, value);
+  var selected = state.sel[cat.id] === value;
+  var h = '<div class="pcard' + (selected ? " selected" : "") + '" data-card="' + cat.id + '|' + esc(value) + '">';
+  h += '<button class="pick" data-action="pick" data-cat="' + cat.id + '" data-value="' + esc(value) + '" aria-label="Choose ' + esc(cap(value)) + '" aria-pressed="' + selected + '">';
+  h += '<span class="visual">' + visualHTML(cat.id, value) + '</span>';
+  h += '<span class="words" style="display:block">' + fijianLineHTML(r.text, r.status, "card");
+  if (state.showEnglish) h += '<span class="en" style="display:block">' + esc(cap(value)) + '</span><span class="en-label" style="display:block">English</span>';
+  h += '</span>';
+  if (selected) h += '<span class="onboard" style="display:block">✓ On my board</span>';
+  h += '</button>';
+  h += '<button class="zoom" data-action="zoom" data-cat="' + cat.id + '" data-value="' + esc(value) + '" aria-label="Make the ' + esc(cap(value)) + ' card bigger" title="Make it bigger">🔍</button>';
+  h += '</div>';
+  return h;
+}
+function slotHTML(cat, activeId){
+  var value = state.sel[cat.id];
+  var r = value ? fj.word(cat.id, value) : null;
+  var h = '<button class="slot' + (value ? " filled" : "") + (activeId === cat.id ? " active" : "") + '" data-action="slot" data-cat="' + cat.id + '" aria-label="' +
+    (value ? esc(cat.label + ": " + cap(value) + ". Tap to change") : "Choose " + esc(cat.label)) + '" style="border-color:' + (value ? cat.color : "#D9C3A5") + '">';
+  if (value) {
+    h += '<span class="slot-inner">' + visualHTML(cat.id, value, 40) + fijianLineHTML(r.text, r.status, "small");
+    if (state.showEnglish) h += '<span class="slot-en">' + esc(cap(value)) + '</span>';
+    h += '<span class="slot-label" style="color:' + cat.color + '">' + esc(cat.label) + '</span></span>';
+  } else {
+    h += '<span class="empty-inner"><span class="plus">+</span><span class="empty-label" style="color:' + cat.color + '">' + esc(cat.label) + '</span><span class="empty-hint">Tap to choose</span></span>';
+  }
+  return h + '</button>';
+}
+function englishToggleHTML(){
+  return '<div class="toggle-box"><div style="font-size:14px;font-weight:900;color:#17456E">Words on my cards</div>' +
+    '<div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;gap:0.5rem" role="radiogroup" aria-label="Words on my cards — show the English translation or Fijian only">' +
+    '<button class="seg-btn" role="radio" aria-checked="' + state.showEnglish + '" data-action="english" data-show="1">Fijian + English</button>' +
+    '<button class="seg-btn" role="radio" aria-checked="' + (!state.showEnglish) + '" data-action="english" data-show="0">Fijian only</button></div>' +
+    '<p class="hint" style="margin:0.5rem 0 0">' + (state.showEnglish
+      ? "Every card shows the Fijian first, with the English underneath."
+      : "The English is taken away — now you could try to remember what each Fijian word means. That's a good way to learn the lines.") + '</p></div>';
+}
+
+/* ============ SENTENCE BUILDING (ported from the diary) ============ */
+function englishPartsOf(sel, ownText){
+  var parts = [
+    sel.day ? "Today is " + sel.day + "." : null,
+    (sel.date || sel.month || sel.year) ? "It is " + [sel.date ? ordinal(Number(sel.date)) : null, sel.month, sel.year].filter(Boolean).join(" ") + "." : null,
+    sel.season ? "The season is " + sel.season + "." : null,
+    sel.weather ? "The weather is " + sel.weather.toLowerCase() + "." : null,
+    sel.emotion ? "I'm feeling " + sel.emotion.toLowerCase() + "." : null,
+    sel.went ? (sel.went === "Home" ? "I went home." : "I went to " + sel.went.toLowerCase() + ".") : null,
+    sel.ate ? "I ate " + sel.ate.toLowerCase() + "." : null,
+    ownText.trim() ? ownText.trim() : null,
+    sel.iam ? "I am " + sel.iam + "." : null
+  ];
+  return parts.filter(function(p){ return Boolean(p); });
+}
+function fijianSentences(sel, ownText){
+  function wordText(catId, v){ return fj.word(catId, v).text; }
+  function fill(key, value){ return fj.phrase(key).replace("___", value != null ? value : "___"); }
+  var parts = [];
+  if (sel.day) parts.push(fill("Today is ___ .", wordText("day", sel.day)));
+  if (sel.date || sel.month || sel.year) {
+    var vals = [sel.date ? (wordText("date", sel.date) || "___") : "___", sel.month ? (wordText("month", sel.month) || "___") : "___"];
+    var n = 0;
+    var line = fj.phrase("It is the ___ of ___ .").replace(/___/g, function(){ return vals[n++] || "___"; });
+    if (sel.year) line = line.replace(/ \.$/, " " + (wordText("year", sel.year) || "___") + " .");
+    parts.push(line);
+  }
+  if (sel.season) parts.push(fill("The season is ___ .", wordText("season", sel.season)));
+  if (sel.weather) parts.push(fill("The weather is ___ .", wordText("weather", sel.weather)));
+  if (sel.emotion) parts.push(fill("I'm feeling ___ .", wordText("emotion", sel.emotion)));
+  if (sel.went) parts.push(fill("I went to ___ .", wordText("went", sel.went)));
+  if (sel.ate) parts.push(fill("I ate ___ .", wordText("ate", sel.ate)));
+  if (ownText.trim()) parts.push(ownText.trim());
+  if (sel.iam) parts.push(fill("I am ___ .", wordText("iam", sel.iam)));
+  return parts;
+}
+function parsePicks(e){
+  if (!e.picks) return {};
+  try { var p = JSON.parse(e.picks); if (p && typeof p === "object") return p; } catch (err) {}
+  return {};
+}
+function entryDateLabel(e){
+  var p = parsePicks(e);
+  var parts = [p.day || null, p.date ? ordinal(Number(p.date)) : null, p.month || null, p.year || null].filter(Boolean);
+  if (parts.length > 0) return parts.join(" ");
+  return new Date(e.createdAt).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+}
+</script>
+<script>
+/* ============ DRAW PAD (pen / spray / smiley / silver star, with Undo) ============ */
+function stampSmiley(ctx, x, y){
+  var r = 15;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = "#FDE68A"; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = "#D97706"; ctx.stroke();
+  ctx.fillStyle = "#22344D";
+  ctx.beginPath(); ctx.arc(x - 5.5, y - 3.5, 1.9, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + 5.5, y - 3.5, 1.9, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y + 1, 8, 0.25 * Math.PI, 0.75 * Math.PI);
+  ctx.lineWidth = 2.2; ctx.strokeStyle = "#22344D"; ctx.lineCap = "round"; ctx.stroke();
+  ctx.restore();
+}
+function stampStar(ctx, x, y){
+  var R = 15, r = 6.2;
+  ctx.save();
+  ctx.beginPath();
+  for (var i = 0; i < 10; i++) {
+    var rad = i % 2 === 0 ? R : r;
+    var a = -Math.PI / 2 + (i * Math.PI) / 5;
+    var px = x + rad * Math.cos(a), py = y + rad * Math.sin(a);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fillStyle = "#DDE3EA"; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = "#7A8794"; ctx.lineJoin = "round"; ctx.stroke();
+  ctx.restore();
+}
+function makeDrawPad(canvas, opts){
+  var height = opts.height || 190;
+  var drawing = false, last = null, history = [];
+  var api = {
+    opts: opts,
+    clear: function(){ history = []; var ctx = canvas.getContext("2d"); if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height); },
+    undo: function(){
+      var ctx = canvas.getContext("2d"); if (!ctx) return;
+      var prev = history.pop();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (!prev) return;
+      var img = new Image();
+      img.onload = function(){ ctx.drawImage(img, 0, 0, canvas.width, canvas.height); };
+      img.src = prev;
+    },
+    toDataURL: function(){
+      var ctx = canvas.getContext("2d"); if (!ctx) return null;
+      var blank = document.createElement("canvas"); blank.width = canvas.width; blank.height = canvas.height;
+      return canvas.toDataURL() === blank.toDataURL() ? null : canvas.toDataURL();
+    },
+    snapshot: function(){ history.push(canvas.toDataURL()); if (history.length > 60) history.shift(); }
+  };
+  function resize(){
+    var rect = canvas.getBoundingClientRect();
+    if (rect.width === 0) return;
+    var prev = canvas.width > 0 && canvas.height > 0 ? canvas.toDataURL() : null;
+    canvas.width = Math.round(rect.width);
+    canvas.height = height;
+    if (prev) {
+      var img = new Image();
+      img.onload = function(){ var ctx = canvas.getContext("2d"); if (ctx) ctx.drawImage(img, 0, 0, canvas.width, canvas.height); };
+      img.src = prev;
+    }
+  }
+  function pos(e){
+    var rect = canvas.getBoundingClientRect();
+    return { x: (e.clientX - rect.left) * (canvas.width / rect.width), y: (e.clientY - rect.top) * (canvas.height / rect.height) };
+  }
+  function spray(ctx, x, y){
+    ctx.save(); ctx.fillStyle = opts.getColor();
+    var r = 16;
+    for (var i = 0; i < 26; i++) {
+      var a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * r;
+      ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 1 + Math.random() * 1.6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  canvas.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    var ctx = canvas.getContext("2d"); if (!ctx) return;
+    var p = pos(e);
+    var tool = opts.getTool();
+    api.snapshot();
+    if (opts.onDraw) opts.onDraw();
+    if (tool === "smiley") { stampSmiley(ctx, p.x, p.y); return; }
+    if (tool === "star") { stampStar(ctx, p.x, p.y); return; }
+    drawing = true; last = p;
+    if (tool === "spray") { spray(ctx, p.x, p.y); return; }
+    ctx.save();
+    ctx.strokeStyle = opts.getColor(); ctx.fillStyle = opts.getColor();
+    ctx.lineWidth = opts.getBrush(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.arc(p.x, p.y, opts.getBrush() / 2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+  canvas.addEventListener("pointermove", function(e){
+    if (!drawing) return;
+    var ctx = canvas.getContext("2d"); if (!ctx) return;
+    var p = pos(e);
+    if (opts.getTool() === "spray") { spray(ctx, p.x, p.y); last = p; return; }
+    ctx.save();
+    ctx.strokeStyle = opts.getColor(); ctx.lineWidth = opts.getBrush(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+    ctx.restore();
+    last = p;
+  });
+  function end(){ drawing = false; last = null; }
+  canvas.addEventListener("pointerup", end);
+  canvas.addEventListener("pointercancel", end);
+  resize();
+  window.addEventListener("resize", resize);
+  return api;
+}
+
+/* ============ VIEW SWITCHING ============ */
+var TABS = [["about","🌟 All About Me"],["story","💛 About"],["board","📖 My Board"],["showcase","🗂️ Showcase"],["folder","📁 My Folder"],["fijian","🇫🇯 My Fijian Diary"],["taniela","✓ For Taniela"]];
+function renderTabs(){
+  document.getElementById("tabs").innerHTML = TABS.map(function(t){
+    return '<button role="tab" aria-selected="' + (state.view === t[0]) + '" data-action="tab" data-view="' + t[0] + '">' + t[1] + '</button>';
+  }).join("");
+}
+function setView(v){
+  state.view = v;
+  renderTabs();
+  document.getElementById("view-about").classList.toggle("hidden", v !== "about");
+  document.getElementById("view-story").classList.toggle("hidden", v !== "story");
+  document.getElementById("view-boardwrap").classList.toggle("hidden", !(v === "board" || v === "showcase"));
+  document.getElementById("view-folder").classList.toggle("hidden", v !== "folder");
+  document.getElementById("view-fijian").classList.toggle("hidden", v !== "fijian");
+  document.getElementById("view-taniela").classList.toggle("hidden", v !== "taniela");
+  if (v === "board" || v === "showcase") renderBoardArea();
+  if (v === "folder") renderFolder();
+  if (v === "fijian") renderFijianDiary();
+  if (v === "taniela") renderTaniela();
+  window.scrollTo(0, 0);
+}
+
+/* ============ BOARD ============ */
+var ownPadApi = null, ownDrawn = false, ownDrawColor = "#1D6FB8";
+function renderBoard(){
+  var el = document.getElementById("board-section");
+  el.style.backgroundColor = profile.journalColor;
+  var sel = state.sel;
+  var sentence = englishPartsOf(sel, state.ownText).join(" ");
+  var h = '';
+  h += '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem"><h1>My Day</h1><span class="count-pill" id="filled-count"></span></div>';
+  h += '<p class="hint" style="margin-top:0.25rem;font-size:14px">Tap an outline and its cards pop up — pick one and it lands on your board. Picture on top — Fijian first, English underneath. Tap 🔍 on a card to see it big.</p>';
+  h += '<div style="margin-top:0.75rem">' + englishToggleHTML() + '</div>';
+  h += '<div style="margin-top:1rem;display:flex;flex-direction:column;gap:0.75rem">';
+  h += '<div><div class="slot-head">Today is</div>' + slotHTML(catById("day"), state.active) + '</div>';
+  h += '<div><div class="slot-head">It is — date, month, year</div><div class="grid3">' + slotHTML(catById("date"), state.active) + slotHTML(catById("month"), state.active) + slotHTML(catById("year"), state.active) + '</div></div>';
+  h += '<div class="grid2"><div><div class="slot-head">Season</div>' + slotHTML(catById("season"), state.active) + '</div><div><div class="slot-head">Weather</div>' + slotHTML(catById("weather"), state.active) + '</div></div>';
+  h += '<div><div class="slot-head">I\'m feeling</div>' + slotHTML(catById("emotion"), state.active) + '</div>';
+  h += '<div><div class="slot-head">The main thing I did today</div><div class="grid2"><div><div class="slot-head small" style="color:#2C5282">I went to</div>' + slotHTML(catById("went"), state.active) + '</div><div><div class="slot-head small" style="color:#9C4221">I ate</div>' + slotHTML(catById("ate"), state.active) + '</div></div></div>';
+  /* Own card */
+  h += '<div class="own-card"><div style="font-size:14px;font-weight:900;color:#975A16">My own card — anything else about my day</div>' +
+    '<p class="hint" style="margin-top:2px">Type it in any language, draw a picture, or add a photo you already have.</p>' +
+    '<label class="flabel" style="font-size:12px;color:#975A16;margin-top:0.5rem" for="own-card-text">My words</label>' +
+    '<textarea id="own-card-text" rows="2" placeholder="Type anything here — in any language…" style="margin-top:0.25rem;width:100%;border-radius:16px;border:2px solid #F0D9BE;background:#fff;padding:0.5rem 0.75rem;font-size:16px;font-weight:700;outline:none">' + esc(state.ownText) + '</textarea>' +
+    '<div id="own-card-media"></div></div>';
+  h += '<div><div class="slot-head">Kind words about me</div><div style="display:flex;align-items:flex-end;gap:0.5rem">' + slotHTML(catById("iam"), state.active) +
+    '<button data-action="clear-board" aria-label="Clear my board" class="btn-ghost" style="margin-bottom:0.25rem;flex-shrink:0">Clear</button></div></div>';
+  h += '</div>';
+  /* Read-out */
+  h += '<div id="readout-box">' + readoutHTML() + '</div>';
+  h += '<button data-action="save-entry" id="save-entry-btn" aria-label="Save this diary entry into my folder" style="margin-top:0.75rem;width:100%;border:none;border-radius:999px;background:#1D6FB8;padding:0.8rem;font-size:16px;font-weight:900;color:#fff">Save this diary entry</button>';
+  h += '<span id="saved-flash"></span>';
+  el.innerHTML = h;
+  renderOwnCardMedia();
+  updateReadout();
+  var ta = document.getElementById("own-card-text");
+  if (ta) ta.addEventListener("input", function(){ state.ownText = ta.value; state.savedFlash = false; updateReadout(); });
+}
+function readoutHTML(){
+  var sel = state.sel;
+  var sentence = englishPartsOf(sel, state.ownText).join(" ");
+  var fijianText = fijianSentences(sel, state.ownText).join(" ");
+  var h = '<div class="readout"><div class="ro-kicker">My diary entry — read it out</div>';
+  if (state.showEnglish) {
+    h += '<p class="ro-en">' + (sentence ? esc(sentence) : "Your diary sentence will appear here as you place your cards…") + '</p>';
+  } else {
+    h += '<p style="margin-top:0.25rem;font-size:13px;font-weight:700;line-height:1.4;color:#BAE6FD">The English is taken away — read the Fijian line out, and remember what it says.</p>';
+  }
+  h += '<div class="ro-fj-wrap"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem"><span class="ro-kicker">The same entry in Fijian — read it out too</span><span class="tag-check big">For checking — Taniela</span></div>';
+  h += '<p class="ro-fj">' + (fijianText ? readOutHTML(fijianText, false) : "The Fijian phrasing will appear here, under your English entry, as you place your cards — with a space left where each word goes.") + '</p>';
+  h += '<p class="rec-note"><span aria-hidden="true">🎙️</span> Recording to come — a real voice will read this entry out</p>';
+  if (state.showEnglish) h += '<p style="margin-top:0.375rem;font-size:11px;font-weight:700;line-height:1.45;color:rgba(186,230,253,.9)">This Fijian line is not the English copied word for word — Fijian says it its own way. It follows the sentence patterns on Taniela\'s checking list, and the words from your cards drop into the spaces. When Taniela checks a pattern, every entry using it sounds right.</p>';
+  return h + '</div></div>';
+}
+/* Patch just the count, read-out, save button and flash — used while typing
+   in the own-card box, so the box and the drawing pad are never rebuilt. */
+function updateReadout(){
+  var sel = state.sel;
+  var filled = Object.keys(sel).filter(function(k){ return sel[k]; }).length + ((state.ownText.trim() || state.ownImageUrl) ? 1 : 0);
+  var count = document.getElementById("filled-count");
+  if (count) count.textContent = filled + " of " + (CATS.length + 1) + " cards placed";
+  var box = document.getElementById("readout-box");
+  if (box) box.innerHTML = readoutHTML();
+  var sentence = englishPartsOf(sel, state.ownText).join(" ");
+  var btn = document.getElementById("save-entry-btn");
+  if (btn) { btn.disabled = !sentence; btn.style.opacity = sentence ? "1" : ".4"; }
+  var flash = document.getElementById("saved-flash");
+  if (flash) {
+    flash.innerHTML = state.savedFlash
+      ? '<span style="display:block;margin-top:0.5rem;text-align:center"><span style="display:block;font-size:14px;font-weight:700;color:#15803D">Saved ✓ — filed away in My Folder, with all your other days.</span>' +
+        '<button data-action="tab" data-view="folder" class="btn-outline" style="margin-top:0.375rem;padding:0.5rem 1.25rem">📁 Look in my folder</button></span>'
+      : "";
+  }
+}
+var ownPadSaved = null;
+function renderOwnCardMedia(){
+  var el = document.getElementById("own-card-media");
+  if (!el) return;
+  var existingPad = document.getElementById("own-pad");
+  if (existingPad && ownPadApi) ownPadSaved = ownPadApi.toDataURL();
+  if (state.ownImageUrl) {
+    el.innerHTML = '<div style="margin-top:0.5rem"><img src="' + state.ownImageUrl + '" alt="My own card picture" style="max-height:224px;width:auto;max-width:100%;border-radius:16px;border:2px solid #F0D9BE" />' +
+      '<div style="margin-top:0.5rem"><button data-action="own-image-off" class="btn-ghost">Take the picture off</button></div></div>' +
+      ((state.ownText.trim() || state.ownImageUrl) ? '<button data-action="own-clear" class="btn-ghost" style="margin-top:0.75rem">Clear my own card</button>' : '');
+    return;
+  }
+  var colors = ["#1D6FB8","#EF4444","#F97316","#22C55E","#A855F7","#22344D"];
+  var h = '<div style="margin-top:0.5rem"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem"><span style="font-size:12px;font-weight:900;color:#975A16">Draw a picture:</span>' +
+    colors.map(function(c){ return '<button data-action="own-color" data-color="' + c + '" aria-label="Draw in ' + c + '" aria-pressed="' + (ownDrawColor === c) + '" style="height:32px;width:32px;min-height:32px;border-radius:999px;border:4px solid ' + (ownDrawColor === c ? "#975A16" : "#fff") + ';box-shadow:0 1px 3px rgba(0,0,0,.2);background:' + c + ';padding:0' + (ownDrawColor === c ? ";transform:scale(1.1)" : "") + '"></button>'; }).join("") + '</div>' +
+    '<div class="pad-frame tan" style="margin-top:0.5rem"><div class="draw-wrap" style="height:150px"><canvas id="own-pad" height="150" aria-label="Drawing area for my own card"></canvas></div></div>' +
+    '<div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;gap:0.5rem">' +
+    '<button data-action="own-use-drawing" class="btn-sm-blue" style="background:#B7791F' + (!ownDrawn ? ";opacity:.4" : "") + '"' + (!ownDrawn ? " disabled" : "") + '>Use my drawing</button>' +
+    '<button data-action="own-undo" aria-label="Undo — take back the last thing I drew" style="border-radius:999px;background:#fff;border:1px solid #B7791F;padding:0.5rem 1rem;font-size:12px;font-weight:900;color:#975A16">↩ Undo</button>' +
+    '<button data-action="own-clear-pad" class="btn-sm-ghost">Clear drawing</button>' +
+    '<label class="btn-sm-ghost" style="display:inline-flex;align-items:center;cursor:pointer;color:#1D6FB8">📷 Upload a picture<input type="file" accept="image/*" class="hidden" id="own-upload" aria-label="Upload a picture for my own card" /></label>' +
+    '</div></div>';
+  if (state.ownText.trim()) h += '<button data-action="own-clear" class="btn-ghost" style="margin-top:0.75rem">Clear my own card</button>';
+  el.innerHTML = h;
+  var canvas = document.getElementById("own-pad");
+  if (canvas) {
+    ownPadApi = makeDrawPad(canvas, { height: 150, getColor: function(){ return ownDrawColor; }, getTool: function(){ return "pen"; }, getBrush: function(){ return 6; },
+      onDraw: function(){
+        if (!ownDrawn) {
+          ownDrawn = true;
+          var b = document.querySelector('[data-action="own-use-drawing"]');
+          if (b) { b.disabled = false; b.style.opacity = "1"; }
+        }
+      } });
+    if (ownPadSaved) {
+      var restoreImg = new Image();
+      restoreImg.onload = function(){ var ctx = canvas.getContext("2d"); if (ctx) ctx.drawImage(restoreImg, 0, 0, canvas.width, canvas.height); };
+      restoreImg.src = ownPadSaved;
+    }
+  }
+  var up = document.getElementById("own-upload");
+  if (up) up.addEventListener("change", function(){
+    var f = up.files && up.files[0]; if (!f) return;
+    state.ownImageUrl = URL.createObjectURL(f);
+    renderBoardBits();
+  });
+}
+/* Re-render the board's words without wiping the own-card typing/drawing */
+function renderBoardBits(){
+  var keepText = state.ownText;
+  renderBoard();
+  state.ownText = keepText;
+  renderPockets();
+  if (state.view === "showcase") renderBoardArea();
+}
+function renderPockets(){
+  document.getElementById("pockets").innerHTML = CATS.map(function(c){
+    var isActive = state.active === c.id && state.view === "board";
+    return '<button role="tab" aria-selected="' + isActive + '" data-action="pocket" data-cat="' + c.id + '" class="pocket" style="' +
+      (isActive ? "background:" + c.color + ";border-color:" + c.color + ";color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2)" : "border-color:" + c.bg + ";color:" + c.color) + '">' +
+      (c.prompt ? c.prompt + " · " : "") + esc(c.label) + (state.sel[c.id] ? " — " + esc(cap(state.sel[c.id])) : "") + '</button>';
+  }).join("");
+}
+function renderBoardArea(){
+  var area = document.getElementById("board-area");
+  if (state.view === "showcase") {
+    area.innerHTML = '<div style="margin-top:0.5rem;display:flex;flex-direction:column;gap:1rem">' + CATS.map(function(c){
+      return '<section class="showcase-sec" aria-label="' + esc(c.label) + ' showcase"><h2 style="color:' + c.color + '">' +
+        (c.prompt ? c.prompt + " — " : "") + esc(c.label) + ' <span style="font-size:12px;font-weight:700;color:#A8A29E">(' + c.options.length + ' cards)</span></h2>' +
+        '<div class="cards-row no-scrollbar">' + c.options.map(function(v){ return pictureCardHTML(c, v); }).join("") + '</div></section>';
+    }).join("") + '</div>';
+  } else {
+    area.innerHTML = '<p class="hint" style="margin-top:0.75rem;padding:0 0.25rem;text-align:center;font-size:14px">Tap any outline on the board — or a pocket above — and its cards pop up right here for you to pick. Switch to Showcase to browse everything at once.</p>';
+  }
+}
+function pick(cat, v){
+  state.sel[cat.id] = state.sel[cat.id] === v ? null : v;
+  state.savedFlash = false;
+}
+function openPicker(id){ state.active = id; state.picker = id; renderPicker(); renderBoard(); renderPockets(); }
+function closeOverlays(){ state.picker = null; state.zoom = null; document.getElementById("overlay-root").innerHTML = ""; }
+function renderPicker(){
+  var root = document.getElementById("overlay-root");
+  if (!state.picker) { root.innerHTML = ""; return; }
+  var cat = catById(state.picker);
+  root.innerHTML = '<div class="overlay" role="dialog" aria-modal="true" aria-label="Pick a ' + esc(cat.label) + ' card">' +
+    '<button class="scrim" data-action="close-overlay" aria-label="Close card picker"></button>' +
+    '<div class="sheet" style="border-top-color:' + cat.color + '"><div class="grab" aria-hidden="true"></div>' +
+    '<div style="margin-top:0.5rem;display:flex;align-items:center;justify-content:space-between;gap:0.5rem"><h2 style="font-size:18px;font-weight:900;line-height:1.25;color:' + cat.color + '">' + (cat.prompt ? cat.prompt + " — " : "") + esc(cat.label) + '</h2>' +
+    '<button data-action="close-overlay" aria-label="Close card picker" class="btn-ghost" style="flex-shrink:0">Close ✕</button></div>' +
+    '<p class="hint" style="margin-top:2px;font-size:12px">Tap a card to put it on your board · tap 🔍 to see a card big · swipe the line →</p>' +
+    '<div class="cards-row no-scrollbar">' + cat.options.map(function(v){ return pictureCardHTML(cat, v); }).join("") + '</div></div></div>';
+}
+function renderZoom(){
+  var root = document.getElementById("overlay-root");
+  if (!state.zoom) { root.innerHTML = ""; return; }
+  var cat = state.zoom.cat, value = state.zoom.value;
+  var r = fj.word(cat.id, value);
+  var h = '<div class="overlay" role="dialog" aria-modal="true" aria-label="' + esc(cap(value)) + ' card, bigger">' +
+    '<button class="scrim dark" data-action="close-overlay" aria-label="Close big card"></button>' +
+    '<div class="sheet zoom-sheet"><div style="display:flex;justify-content:center">' + visualHTML(cat.id, value, 190) + '</div>' +
+    '<div style="margin:1rem auto 0;max-width:320px">';
+  if (r.text) {
+    h += '<div style="font-size:26px;font-weight:900;line-height:1.2;color:#17456E">' + esc(r.text) + '</div><div style="margin-top:0.25rem">' +
+      (r.status === "taniela" ? '<span class="tag-taniela big">Taniela\'s wording ✓</span>' : '<span class="tag-check big">For checking — Taniela</span>') + '</div>';
+  } else {
+    h += '<div style="border-bottom:3px dashed #D6D3D1;padding-bottom:0.25rem;font-size:18px;font-style:italic;color:#A8A29E">to be checked</div>';
+  }
+  h += '</div>';
+  if (state.showEnglish) {
+    h += '<div style="margin-top:0.5rem;font-size:34px;font-weight:900;line-height:1.15;color:#22344D">' + esc(cap(value)) + '</div>' +
+      '<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#A8A29E">English · ' + esc(cat.label) + '</div>';
+  } else {
+    h += '<div style="margin-top:0.5rem;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#A8A29E">' + esc(cat.label) + '</div>';
+  }
+  h += '<div style="margin-top:1.25rem;display:flex;justify-content:center;gap:0.5rem;flex-wrap:wrap">' +
+    '<button data-action="zoom-pick" class="btn-blue" style="padding:0.75rem 1.5rem;font-size:16px">' + (state.sel[cat.id] === value ? "Take it off my board" : "Put it on my board") + '</button>' +
+    '<button data-action="close-overlay" aria-label="Close big card" class="btn-ghost" style="padding:0.75rem 1.25rem;font-size:16px">Close ✕</button></div></div></div>';
+  root.innerHTML = h;
+}
+</script>
+<script>
+/* ============ ABOUT (the founder's introduction) ============ */
+function renderStory(){
+  var el = document.getElementById("view-story");
+  el.innerHTML =
+    '<div class="cover" style="border-color:#BFD9F2;background:#fff">' +
+      '<div class="banner-head"><div class="kicker">About this diary</div><h1 style="font-size:28px">The same heart</h1></div>' +
+      '<div class="story-body" style="padding:1.25rem 1.25rem">' +
+        '<p>NAISEMA\'s founder once made these communication aids at a prominent special school in Suva. For two years there, she made communication boards by hand — cardboard and masking tape, every card laminated one by one — so that children who find talking hard could point to a picture and say what they needed to say.</p>' +
+        '<p>This diary is those boards, living in a new home. It has the same heart. Nothing about why it was made has changed — it has just found a place where it can reach more children, and be shaped to fit each one.</p>' +
+        '<p>Visual aids are pictures that help us say and remember things. They are often used by children, and by people who find talking, remembering, or daily routines easier with pictures — including learners with special needs. This diary is a communication and memory aid, and the same boards can be used as communication boards too: a child can build a message out of pictures the same way they build their day.</p>' +
+        '<p>It is made to be adaptable. People of different skill levels and different abilities can use it in their own way — cards can be made big for low vision, a child can add their own card in any language, and the words can grow with them.</p>' +
+        '<p>It is also a way to learn language. Every card has the Fijian first and the English underneath — and the English can be taken away. When the English is gone, you could try to remember what each Fijian word means. That is a good way to learn.</p>' +
+        '<p>The Fijian words have been checked by our Chief Language Advisor, who checks every word in every line. He can make changes, or add words that are more suited to your dialect or your needs — so it is shaped for you, and you can choose how it fits, in your own way and in your own time.</p>' +
+      '</div></div>' +
+    '<div style="margin-top:1rem;border-radius:24px;background:#FFF8EC;border:1px solid #F0D9BE;padding:1rem 1.25rem">' +
+      '<div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.25em;color:#B7791F">💛 A note of care</div>' +
+      '<p style="margin:0.5rem 0 0;font-size:14.5px;font-weight:700;line-height:1.6;color:#5B4A2F">The Fijian language wording is checked by our Chief Language Advisor, so hold it lightly. Underneath it all is the remembrance of those first boards from the special school in Fiji, made by hand with cardboard and masking tape. Every card laminated one by one. The concept comes from those early days and the authentic personal connection to the need. We\'ve walked this road so that we could open pathways for others too. From us, for us. The same heart still.</p></div>' +
+    '<div style="margin-top:1rem">' + englishToggleHTML() + '</div>' +
+    '<div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.5rem">' +
+      '<button class="btn-blue" data-action="tab" data-view="board" style="padding:0.75rem 1.25rem">Go to my board</button>' +
+      '<button class="btn-outline" data-action="tab" data-view="about" style="padding:0.75rem 1.25rem">Go to All About Me</button></div>';
+}
+
+/* ============ ALL ABOUT ME (front page) ============ */
+var about = {
+  traceColor: "#1D6FB8", cardBg: "#DCEEFF", drawTool: "pen", brushSize: 6,
+  drawMode: true, padApi: null,
+  foodDrawMode: false, foodPadApi: null, foodDrawn: false,
+  animalDrawMode: false, animalPadApi: null, animalDrawn: false,
+  savedFlash: false, recording: false, recError: null
+};
+var mediaRecorder = null, recChunks = [];
+function traceColorName(hex){ for (var i=0;i<TRACE_COLORS.length;i++) if (TRACE_COLORS[i].hex===hex) return TRACE_COLORS[i].name; return hex; }
+function frameLineHTML(fijianText){
+  return '<span class="fj-word" style="font-size:13px">' + esc(fijianText) + '</span>';
+}
+function pickedWordLine(r){
+  if (!r || !r.text) return "";
+  return '<p class="chosen-line" style="color:#17456E">' + esc(r.text) + '</p>';
+}
+function renderAbout(){
+  var el = document.getElementById("view-about");
+  var p = profile;
+  var h = '<div class="cover" style="background:' + p.journalColor + '">';
+  h += '<div class="banner-head"><div class="kicker">My Journal</div><h1>All About Me</h1><p>This page stays at the front of my diary.</p></div>';
+  h += '<div class="cover-body">';
+  /* Photo */
+  h += '<div style="display:flex;flex-direction:column;align-items:center">';
+  if (p.photoUrl) {
+    h += '<button data-action="zoom-photo" aria-label="Make my photo bigger" style="border:none;background:none;padding:0"><img src="' + p.photoUrl + '" alt="My photo" class="photo-img" /></button>';
+  } else {
+    h += '<div class="photo-frame"><span style="font-size:36px" aria-hidden="true">📷</span><span style="margin-top:0.25rem;padding:0 0.75rem;font-size:14px;font-weight:900;color:#17456E">My photo goes here</span></div>';
+  }
+  h += '<div style="margin-top:0.75rem;display:flex;flex-wrap:wrap;justify-content:center;gap:0.5rem">' +
+    '<label class="btn-blue" style="display:inline-flex;align-items:center;cursor:pointer">📷 Take a photo<input type="file" accept="image/*" capture="environment" class="hidden" id="photo-take" aria-label="Take a new photo with the camera" /></label>' +
+    '<label class="btn-white-blue" style="display:inline-flex;align-items:center;cursor:pointer">🖼️ ' + (p.photoUrl ? "Choose a different photo" : "Choose a photo") + '<input type="file" accept="image/*" class="hidden" id="photo-choose" aria-label="Choose a photo I already have" /></label></div>' +
+    '<p class="hint" style="margin-top:0.375rem;font-size:11px;color:rgba(23,69,110,.7)">Take a brand-new photo with the camera, or choose one you already have.</p>' +
+    (p.photoUrl ? '<span class="hint" style="font-size:11px;color:rgba(23,69,110,.7)">Tap the photo to make it bigger</span>' : '') + '</div>';
+  /* Journal colour */
+  h += '<div class="soft-panel" style="margin-top:1.25rem"><h2 style="font-size:16px;font-weight:900;color:#17456E">My journal colour</h2>' +
+    '<p class="hint">Pick the colour your whole journal is in — it colours this page and your diary board too.</p>' +
+    '<div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;gap:0.5rem" role="radiogroup" aria-label="My journal colour">' +
+    JOURNAL_COLORS.map(function(c){
+      return '<button class="chip" role="radio" aria-checked="' + (p.journalColor === c.hex) + '" data-action="journal-color" data-hex="' + c.hex + '"><span class="dot" style="background:' + c.hex + '"></span>' + c.name + '</button>';
+    }).join("") + '</div></div>';
+  /* Name card */
+  h += '<div class="soft-panel" style="margin-top:1.25rem"><h2 style="text-align:center;font-size:18px;font-weight:900;color:#17456E">My name</h2>' +
+    '<div style="margin-top:0.25rem;text-align:center">' + frameLineHTML("Na yacaqu o …") + '</div>' +
+    '<label class="flabel" style="margin-top:0.75rem" for="about-name-input">Type my name</label>' +
+    '<input id="about-name-input" value="' + esc(p.nameText) + '" placeholder="Type your name here" class="field big" style="color:' + about.traceColor + '" />' +
+    '<div style="margin-top:1rem"><div style="font-size:14px;font-weight:900;color:#17456E">Pick my tracing colour</div>' +
+    '<div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;gap:0.5rem" role="radiogroup" aria-label="Tracing colour">' +
+    TRACE_COLORS.map(function(c){
+      return '<button class="swatch" role="radio" aria-checked="' + (about.traceColor === c.hex) + '" aria-label="Trace in ' + c.name + '" data-action="trace-color" data-hex="' + c.hex + '" style="background:' + c.hex + '">✓</button>';
+    }).join("") + '</div>' +
+    '<p class="hint" style="margin-top:0.375rem;display:flex;align-items:center;gap:0.375rem;font-weight:900;color:#17456E"><span style="height:16px;width:16px;border-radius:999px;border:1px solid rgba(0,0,0,.1);background:' + about.traceColor + ';display:inline-block"></span> Tracing colour now: ' + traceColorName(about.traceColor) + '</p></div>' +
+    '<div style="margin-top:1rem"><div style="font-size:14px;font-weight:900;color:#17456E">Decorate my card</div>' +
+    '<div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;gap:0.5rem" role="radiogroup" aria-label="Card background colour">' +
+    CARD_BGS.map(function(c){
+      return '<button class="swatch" role="radio" aria-checked="' + (about.cardBg === c) + '" aria-label="Card colour ' + c + '" data-action="card-bg" data-hex="' + c + '" style="background:' + c + '"></button>';
+    }).join("") + '</div></div>' +
+    '<div style="margin-top:1rem"><div style="font-size:14px;font-weight:900;color:#17456E">Trace or draw my name</div>' +
+    '<p class="hint">Your name shows faintly underneath — trace over it, or draw it your own way. Clear it and try again any time.</p>' +
+    '<div id="name-draw-area"></div></div>' +
+    '<div style="margin-top:1rem"><div style="font-size:14px;font-weight:900;color:#17456E">Hear my name</div>' +
+    '<p class="hint">Record yourself saying your name, then play it back.</p>' +
+    '<div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem" id="name-rec-area"></div>' +
+    (about.recError ? '<p style="margin-top:0.5rem;font-size:14px;font-weight:700;color:#B91C1C">' + esc(about.recError) + '</p>' : '') +
+    '</div></div>';
+  /* Favourite colour + age */
+  h += '<div class="grid2r" style="margin-top:1.25rem">';
+  h += '<div class="soft-panel"><h2 style="font-size:16px;font-weight:900;color:#17456E">My favourite colour is</h2>' +
+    '<div style="margin-top:2px">' + frameLineHTML("Na roka au taleitaka duadua o …") + '</div>' +
+    '<div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;gap:0.5rem" role="radiogroup" aria-label="My favourite colour">' +
+    FAV_COLORS.map(function(c){
+      return '<button class="chip" role="radio" aria-checked="' + (p.favColor === c.name) + '" data-action="fav-color" data-name="' + c.name + '"><span class="dot" style="background:' + c.hex + '"></span>' + c.name + '</button>';
+    }).join("") + '</div>' +
+    (p.favColor ? '<p class="chosen-line">My favourite colour is ' + p.favColor.toLowerCase() + '.</p>' + pickedWordLine(fj.color(p.favColor)) : '') + '</div>';
+  var ageWord = p.age ? fj.word("date", String(p.age)).text : null;
+  h += '<div class="soft-panel"><h2 style="font-size:16px;font-weight:900;color:#17456E">I am … years old</h2>' +
+    '<div style="margin-top:2px">' + frameLineHTML(p.age && ageWord ? "Au sa " + lowerFirst(ageWord) + " na yabaki" : "Au sa … na yabaki") + '</div>' +
+    '<div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;gap:0.375rem" role="radiogroup" aria-label="My age in years">' +
+    Array.from({length:17}, function(_, i){ return i + 2; }).map(function(n){
+      return '<button class="age-btn" role="radio" aria-checked="' + (p.age === n) + '" data-action="age" data-age="' + n + '">' + n + '</button>';
+    }).join("") + '</div>' +
+    (p.age ? '<p class="chosen-line">I am ' + p.age + ' years old.</p>' : '') + '</div>';
+  h += '</div>';
+  /* From / live */
+  h += '<div class="soft-panel" style="margin-top:1.25rem"><h2 style="font-size:16px;font-weight:900;color:#17456E">Where I am from</h2>' +
+    '<label class="flabel" style="margin-top:0.75rem" for="about-from-input">I\'m from</label>' +
+    '<div style="margin-top:2px">' + frameLineHTML("Au lako mai …") + '</div>' +
+    '<input id="about-from-input" value="' + esc(p.fromText) + '" placeholder="e.g. Fiji, or my village or town" class="field" style="margin-top:0.25rem" />' +
+    (p.fromText.trim() ? '<p class="chosen-line">I\'m from ' + esc(p.fromText.trim()) + '.</p>' : '') +
+    '<label class="flabel" style="margin-top:1rem" for="about-live-input">I live at</label>' +
+    '<div style="margin-top:2px">' + frameLineHTML("Au vakaitikotiko e …") + '</div>' +
+    '<input id="about-live-input" value="' + esc(p.liveAt) + '" placeholder="As much or as little as you want to say" class="field" style="margin-top:0.25rem" />' +
+    '<p class="hint" style="margin-top:0.25rem">You choose how much to put here — just your town, or your street and house too. Only put what you are happy to share.</p>' +
+    (p.liveAt.trim() ? '<p class="chosen-line">I live at ' + esc(p.liveAt.trim()) + '.</p>' : '') + '</div>';
+  /* Favourite food + greeting */
+  h += '<div class="grid2r" style="margin-top:1.25rem">';
+  h += '<div class="soft-panel"><h2 style="font-size:16px;font-weight:900;color:#17456E">My favourite food is</h2>' +
+    '<div style="margin-top:2px">' + frameLineHTML("Na kakana au taleitaka duadua o …") + '</div>' +
+    '<div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;gap:0.5rem" role="radiogroup" aria-label="My favourite food">' +
+    FOOD_OPTIONS.map(function(f){
+      return '<button class="chip plain" role="radio" aria-checked="' + (p.favFood === f) + '" data-action="fav-food" data-name="' + f + '">' + f + '</button>';
+    }).join("") + '</div>' +
+    '<label class="flabel" style="font-size:12px;margin-top:0.75rem" for="about-food-input">Or type my own favourite food</label>' +
+    '<input id="about-food-input" value="' + esc(p.favFood) + '" placeholder="Type it here" class="field" style="margin-top:0.25rem" />' +
+    (p.favFood.trim() ? '<p class="chosen-line">My favourite food is ' + esc(p.favFood.trim().toLowerCase()) + '.</p>' + pickedWordLine(fj.word("ate", p.favFood.trim())) : '') +
+    '<div style="margin-top:0.75rem;border-top:2px dashed #F0D9BE;padding-top:0.75rem"><div style="font-size:12px;font-weight:900;color:#17456E">Show my favourite food in a picture</div>' +
+    '<p class="hint">If your favourite food isn\'t on the list, take a photo of it, choose a photo, or draw it.</p>' +
+    '<div id="food-pic-area"></div></div></div>';
+  h += '<div class="soft-panel"><h2 style="font-size:16px;font-weight:900;color:#17456E">My greeting</h2>' +
+    '<p style="margin:2px 0 0;font-size:11px;font-weight:700;color:#6B7A90">These greetings include dialect words too.</p>' +
+    '<p class="hint" style="margin-top:0.25rem">Pick the hello you like best — or type your own.</p>' +
+    '<div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;gap:0.5rem" role="radiogroup" aria-label="My greeting">' +
+    GREETINGS.map(function(g){
+      return '<button class="chip plain" role="radio" aria-checked="' + (p.greeting === g) + '" data-action="greeting" data-name="' + esc(g) + '">' + esc(g) + '</button>';
+    }).join("") + '</div>' +
+    '<label class="flabel" style="font-size:12px;margin-top:0.75rem" for="about-greeting-input">Or type my own greeting</label>' +
+    '<input id="about-greeting-input" value="' + esc(p.greeting) + '" placeholder="Type it here" class="field" style="margin-top:0.25rem" />' +
+    (p.greeting.trim() ? '<p class="chosen-line">' + esc(p.greeting.trim()) + '!</p>' : '') + '</div>';
+  h += '</div>';
+  /* Favourite animal */
+  h += '<div class="soft-panel" style="margin-top:1.25rem"><h2 style="font-size:16px;font-weight:900;color:#17456E">My favourite animal is</h2>' +
+    '<div style="margin-top:2px">' + frameLineHTML("Na manumanu au taleitaka duadua o …") + '</div>' +
+    '<div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;gap:0.5rem" role="radiogroup" aria-label="My favourite animal">' +
+    ANIMAL_OPTIONS.map(function(a){
+      return '<button class="chip plain" role="radio" aria-checked="' + (p.favAnimal === a) + '" data-action="fav-animal" data-name="' + a + '">' + a + '</button>';
+    }).join("") + '</div>' +
+    '<label class="flabel" style="font-size:12px;margin-top:0.75rem" for="about-animal-input">Or type my own favourite animal</label>' +
+    '<input id="about-animal-input" value="' + esc(p.favAnimal) + '" placeholder="Type it here" class="field" style="margin-top:0.25rem" />' +
+    (p.favAnimal.trim() ? '<p class="chosen-line">My favourite animal is ' + esc(p.favAnimal.trim().toLowerCase()) + '.</p>' + pickedWordLine(fj.animal(p.favAnimal.trim())) : '') +
+    '<div style="margin-top:0.75rem;border-top:2px dashed #F0D9BE;padding-top:0.75rem"><div style="font-size:12px;font-weight:900;color:#17456E">Show my favourite animal in a picture</div>' +
+    '<p class="hint">If your favourite animal isn\'t on the list, take a photo of it, choose a photo, or draw it.</p>' +
+    '<div id="animal-pic-area"></div></div></div>';
+  h += '<button data-action="save-front" aria-label="Save my All About Me page" class="btn-blue" style="margin-top:1.25rem;width:100%;padding:0.9rem;font-size:16px">Save my front page</button>';
+  if (about.savedFlash) h += '<p style="margin-top:0.5rem;text-align:center;font-size:14px;font-weight:700;color:#15803D">Saved ✓ — this page stays at the front of your journal.</p>';
+  h += '<button data-action="print-front" aria-label="Make a paper copy of my All About Me front page" class="btn-outline" style="margin-top:0.75rem;width:100%;padding:0.8rem;font-size:16px;background:#fff">🖨️ Paper copy of my front page</button>';
+  h += '</div></div>';
+  el.innerHTML = h;
+  document.body.style.background = p.journalColor;
+  bindAboutInputs();
+  renderNameDrawArea();
+  renderNameRecArea();
+  renderPicArea("food");
+  renderPicArea("animal");
+}
+function bindAboutInputs(){
+  function bind(id, fn){
+    var n = document.getElementById(id);
+    if (n) n.addEventListener("input", function(){ fn(n.value); });
+  }
+  bind("about-name-input", function(v){ profile.nameText = v; about.savedFlash = false; updateNameGuide(); });
+  bind("about-from-input", function(v){ profile.fromText = v; about.savedFlash = false; refreshAboutLines(); });
+  bind("about-live-input", function(v){ profile.liveAt = v; about.savedFlash = false; refreshAboutLines(); });
+  bind("about-food-input", function(v){ profile.favFood = v; about.savedFlash = false; refreshAboutLines(); });
+  bind("about-greeting-input", function(v){ profile.greeting = v; about.savedFlash = false; refreshAboutLines(); });
+  bind("about-animal-input", function(v){ profile.favAnimal = v; about.savedFlash = false; refreshAboutLines(); });
+  ["photo-take", "photo-choose"].forEach(function(id){
+    var n = document.getElementById(id);
+    if (n) n.addEventListener("change", function(){
+      var f = n.files && n.files[0]; if (!f) return;
+      profile.photoUrl = URL.createObjectURL(f);
+      renderAbout();
+    });
+  });
+}
+/* Typing in a text box shouldn't rebuild the whole page (it would lose the
+   drawing pads) — just refresh the lines that echo what was typed. */
+function refreshAboutLines(){ renderAboutSoft(); }
+var aboutSoftTimer = null;
+function renderAboutSoft(){
+  if (aboutSoftTimer) return;
+  aboutSoftTimer = setTimeout(function(){
+    aboutSoftTimer = null;
+    var keep = {};
+    ["about-name-input","about-from-input","about-live-input","about-food-input","about-greeting-input","about-animal-input"].forEach(function(id){
+      var n = document.getElementById(id);
+      if (n && document.activeElement === n) keep[id] = { start: n.selectionStart, end: n.selectionEnd };
+    });
+    var drawData = about.padApi && about.drawMode && !profile.drawingUrl ? about.padApi.toDataURL() : null;
+    renderAbout();
+    if (drawData && about.padApi) {
+      var img = new Image();
+      img.onload = function(){ var c = document.querySelector("#name-pad"); if (c) { var ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0, c.width, c.height); } };
+      img.src = drawData;
+    }
+    Object.keys(keep).forEach(function(id){
+      var n = document.getElementById(id);
+      if (n) { n.focus(); try { n.setSelectionRange(keep[id].start, keep[id].end); } catch (e) {} }
+    });
+  }, 450);
+}
+function updateNameGuide(){
+  var g = document.getElementById("name-guide");
+  var name = profile.nameText.trim();
+  if (g) {
+    g.textContent = name;
+    g.style.fontSize = Math.min(64, Math.max(28, 340 / Math.max(name.length, 1))) + "px";
+    g.style.color = about.traceColor;
+    g.style.display = name ? "flex" : "none";
+  }
+  var input = document.getElementById("about-name-input");
+  if (input) input.style.color = about.traceColor;
+}
+var namePadSaved = null;
+function renderNameDrawArea(){
+  var el = document.getElementById("name-draw-area");
+  if (!el) return;
+  var existingNamePad = document.getElementById("name-pad");
+  if (existingNamePad && about.padApi) namePadSaved = about.padApi.toDataURL();
+  if (profile.drawingUrl && !about.drawMode) {
+    el.innerHTML = '<div style="margin-top:0.5rem"><div style="border-radius:16px;border:2px solid #BFD9F2;background:' + about.cardBg + '"><img src="' + profile.drawingUrl + '" alt="My name, drawn by me" style="width:100%;border-radius:16px;display:block" /></div>' +
+      '<button data-action="draw-again" class="btn-white-blue" style="margin-top:0.5rem;padding:0.5rem 1rem;font-size:14px">Draw it again</button></div>';
+    return;
+  }
+  var tools = [["pen","✏️ Pen"],["spray","🎨 Spray paint"],["smiley","😊 Smiley stamp"],["star","⭐ Silver star"]];
+  var h = '<div style="margin-top:0.5rem"><div class="art-kit"><div style="font-size:12px;font-weight:900;color:#17456E">My art kit — pick a tool</div>' +
+    '<div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;gap:0.5rem" role="radiogroup" aria-label="Drawing tool">' +
+    tools.map(function(t){
+      return '<button class="tool-btn" role="radio" aria-checked="' + (about.drawTool === t[0]) + '" data-action="draw-tool" data-tool="' + t[0] + '">' + t[1] + '</button>';
+    }).join("") + '</div>' +
+    '<div style="margin-top:0.75rem"><div style="font-size:12px;font-weight:900;color:#17456E">Drawing colour — for my pen and spray paint</div>' +
+    '<div style="margin-top:0.375rem;display:flex;flex-wrap:wrap;gap:0.5rem" role="radiogroup" aria-label="Drawing colour">' +
+    TRACE_COLORS.map(function(c){
+      return '<button class="swatch sm" role="radio" aria-checked="' + (about.traceColor === c.hex) + '" aria-label="Draw in ' + c.name + '" data-action="trace-color" data-hex="' + c.hex + '" style="background:' + c.hex + '">✓</button>';
+    }).join("") + '</div>' +
+    '<p class="hint" style="margin-top:0.375rem;display:flex;align-items:center;gap:0.375rem;font-weight:900;color:#17456E"><span style="height:16px;width:16px;border-radius:999px;border:1px solid rgba(0,0,0,.1);background:' + about.traceColor + ';display:inline-block"></span> ' +
+    (about.drawTool === "spray" ? "My spray paint is " + traceColorName(about.traceColor) + " now" : about.drawTool === "pen" ? "My pen is " + traceColorName(about.traceColor) + " now" : "My drawing colour is " + traceColorName(about.traceColor) + " now") + '</p></div>';
+  if (about.drawTool === "pen") {
+    h += '<div style="margin-top:0.75rem"><div style="font-size:12px;font-weight:900;color:#17456E">Pen size</div>' +
+      '<div style="margin-top:0.375rem;display:flex;flex-wrap:wrap;gap:0.5rem" role="radiogroup" aria-label="Pen size">' +
+      [["Thin pen",3],["Medium pen",7],["Thick brush",14]].map(function(s){
+        return '<button class="tool-btn dark" role="radio" aria-checked="' + (about.brushSize === s[1]) + '" data-action="brush-size" data-size="' + s[1] + '" style="display:inline-flex;align-items:center;gap:0.5rem"><span style="border-radius:999px;width:' + (s[1] + 4) + 'px;height:' + (s[1] + 4) + 'px;background:' + about.traceColor + ';display:inline-block"></span>' + s[0] + '</button>';
+      }).join("") + '</div></div>';
+  }
+  if (about.drawTool === "spray") h += '<p class="hint" style="margin-top:0.5rem">Press and drag to spray little dots of colour, like spray paint.</p>';
+  if (about.drawTool === "smiley") h += '<p class="hint" style="margin-top:0.5rem">Tap anywhere on your card to put a little smiley face there.</p>';
+  if (about.drawTool === "star") h += '<p class="hint" style="margin-top:0.5rem">Tap anywhere on your card to stick a little silver star there.</p>';
+  h += '</div>' +
+    '<div class="pad-frame" style="margin-top:0.5rem;background:' + about.cardBg + '"><div class="draw-wrap" style="height:190px">' +
+    '<div class="draw-guide" id="name-guide" aria-hidden="true"></div>' +
+    '<canvas id="name-pad" height="190" aria-label="Drawing area — draw with your finger or mouse, or tap to place a stamp"></canvas></div></div>' +
+    '<div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;gap:0.5rem">' +
+    '<button data-action="name-undo" aria-label="Undo — take back the last thing I drew" class="btn-outline" style="padding:0.6rem 1.25rem">↩ Undo</button>' +
+    '<button data-action="name-clear" class="btn-ghost" style="padding:0.6rem 1.25rem;font-size:14px">Clear — try again</button>' +
+    '<button data-action="name-keep" class="btn-blue">Keep my drawing</button></div></div>';
+  el.innerHTML = h;
+  var canvas = document.getElementById("name-pad");
+  if (canvas) {
+    about.padApi = makeDrawPad(canvas, { height: 190, getColor: function(){ return about.traceColor; }, getTool: function(){ return about.drawTool; }, getBrush: function(){ return about.brushSize; } });
+    if (namePadSaved) {
+      var restoreName = new Image();
+      restoreName.onload = function(){ var ctx = canvas.getContext("2d"); if (ctx) ctx.drawImage(restoreName, 0, 0, canvas.width, canvas.height); };
+      restoreName.src = namePadSaved;
+    }
+  }
+  updateNameGuide();
+}
+function renderNameRecArea(){
+  var el = document.getElementById("name-rec-area");
+  if (!el) return;
+  var h = "";
+  if (!about.recording) {
+    h += '<button data-action="rec-start" aria-label="Record myself saying my name" style="border:none;border-radius:999px;background:#C53030;padding:0.6rem 1.25rem;font-size:14px;font-weight:900;color:#fff">🎙️ Record my name</button>';
+  } else {
+    h += '<button data-action="rec-stop" aria-label="Stop recording" style="border:none;border-radius:999px;background:#22344D;padding:0.6rem 1.25rem;font-size:14px;font-weight:900;color:#fff">⏹ Stop recording</button>';
+  }
+  if (profile.audioUrl && !about.recording) h += '<audio controls src="' + profile.audioUrl + '" aria-label="Play my name recording" style="height:40px;max-width:100%"></audio>';
+  el.innerHTML = h;
+}
+function renderPicArea(which){
+  var el = document.getElementById(which + "-pic-area");
+  if (!el) return;
+  var isFood = which === "food";
+  var imgUrl = isFood ? profile.favFoodImageUrl : profile.favAnimalImageUrl;
+  var drawMode = isFood ? about.foodDrawMode : about.animalDrawMode;
+  var drawn = isFood ? about.foodDrawn : about.animalDrawn;
+  var color = isFood ? "#9C4221" : "#276749";
+  var word = isFood ? "food" : "animal";
+  var chosen = isFood ? profile.favFood : profile.favAnimal;
+  if (imgUrl && !drawMode) {
+    el.innerHTML = '<div style="margin-top:0.5rem"><img src="' + imgUrl + '" alt="My favourite ' + word + '" style="max-height:176px;width:auto;max-width:100%;border-radius:16px;border:2px solid #F0D9BE" />' +
+      (chosen.trim() ? '<p class="chosen-line">My favourite ' + word + ' is ' + esc(chosen.trim().toLowerCase()) + '.</p>' : '') +
+      '<div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;gap:0.5rem">' +
+      '<button data-action="pic-draw" data-which="' + which + '" class="btn-white-blue" style="padding:0.5rem 1rem;font-size:12px">Draw it instead</button>' +
+      '<button data-action="pic-off" data-which="' + which + '" class="btn-ghost" style="font-size:12px">Take the picture off</button></div></div>';
+    return;
+  }
+  if (drawMode) {
+    el.innerHTML = '<div style="margin-top:0.5rem"><div class="pad-frame tan"><div class="draw-wrap" style="height:150px"><canvas id="' + which + '-pad" height="150" aria-label="Drawing area for my favourite ' + word + '"></canvas></div></div>' +
+      '<div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;gap:0.5rem">' +
+      '<button data-action="pic-keep" data-which="' + which + '" class="btn-sm-blue" style="background:' + color + ';opacity:' + (drawn ? "1" : ".4") + '" ' + (drawn ? "" : "disabled") + '>Keep my drawing</button>' +
+      '<button data-action="pic-undo" data-which="' + which + '" aria-label="Undo — take back the last thing I drew" style="border-radius:999px;background:#fff;border:1px solid ' + color + ';padding:0.5rem 1rem;font-size:12px;font-weight:900;color:' + color + '">↩ Undo</button>' +
+      '<button data-action="pic-clear" data-which="' + which + '" class="btn-sm-ghost">Clear drawing</button>' +
+      '<button data-action="pic-cancel" data-which="' + which + '" class="btn-sm-ghost">Cancel</button></div></div>';
+    var canvas = document.getElementById(which + "-pad");
+    if (canvas) {
+      var api = makeDrawPad(canvas, { height: 150, getColor: function(){ return color; }, getTool: function(){ return "pen"; }, getBrush: function(){ return 6; },
+        onDraw: function(){
+          if (which === "food") about.foodDrawn = true; else about.animalDrawn = true;
+          var b = document.querySelector('[data-action="pic-keep"][data-which="' + which + '"]');
+          if (b) { b.disabled = false; b.style.opacity = "1"; }
+        } });
+      if (isFood) about.foodPadApi = api; else about.animalPadApi = api;
+    }
+    return;
+  }
+  el.innerHTML = '<div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;gap:0.5rem">' +
+    '<label style="display:inline-flex;align-items:center;cursor:pointer;border-radius:999px;background:' + color + ';padding:0.5rem 1rem;font-size:12px;font-weight:900;color:#fff">📷 Take a photo of it<input type="file" accept="image/*" capture="environment" class="hidden" id="' + which + '-take" aria-label="Take a photo of my favourite ' + word + ' with the camera" /></label>' +
+    '<label class="btn-sm-ghost" style="display:inline-flex;align-items:center;cursor:pointer;color:#1D6FB8">🖼️ Choose a photo<input type="file" accept="image/*" class="hidden" id="' + which + '-choose" aria-label="Choose a photo of my favourite ' + word + '" /></label>' +
+    '<button data-action="pic-draw" data-which="' + which + '" class="btn-sm-ghost" style="color:' + color + '">✏️ Draw it</button></div>';
+  ["take", "choose"].forEach(function(kind){
+    var n = document.getElementById(which + "-" + kind);
+    if (n) n.addEventListener("change", function(){
+      var f = n.files && n.files[0]; if (!f) return;
+      if (isFood) profile.favFoodImageUrl = URL.createObjectURL(f); else profile.favAnimalImageUrl = URL.createObjectURL(f);
+      renderPicArea(which);
+    });
+  });
+}
+</script>
+<script>
+/* ============ MY FOLDER ============ */
+function miniCardsHTML(picks){
+  var cards = CATS.filter(function(c){ return picks[c.id]; });
+  if (!cards.length) return "";
+  return '<div style="margin-top:0.75rem;display:flex;flex-wrap:wrap;gap:0.5rem">' + cards.map(function(c){
+    var r = fj.word(c.id, picks[c.id]);
+    return '<span class="mini-card" style="border-color:' + c.bg + '">' + visualHTML(c.id, picks[c.id], 44) +
+      '<span style="margin-top:0.25rem">' + fijianLineHTML(r.text, r.status, "small") + '</span>' +
+      (state.showEnglish ? '<span style="margin-top:0.25rem;font-size:13px;font-weight:900;line-height:1.2">' + esc(cap(picks[c.id])) + '</span>' : '') +
+      '<span style="font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:' + c.color + '">' + esc(c.label) + '</span></span>';
+  }).join("") + '</div>';
+}
+function renderFolder(){
+  var el = document.getElementById("view-folder");
+  var p = profile;
+  var h = '<button data-action="tab" data-view="about" aria-label="Open my All About Me front page — the cover of my folder" class="folder-cover" style="background:' + p.journalColor + '">' +
+    (p.photoUrl
+      ? '<img src="' + p.photoUrl + '" alt="My photo on my journal cover" style="height:64px;width:64px;flex-shrink:0;border-radius:16px;border:2px solid #fff;object-fit:cover;box-shadow:0 2px 6px rgba(0,0,0,.15)" />'
+      : '<span style="display:flex;height:64px;width:64px;flex-shrink:0;align-items:center;justify-content:center;border-radius:16px;border:2px dashed #fff;background:rgba(255,255,255,.5);font-size:24px" aria-hidden="true">📷</span>') +
+    '<span style="min-width:0"><span style="display:block;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.25em;color:rgba(23,69,110,.6)">My journal cover</span>' +
+    '<span style="display:block;font-size:20px;font-weight:900;color:#17456E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (p.nameText ? "All About " + esc(p.nameText) : "All About Me") + '</span>' +
+    '<span style="display:block;font-size:12px;font-weight:700;color:rgba(23,69,110,.7)">My front page stays at the front of my folder — tap to open it</span></span></button>';
+  h += '<div class="card-white" style="margin-top:1rem;padding:1rem"><h1 style="font-size:22px;font-weight:900;line-height:1.2">📁 My Folder</h1>' +
+    '<p class="hint" style="margin-top:0.25rem;font-size:14px">Every day you save on your board is filed in here, under its date. Tap a day to look at it again, put it back on your board, or print it out.</p>';
+  var fe = null;
+  if (state.folderEntryId != null) {
+    for (var i = 0; i < state.entries.length; i++) if (state.entries[i].id === state.folderEntryId) fe = state.entries[i];
+  }
+  if (fe) {
+    var picks = parsePicks(fe);
+    var ft = fijianSentences(picks, fe.ownText || "").join(" ");
+    h += '<div style="margin-top:1rem;border-radius:20px;border:3px solid #1D6FB8;background:#FFF8EC;padding:1rem" aria-label="Looking at the entry for ' + esc(entryDateLabel(fe)) + '">' +
+      '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.5rem"><h2 style="font-size:18px;font-weight:900;line-height:1.25;color:#17456E">' + esc(entryDateLabel(fe)) + '</h2>' +
+      '<button data-action="folder-close-entry" aria-label="Close this entry" class="btn-ghost" style="flex-shrink:0;padding:0.375rem 0.75rem">Close ✕</button></div>' +
+      miniCardsHTML(picks) +
+      (state.showEnglish ? '<p style="margin-top:0.75rem;font-size:17px;font-weight:700;line-height:1.4">' + esc(fe.text) + '</p>' : '') +
+      (ft ? '<div style="margin-top:0.5rem;border-radius:12px;background:#17456E;padding:0.6rem 0.75rem;color:#fff"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem"><span style="font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.12em;color:#BAE6FD">Read it out — in Fijian</span><span class="tag-check big">For checking — Taniela</span></div><p style="margin-top:0.25rem;font-size:15px;font-weight:700;line-height:1.4">' + readOutHTML(ft, false) + '</p></div>' : '') +
+      (fe.ownText ? '<p style="margin-top:0.5rem;border-radius:12px;background:#fff;padding:0.5rem 0.75rem;font-size:14px;font-weight:700;border:1px dashed #B7791F">✏️ My own card: ' + esc(fe.ownText) + '</p>' : '') +
+      (fe.ownImageUrl ? '<img src="' + fe.ownImageUrl + '" alt="Picture from my own card" style="margin-top:0.5rem;max-height:208px;width:auto;max-width:100%;border-radius:12px;border:1px solid #F0D9BE" />' : '') +
+      '<p style="margin-top:0.5rem;font-size:11px;font-weight:700;color:#A8A29E">Saved ' + new Date(fe.createdAt).toLocaleString() + '</p>' +
+      '<div style="margin-top:0.75rem;display:flex;flex-wrap:wrap;gap:0.5rem">' +
+      '<button data-action="folder-reopen" data-id="' + fe.id + '" class="btn-blue">Put it back on my board</button>' +
+      '<button data-action="print-entry" data-id="' + fe.id + '" aria-label="Make a paper copy of the entry for ' + esc(entryDateLabel(fe)) + '" class="btn-outline">🖨️ Paper copy</button></div></div>';
+  }
+  if (state.entries.length > 0) {
+    h += '<ul style="margin:0.75rem 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:0.5rem">' + state.entries.map(function(e){
+      return '<li><button data-action="folder-open" data-id="' + e.id + '" aria-label="Look at the entry for ' + esc(entryDateLabel(e)) + '" aria-expanded="' + (state.folderEntryId === e.id) + '" class="entry-btn' + (state.folderEntryId === e.id ? " open" : "") + '">' +
+        '<span style="display:block;font-size:16px;font-weight:900;color:#17456E">🗓️ ' + esc(entryDateLabel(e)) + '</span>' +
+        '<span style="margin-top:2px;display:block;font-size:14px;font-weight:700;color:#22344D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(e.text) + '</span>' +
+        '<span style="margin-top:2px;display:block;font-size:11px;font-weight:700;color:#A8A29E">Tap to look at this day again</span></button></li>';
+    }).join("") + '</ul>';
+  } else {
+    h += '<div style="margin-top:0.75rem;border-radius:16px;border:2px dashed #F0D9BE;background:#FFF8EC;padding:1.25rem 1rem;text-align:center">' +
+      '<p style="margin:0;font-size:14px;font-weight:900;color:#17456E">No days filed yet.</p>' +
+      '<p class="hint" style="margin-top:0.25rem;font-size:14px">Make a day on your board and tap “Save this diary entry” — it will be filed in here under its date.</p>' +
+      '<button data-action="tab" data-view="board" class="btn-blue" style="margin-top:0.75rem">Go to my board</button></div>';
+  }
+  h += '</div>';
+  el.innerHTML = h;
+}
+
+/* ============ MY FIJIAN DIARY ============ */
+function aboutPairs(){
+  var p = profile;
+  function fillPattern(key, value){ return fj.phrase(key).replace("___", value != null ? value : "___"); }
+  var pairs = [];
+  if (p.greeting) {
+    var g = fj.greeting(p.greeting).text;
+    pairs.push(g ? { fijian: g + "!", english: p.greeting + "!" } : { fijian: p.greeting + "!", english: p.greeting + "!" });
+  }
+  if (p.nameText) pairs.push({ fijian: fillPattern("My name is ___ .", p.nameText), english: "My name is " + p.nameText + "." });
+  if (p.favColor) pairs.push({ fijian: fillPattern("My favourite colour is ___ .", fj.color(p.favColor).text), english: "My favourite colour is " + p.favColor.toLowerCase() + "." });
+  if (p.age) { var nw = fj.word("date", String(p.age)).text; pairs.push({ fijian: fillPattern("I am ___ years old .", nw ? lowerFirst(nw) : null), english: "I am " + p.age + " years old." }); }
+  if (p.fromText) pairs.push({ fijian: fillPattern("I'm from ___ .", p.fromText), english: "I'm from " + p.fromText + "." });
+  if (p.liveAt) pairs.push({ fijian: fillPattern("I live at ___ .", p.liveAt), english: "I live at " + p.liveAt + "." });
+  if (p.favFood) pairs.push({ fijian: fillPattern("My favourite food is ___ .", fj.word("ate", p.favFood).text), english: "My favourite food is " + p.favFood.toLowerCase() + "." });
+  if (p.favAnimal) pairs.push({ fijian: fillPattern("My favourite animal is ___ .", fj.animal(p.favAnimal).text), english: "My favourite animal is " + p.favAnimal.toLowerCase() + "." });
+  return pairs;
+}
+function pairsHTML(pairs){
+  return '<div style="margin-top:0.5rem;display:flex;flex-direction:column;gap:0.75rem">' + pairs.map(function(pr){
+    return '<div><p style="margin:0;font-size:19px;font-weight:900;line-height:1.35;color:#17456E">' + readOutHTML(pr.fijian, true) + '</p>' +
+      (state.showEnglish && pr.english ? '<p class="hint" style="margin-top:2px;font-size:13px">' + esc(pr.english) + '</p>' : '') + '</div>';
+  }).join("") + '</div>';
+}
+function renderFijianDiary(){
+  var el = document.getElementById("view-fijian");
+  var ap = aboutPairs();
+  var ep = englishPartsOf(state.sel, state.ownText);
+  var fs = fijianSentences(state.sel, state.ownText);
+  var dayPairs = fs.map(function(f, i){ return { fijian: f, english: ep[i] || "" }; });
+  var dayDateLabel = [state.sel.day, state.sel.date ? ordinal(Number(state.sel.date)) : null, state.sel.month, state.sel.year].filter(Boolean).join(" ");
+  var h = '<div class="dark-head"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem"><h1>My Fijian Diary</h1><span class="tag-check big">For checking — Taniela</span></div>' +
+    '<p style="margin-top:0.5rem">Everything you have filled in — your front page and today\'s board — put together in Fijian, like a proper diary entry. It builds itself from your cards and your front page, so the more you fill in, the more of your diary there is. Read it through, and practise saying it out loud in your own time.</p>' +
+    '<p class="rec-note" style="color:#BAE6FD"><span aria-hidden="true">🎙️</span> Recording to come — a real voice will read this diary out</p></div>';
+  h += '<div class="card-white" style="margin-top:1rem;padding:1rem"><h2 style="font-size:18px;font-weight:900;color:#17456E">All About Me — in Fijian</h2>';
+  if (ap.length > 0) {
+    h += pairsHTML(ap);
+  } else {
+    h += '<div style="margin-top:0.5rem;border-radius:16px;border:2px dashed #F0D9BE;background:#FFF8EC;padding:1rem;text-align:center">' +
+      '<p class="hint" style="font-size:14px">Nothing here yet — fill in your front page and save it, and your Fijian lines will appear here.</p>' +
+      '<button data-action="tab" data-view="about" class="btn-blue" style="margin-top:0.5rem">Go to All About Me</button></div>';
+  }
+  h += '<h2 style="margin-top:1.5rem;font-size:18px;font-weight:900;color:#17456E">Today' + (dayDateLabel ? " — " + esc(dayDateLabel) : "") + ' — in Fijian</h2>';
+  if (dayPairs.length > 0) {
+    h += pairsHTML(dayPairs);
+  } else {
+    h += '<div style="margin-top:0.5rem;border-radius:16px;border:2px dashed #F0D9BE;background:#FFF8EC;padding:1rem;text-align:center">' +
+      '<p class="hint" style="font-size:14px">No day on your board yet — put some cards on your board and today\'s entry will appear here in Fijian, sentence by sentence.</p>' +
+      '<button data-action="tab" data-view="board" class="btn-blue" style="margin-top:0.5rem">Go to my board</button></div>';
+  }
+  if (ap.length > 0 || dayPairs.length > 0) {
+    h += '<button data-action="print-fijian" aria-label="Make a paper copy of my Fijian diary" class="btn-outline" style="margin-top:1.5rem;width:100%;padding:0.8rem;font-size:16px;background:#fff">🖨️ Paper copy of my Fijian diary</button>';
+  }
+  h += '</div>';
+  el.innerHTML = h;
+}
+
+/* ============ FOR TANIELA ============ */
+var tanielaUI = {}; // key -> { editing, confirmRemove, err }
+function renderTaniela(){
+  var el = document.getElementById("view-taniela");
+  var groups = effGroups();
+  var filledCount = 0, blankCount = 0, editedCount = 0, removedCount = 0;
+  groups.forEach(function(g){ g.items.forEach(function(i){
+    if (i.resolved.text) filledCount++; else blankCount++;
+    if (i.resolved.status === "taniela") editedCount++;
+    if (i.resolved.status === "removed") removedCount++;
+  }); });
+  var h = '<div class="dark-head"><h1>For Taniela — checking and recording</h1>' +
+    '<p style="margin-top:0.5rem">Vinaka, Taniela. Every word the diary needs is listed below — ' + TOTAL_WORDS + ' slots in total, including the whole diary phrases, because the phrases need checking too, not just the single words. The diary phrases below are sentence patterns: the read-out line fills each pattern\'s space with the word from the child\'s card, so the Fijian entry follows Fijian phrasing rather than copying the English word for word — check a pattern once and every entry built from it is right. At the founder\'s direction, every fixed word list has been filled in from standard dictionary Fijian (and the days she supplied herself) so you can check them faster — <strong style="color:#fff">' + filledCount + ' slots are filled in “for checking”</strong> — every day, month, date number, year, season, colour, animal, food, place and feeling on the lists — <strong style="color:#fff">' + blankCount + ' are still blank</strong>, and <strong style="color:#fff">all ' + TOTAL_WORDS + ' recordings are still to come</strong> — a real voice, yours. The only words no dictionary can fill are the ones a child types in themselves, like a favourite food or animal that isn\'t on a list. Nothing filled in here counts as checked until you say so.</p>' +
+    '<p style="margin-top:0.5rem"><strong style="color:#fff">Changing and removing words:</strong> every line below has an <strong style="color:#fff">✏️ Edit</strong> button — tap it, type your own Fijian wording, and tap “Save my wording”; your version is saved and used everywhere in the diary straight away, with a green “Taniela\'s wording ✓” tag. If a word shouldn\'t be in the diary at all — like the “I am” words — tap <strong style="color:#fff">“Take this word out”</strong> and confirm; its Fijian line goes blank everywhere. Either way, <strong style="color:#fff">“↩ Put it back”</strong> undoes your change and the dictionary draft stands again for checking.</p>' +
+    '<div style="margin-top:0.75rem;display:flex;flex-wrap:wrap;gap:0.5rem">' +
+    '<span class="count-chip amber">Filled in — for checking: ' + filledCount + '</span>' +
+    '<span class="count-chip">Still blank — to be checked: ' + blankCount + '</span>' +
+    '<span class="count-chip green">Your wording saved: ' + editedCount + '</span>' +
+    '<span class="count-chip">Taken out by you: ' + removedCount + '</span>' +
+    '<span class="count-chip">🎙️ Recordings still to come: ' + TOTAL_WORDS + '</span></div>' +
+    '<div style="margin-top:0.75rem;display:flex;flex-wrap:wrap;gap:0.5rem">' +
+    CATS.map(function(c){ return '<span class="count-chip">' + esc(c.label) + ': ' + c.options.length + '</span>'; }).join("") +
+    '<span class="count-chip">Diary phrases: ' + PHRASES.length + '</span><span class="count-chip">Diary words: ' + FRAME_WORDS.length + '</span><span class="count-chip">Greetings: ' + GREETINGS.length + '</span><span class="count-chip">Colours: ' + FAV_COLORS.length + '</span><span class="count-chip">Animals: ' + ANIMAL_OPTIONS.length + '</span></div></div>';
+  groups.forEach(function(group){
+    var gf = group.items.filter(function(i){ return i.resolved.text; }).length;
+    var gt = group.items.filter(function(i){ return i.resolved.status === "taniela"; }).length;
+    var gr = group.items.filter(function(i){ return i.resolved.status === "removed"; }).length;
+    h += '<div class="check-group"><h2 style="color:' + group.color + '">' + esc(group.title) + ' <span class="sub">— ' + gf + ' filled in · ' + gt + ' in your wording · ' + gr + ' taken out · ' + group.items.length + ' recordings to come</span></h2>';
+    if (group.title.indexOf("Diary phrases") === 0) {
+      h += '<p class="check-note">These are the sentence patterns, Taniela — not word-for-word copies of the English, because Fijian phrases things its own way. The diary entry\'s read-out line fills each pattern\'s space with the word from the child\'s card — the day, the number, the season, the feeling, the food, the place they went. Check the pattern once and every entry built from it is right; the "___" is the space where the card\'s word goes.</p>';
+    }
+    h += '<ul class="check-list">' + group.items.map(function(item, i){ return checkRowHTML(item, i); }).join("") + '</ul></div>';
+  });
+  h += '<p class="card-white" style="margin-top:1rem;padding:1rem;font-size:14px;font-weight:700;line-height:1.55;color:#6B7A90">For Taia: this page is the build spec — an All About Me front page (photo in its own frame — take a new photo with the camera or choose one already taken — a whole-journal colour chooser that colours the front page and the diary board, name card with typing, tracing in a chosen colour, card decoration colours, and a real-voice name recording; plus I\'m from and I live at free-text lines, a My favourite food is chooser with a take-a-photo / choose-a-photo / draw-it picture for a favourite food that isn\'t on the list, a My favourite animal is chooser in the same pattern (choices, type-your-own, photo or drawing), a My greeting chooser (Hello, Bula, Bula Vinaka, Yadra, Malo Bula, Bula Sia, Bula Re, Hi, or type your own — so families can pick their own dialect greeting; every greeting word, dialect ones included, is on the checking list above for Taniela to confirm), and a little art kit on the name drawing: thin / medium / thick pens, a spray-paint tool, little smiley-face stamps and little silver-star stickers tapped anywhere on the card, with Undo stepping back one action and Clear wiping the pad), 10 board slots (Emotion, Weather, Day, Date, Month, Year, Season, I went to, I ate, I am) plus the child\'s own blank card (type, draw, or upload a picture), a wallet-pocket picker opening one set in a line, a Showcase browse-all mode, tap-to-enlarge 🔍 on every card for low vision, and cards laid out picture-on-top, Fijian first (dictionary forms filled in for every fixed option on every list — days, months, date numbers, years, all six seasons, weather, feelings, places, foods, I-am words, colours and animals — and tagged “For checking — Taniela” until he checks them; only words a child types in themselves stay blank), English underneath. The art kit has its own labelled Drawing colour row beside the tools (the pen and spray use it the moment it is tapped, and the current colour is named under the swatches). Saved entries — with their board picks stored as JSON — are filed in a My Folder view: the All About Me page sits at its front like a cover, entries are listed by their picked day / date / month / year, tapping one reopens it, can put it back on the board, or open a clean print sheet (big cards and phrases, no app buttons); the All About Me front page prints the same way. The board\'s read-out space (“My diary entry — read it out”) shows the English entry with its Fijian phrasing line directly underneath it — built from the phrase patterns above (Fijian phrasing in its own right, not a word-for-word copy of the English) with the picked card words dropped into each pattern\'s space, tagged “For checking — Taniela”, and a visible dashed blank left as the space where a word goes when that part of the entry hasn\'t been picked yet — and the same English-over-Fijian read-out pairing appears in the folder entry view and on the print sheet, with a “Recording to come — a real voice” note in the space. A My Fijian Diary page collates everything the child has filled in — the saved All About Me lines (greeting, name, favourite colour, age with its number word, I\'m from, I live at, favourite food, favourite animal) and the current board\'s day entry — into one Fijian diary entry: each section\'s sentence built from the same phrase patterns with the filled-in words dropped in (a dashed blank where a word has no Fijian form, e.g. a typed-in favourite food not on the list), the Fijian big with its English line small underneath for reading practice, updating live from the front page and the board, and printable as its own paper copy. An About page inside the app (its own tab, not the front page) carries the founder\'s introduction: NAISEMA\'s founder once made these communication aids by hand at a prominent special school in Suva — cardboard, masking tape, laminated cards, from her years there — and this diary has the same heart, is adaptable for different skill levels and abilities, and can be used as communication boards as well as a diary. A “Words on my cards” choice (on the About page and the board) switches the cards between Fijian + English and Fijian only — taking the English away so the learner has to remember what each word means — and the choice is kept in the profile (show_english) so it stays how the family left it; with English off, the English lines hide on the cards, board slots, big card, folder, Fijian Diary and print sheets. On this checking page, Taniela can edit any line (his saved wording replaces the dictionary draft everywhere, tagged green “Taniela\'s wording ✓”), take a word out (its Fijian line goes blank everywhere), or put it back to the dictionary draft; his decisions are stored per word slot in a word_checks table (key, fijian, removed) through the getWordChecks / saveWordCheck / removeWord / restoreWord actions, and the header counts — filled, still blank, his wording, taken out — follow them live.</p>';
+  el.innerHTML = h;
+}
+function checkRowHTML(item, index){
+  var resolved = item.resolved;
+  var ui = tanielaUI[item.key] || {};
+  var h = '<li><div class="check-row-top"><span class="check-num">' + (index + 1) + '</span>' +
+    '<span style="min-width:0;flex:1"><span class="check-en">' + esc(item.en) + '</span><span class="check-en-label">English</span></span>' +
+    '<span class="rec-pill"><span aria-hidden="true">🎙️</span> Recording to come — a real voice</span></div><div class="check-body">';
+  if (resolved.status === "removed") {
+    h += '<span class="check-removed">Taken out by Taniela — this word is not used in the diary. Its dictionary draft was: ' + esc(item.fijian != null ? item.fijian : "— (blank)") + '</span>';
+  } else if (resolved.text) {
+    h += '<span class="check-fj">' + esc(resolved.text) + '</span><span style="display:block;margin-top:2px">' +
+      (resolved.status === "taniela" ? '<span class="tag-taniela big">Taniela\'s wording ✓ — used in the diary</span>' : '<span class="tag-check big">For checking — Taniela</span>') + '</span>';
+  } else {
+    h += '<span class="check-blank">Fijian — to be checked</span>';
+  }
+  if (ui.editing) {
+    h += '<span style="display:block;margin-top:0.5rem"><label class="flabel" style="font-size:12px" for="check-edit-' + index + '-' + esc(item.key) + '">Your Fijian wording for “' + esc(item.en) + '”</label>' +
+      '<input id="check-edit-' + index + '-' + esc(item.key) + '" data-check-input="' + esc(item.key) + '" value="' + esc(ui.draft != null ? ui.draft : (resolved.text || "")) + '" placeholder="Type the Fijian here" class="field" style="margin-top:0.25rem;border-color:#1D6FB8" />' +
+      '<span style="margin-top:0.5rem;display:flex;flex-wrap:wrap;gap:0.5rem">' +
+      '<button data-action="check-save" data-key="' + esc(item.key) + '" class="btn-sm-blue">Save my wording</button>' +
+      '<button data-action="check-cancel" data-key="' + esc(item.key) + '" class="btn-sm-ghost">Cancel</button></span></span>';
+  }
+  if (ui.confirmRemove && !ui.editing) {
+    h += '<span class="confirm-box">Take “' + esc(item.en) + '” out of the diary? Its Fijian line will go blank everywhere. You can put it back any time.' +
+      '<span style="margin-top:0.5rem;display:flex;flex-wrap:wrap;gap:0.5rem">' +
+      '<button data-action="check-remove-yes" data-key="' + esc(item.key) + '" class="btn-sm-red">Yes, take it out</button>' +
+      '<button data-action="check-remove-no" data-key="' + esc(item.key) + '" style="border-radius:999px;background:#fff;border:1px solid #FECACA;padding:0.5rem 1rem;font-size:12px;font-weight:900;color:#991B1B">Keep it</button></span></span>';
+  }
+  if (ui.err) h += '<span class="err-line">' + esc(ui.err) + '</span>';
+  h += '</div>';
+  if (!ui.editing) {
+    h += '<div class="check-actions">';
+    if (resolved.status !== "removed") {
+      h += '<button data-action="check-edit" data-key="' + esc(item.key) + '" aria-label="Edit the Fijian wording for ' + esc(item.en) + '" class="btn-sm-blue">✏️ ' + (resolved.status === "taniela" ? "Edit my wording" : "Edit") + '</button>';
+      if (!ui.confirmRemove) h += '<button data-action="check-remove" data-key="' + esc(item.key) + '" aria-label="Take ' + esc(item.en) + ' out of the diary" class="btn-sm-red-o">Take this word out</button>';
+    }
+    if (resolved.status === "taniela" || resolved.status === "removed") {
+      h += '<button data-action="check-restore" data-key="' + esc(item.key) + '" aria-label="Put ' + esc(item.en) + ' back to the dictionary draft" class="btn-sm-blue-o">↩ Put it back — use the dictionary draft</button>';
+    }
+    h += '</div>';
+  }
+  return h + '</li>';
+}
+
+/* ============ PRINT SHEETS ============ */
+function closePrint(){ document.getElementById("print-root").innerHTML = ""; }
+function printShell(inner, label){
+  document.getElementById("print-root").innerHTML =
+    '<div class="print-overlay" role="dialog" aria-modal="true" aria-label="' + esc(label) + '"><div class="print-sheet">' +
+    '<div class="print-hide" style="margin-bottom:1rem;display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem">' +
+    '<button data-action="close-print" aria-label="Close print view" class="btn-blue" style="padding:0.6rem 1.25rem">Close ✕</button>' +
+    '<span class="hint">To put it on paper, use your browser\'s or device\'s Print on this page — only this sheet prints.</span></div>' +
+    inner + '</div></div>';
+  window.scrollTo(0, 0);
+}
+function printCardsHTML(picks){
+  var cards = CATS.filter(function(c){ return picks[c.id]; });
+  if (!cards.length) return "";
+  return '<div style="margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:0.75rem">' + cards.map(function(c){
+    var r = fj.word(c.id, picks[c.id]);
+    return '<span class="print-card" style="border-color:' + c.color + '">' + visualHTML(c.id, picks[c.id], 72) +
+      '<span style="margin-top:0.5rem">' + fijianLineHTML(r.text, r.status, "card") + '</span>' +
+      (state.showEnglish ? '<span style="margin-top:0.25rem;font-size:18px;font-weight:900;line-height:1.2">' + esc(cap(picks[c.id])) + '</span>' : '') +
+      '<span style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:' + c.color + '">' + (c.prompt ? c.prompt + " — " : "") + esc(c.label) + '</span></span>';
+  }).join("") + '</div>';
+}
+function printEntry(entry){
+  var picks = parsePicks(entry);
+  var ft = fijianSentences(picks, entry.ownText || "").join(" ");
+  var h = '<p style="margin:0;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.25em;color:#6B7A90">My Day — my visual diary</p>' +
+    '<h2 style="margin-top:0.25rem;font-size:30px;font-weight:900;line-height:1.15">' + esc(entryDateLabel(entry)) + '</h2>' +
+    printCardsHTML(picks) +
+    (state.showEnglish ? '<p style="margin-top:1.5rem;font-size:24px;font-weight:700;line-height:1.35">' + esc(entry.text) + '</p>' : '') +
+    (ft ? '<div style="margin-top:1rem"><p style="margin:0;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.12em;color:#6B7A90">Read it out — in Fijian (for checking — Taniela)</p><p style="margin-top:0.25rem;font-size:22px;font-weight:700;line-height:1.35;color:#17456E">' + readOutHTML(ft, true) + '</p></div>' : '') +
+    (entry.ownText ? '<p style="margin-top:1rem;border-radius:16px;border:2px dashed #B7791F;padding:0.75rem 1rem;font-size:18px;font-weight:700">✏️ My own card: ' + esc(entry.ownText) + '</p>' : '') +
+    (entry.ownImageUrl ? '<img src="' + entry.ownImageUrl + '" alt="Picture from my own card" style="margin-top:1rem;max-height:256px;width:auto;max-width:100%;border-radius:16px;border:2px solid #F0D9BE" />' : '') +
+    (profile.nameText ? '<p style="margin-top:1.5rem;font-size:16px;font-weight:900;color:#17456E">From the journal of ' + esc(profile.nameText) + '</p>' : '');
+  printShell(h, "Paper copy of the entry for " + entryDateLabel(entry));
+}
+function printFront(){
+  var p = profile;
+  var lines = [];
+  if (p.greeting) lines.push('<p style="margin:0 0 0.75rem;font-size:24px;font-weight:900;color:#17456E">' + esc(p.greeting) + '!</p>');
+  if (p.photoUrl) lines.push('<img src="' + p.photoUrl + '" alt="My photo" style="height:192px;width:192px;border-radius:24px;border:4px solid #fff;object-fit:cover;box-shadow:0 4px 12px rgba(0,0,0,.15);margin-bottom:1rem" />');
+  if (p.drawingUrl) lines.push('<div style="border-radius:16px;border:2px solid #BFD9F2;background:' + about.cardBg + ';max-width:420px;margin-bottom:1rem"><img src="' + p.drawingUrl + '" alt="My name, drawn by me" style="width:100%;border-radius:16px;display:block" /></div>');
+  function line(fjText, enText){
+    return '<div style="margin-bottom:0.9rem"><p style="margin:0;font-size:22px;font-weight:900;line-height:1.3;color:#17456E">' + readOutHTML(fjText, true) + '</p>' +
+      (state.showEnglish && enText ? '<p style="margin:2px 0 0;font-size:15px;font-weight:700;color:#6B7A90">' + esc(enText) + '</p>' : '') + '</div>';
+  }
+  function fillPattern(key, value){ return fj.phrase(key).replace("___", value != null ? value : "___"); }
+  if (p.nameText) lines.push(line(fillPattern("My name is ___ .", p.nameText), "My name is " + p.nameText + "."));
+  if (p.favColor) lines.push(line(fillPattern("My favourite colour is ___ .", fj.color(p.favColor).text), "My favourite colour is " + p.favColor.toLowerCase() + "."));
+  if (p.age) { var nw = fj.word("date", String(p.age)).text; lines.push(line(fillPattern("I am ___ years old .", nw ? lowerFirst(nw) : null), "I am " + p.age + " years old.")); }
+  if (p.fromText) lines.push(line(fillPattern("I'm from ___ .", p.fromText), "I'm from " + p.fromText + "."));
+  if (p.liveAt) lines.push(line(fillPattern("I live at ___ .", p.liveAt), "I live at " + p.liveAt + "."));
+  if (p.favFood) lines.push(line(fillPattern("My favourite food is ___ .", fj.word("ate", p.favFood).text), "My favourite food is " + p.favFood.toLowerCase() + "."));
+  if (p.favFoodImageUrl) lines.push('<img src="' + p.favFoodImageUrl + '" alt="My favourite food" style="max-height:176px;width:auto;max-width:100%;border-radius:16px;border:2px solid #F0D9BE;margin-bottom:1rem" />');
+  if (p.favAnimal) lines.push(line(fillPattern("My favourite animal is ___ .", fj.animal(p.favAnimal).text), "My favourite animal is " + p.favAnimal.toLowerCase() + "."));
+  if (p.favAnimalImageUrl) lines.push('<img src="' + p.favAnimalImageUrl + '" alt="My favourite animal" style="max-height:176px;width:auto;max-width:100%;border-radius:16px;border:2px solid #F0D9BE;margin-bottom:1rem" />');
+  var h = '<p style="margin:0;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.25em;color:#6B7A90">My Journal — All About Me</p>' +
+    '<h2 style="margin-top:0.25rem;font-size:30px;font-weight:900;line-height:1.15">' + (p.nameText ? "All About " + esc(p.nameText) : "All About Me") + '</h2>' +
+    '<div style="margin-top:1.25rem">' + lines.join("") + '</div>';
+  printShell(h, "Paper copy of my All About Me front page");
+}
+function printFijian(){
+  var ap = aboutPairs();
+  var ep = englishPartsOf(state.sel, state.ownText);
+  var fs = fijianSentences(state.sel, state.ownText);
+  var dayPairs = fs.map(function(f, i){ return { fijian: f, english: ep[i] || "" }; });
+  var dayDateLabel = [state.sel.day, state.sel.date ? ordinal(Number(state.sel.date)) : null, state.sel.month, state.sel.year].filter(Boolean).join(" ");
+  function bigPairs(pairs){
+    return '<div style="margin-top:0.75rem;display:flex;flex-direction:column;gap:0.9rem">' + pairs.map(function(pr){
+      return '<div><p style="margin:0;font-size:24px;font-weight:900;line-height:1.35;color:#17456E">' + readOutHTML(pr.fijian, true) + '</p>' +
+        (state.showEnglish && pr.english ? '<p style="margin:2px 0 0;font-size:15px;font-weight:700;color:#6B7A90">' + esc(pr.english) + '</p>' : '') + '</div>';
+    }).join("") + '</div>';
+  }
+  var h = '<p style="margin:0;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.25em;color:#6B7A90">My Fijian Diary</p>' +
+    '<p style="margin-top:0.25rem;font-size:14px;font-weight:700;color:#6B7A90">My whole diary entry in Fijian (for checking — Taniela)</p>';
+  if (ap.length) h += '<h2 style="margin-top:1.25rem;font-size:22px;font-weight:900;color:#17456E">All About Me</h2>' + bigPairs(ap);
+  if (dayPairs.length) h += '<h2 style="margin-top:1.5rem;font-size:22px;font-weight:900;color:#17456E">Today' + (dayDateLabel ? " — " + esc(dayDateLabel) : "") + '</h2>' + bigPairs(dayPairs);
+  if (profile.nameText) h += '<p style="margin-top:1.5rem;font-size:16px;font-weight:900;color:#17456E">From the journal of ' + esc(profile.nameText) + '</p>';
+  printShell(h, "Paper copy of my Fijian diary");
+}
+function renderPhotoZoom(){
+  var root = document.getElementById("overlay-root");
+  root.innerHTML = '<div class="overlay" role="dialog" aria-modal="true" aria-label="My photo, bigger">' +
+    '<button class="scrim dark" data-action="close-overlay" aria-label="Close big photo"></button>' +
+    '<div class="sheet zoom-sheet" style="border-top:none"><img src="' + profile.photoUrl + '" alt="My photo" style="width:100%;max-width:380px;border-radius:24px;border:4px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.3)" />' +
+    '<div style="margin-top:1rem"><button data-action="close-overlay" aria-label="Close big photo" class="btn-ghost" style="padding:0.75rem 1.25rem;font-size:16px">Close ✕</button></div></div></div>';
+}
+
+/* ============ EVENTS ============ */
+document.addEventListener("click", function(e){
+  var t = e.target.closest("[data-action]");
+  if (!t) return;
+  var action = t.getAttribute("data-action");
+  if (action === "tab") { closeOverlays(); closePrint(); setView(t.getAttribute("data-view")); }
+  else if (action === "english") {
+    state.showEnglish = t.getAttribute("data-show") === "1";
+    renderStory(); renderBoard(); renderPockets();
+    if (state.view === "showcase" || state.view === "board") renderBoardArea();
+    if (state.view === "folder") renderFolder();
+    if (state.view === "fijian") renderFijianDiary();
+  }
+  else if (action === "slot") { openPicker(t.getAttribute("data-cat")); }
+  else if (action === "pocket") { if (state.view !== "board") setView("board"); openPicker(t.getAttribute("data-cat")); }
+  else if (action === "pick") {
+    var cat = catById(t.getAttribute("data-cat"));
+    pick(cat, t.getAttribute("data-value"));
+    closeOverlays();
+    renderBoard(); renderPockets();
+    if (state.view === "showcase") renderBoardArea();
+  }
+  else if (action === "zoom") {
+    state.zoom = { cat: catById(t.getAttribute("data-cat")), value: t.getAttribute("data-value") };
+    state.picker = null;
+    renderZoom();
+  }
+  else if (action === "zoom-pick") {
+    pick(state.zoom.cat, state.zoom.value);
+    closeOverlays();
+    renderBoard(); renderPockets();
+    if (state.view === "showcase") renderBoardArea();
+  }
+  else if (action === "zoom-photo") { renderPhotoZoom(); }
+  else if (action === "close-overlay") {
+    var wasPicker = state.picker;
+    closeOverlays();
+    if (wasPicker) { renderBoard(); renderPockets(); }
+  }
+  else if (action === "clear-board") {
+    state.sel = { emotion:null, weather:null, day:null, date:null, month:null, year:null, season:null, went:null, ate:null, iam:null };
+    if (ownPadApi) ownPadApi.clear(); ownPadSaved = null;
+    state.ownText = ""; state.ownImageUrl = null; ownDrawn = false; state.savedFlash = false;
+    renderBoard(); renderPockets();
+  }
+  else if (action === "save-entry") {
+    var parts = englishPartsOf(state.sel, state.ownText);
+    if (!parts.length) return;
+    state.entries.unshift({ id: state.nextEntryId++, text: parts.join(" "), ownText: state.ownText.trim() || null, ownImageUrl: state.ownImageUrl, picks: JSON.stringify(state.sel), createdAt: Date.now() });
+    state.savedFlash = true;
+    renderBoard();
+  }
+  else if (action === "own-color") { ownDrawColor = t.getAttribute("data-color"); renderOwnCardMedia(); }
+  else if (action === "own-use-drawing") { if (ownPadApi) { var url = ownPadApi.toDataURL(); if (url) { state.ownImageUrl = url; renderBoardBits(); } } }
+  else if (action === "own-undo") { if (ownPadApi) ownPadApi.undo(); }
+  else if (action === "own-clear-pad") { if (ownPadApi) ownPadApi.clear(); ownDrawn = false; renderOwnCardMedia(); }
+  else if (action === "own-image-off") { state.ownImageUrl = null; ownDrawn = false; renderBoardBits(); }
+  else if (action === "own-clear") { if (ownPadApi) ownPadApi.clear(); ownPadSaved = null; state.ownText = ""; state.ownImageUrl = null; ownDrawn = false; renderBoard(); }
+  /* All About Me */
+  else if (action === "journal-color") { profile.journalColor = t.getAttribute("data-hex"); about.savedFlash = false; renderAbout(); }
+  else if (action === "trace-color") { about.traceColor = t.getAttribute("data-hex"); renderAboutSoft(); }
+  else if (action === "card-bg") { about.cardBg = t.getAttribute("data-hex"); renderNameDrawArea(); refreshCardBgSwatches(); }
+  else if (action === "draw-tool") { about.drawTool = t.getAttribute("data-tool"); renderNameDrawArea(); }
+  else if (action === "brush-size") { about.brushSize = Number(t.getAttribute("data-size")); renderNameDrawArea(); }
+  else if (action === "name-undo") { if (about.padApi) about.padApi.undo(); }
+  else if (action === "name-clear") { if (about.padApi) about.padApi.clear(); namePadSaved = null; }
+  else if (action === "name-keep") {
+    if (about.padApi) { var durl = about.padApi.toDataURL(); if (durl) { profile.drawingUrl = durl; about.drawMode = false; about.savedFlash = false; renderNameDrawArea(); } }
+  }
+  else if (action === "draw-again") { about.drawMode = true; renderNameDrawArea(); }
+  else if (action === "fav-color") { var n = t.getAttribute("data-name"); profile.favColor = profile.favColor === n ? null : n; about.savedFlash = false; renderAboutSoft(); }
+  else if (action === "age") { var a = Number(t.getAttribute("data-age")); profile.age = profile.age === a ? null : a; about.savedFlash = false; renderAboutSoft(); }
+  else if (action === "fav-food") { var f = t.getAttribute("data-name"); profile.favFood = profile.favFood === f ? "" : f; about.savedFlash = false; renderAboutSoft(); }
+  else if (action === "greeting") { var g = t.getAttribute("data-name"); profile.greeting = profile.greeting === g ? "" : g; about.savedFlash = false; renderAboutSoft(); }
+  else if (action === "fav-animal") { var an = t.getAttribute("data-name"); profile.favAnimal = profile.favAnimal === an ? "" : an; about.savedFlash = false; renderAboutSoft(); }
+  else if (action === "save-front") { about.savedFlash = true; renderAboutSoft(); }
+  else if (action === "print-front") { printFront(); }
+  else if (action === "pic-draw") { var w = t.getAttribute("data-which"); if (w === "food") { about.foodDrawMode = true; about.foodDrawn = false; } else { about.animalDrawMode = true; about.animalDrawn = false; } renderPicArea(w); }
+  else if (action === "pic-off") { var w2 = t.getAttribute("data-which"); if (w2 === "food") profile.favFoodImageUrl = null; else profile.favAnimalImageUrl = null; renderPicArea(w2); }
+  else if (action === "pic-cancel") { var w3 = t.getAttribute("data-which"); if (w3 === "food") about.foodDrawMode = false; else about.animalDrawMode = false; renderPicArea(w3); }
+  else if (action === "pic-undo") { var w4 = t.getAttribute("data-which"); var api4 = w4 === "food" ? about.foodPadApi : about.animalPadApi; if (api4) api4.undo(); }
+  else if (action === "pic-clear") { var w5 = t.getAttribute("data-which"); var api5 = w5 === "food" ? about.foodPadApi : about.animalPadApi; if (api5) api5.clear(); if (w5 === "food") about.foodDrawn = false; else about.animalDrawn = false; renderPicArea(w5); }
+  else if (action === "pic-keep") {
+    var w6 = t.getAttribute("data-which");
+    var api6 = w6 === "food" ? about.foodPadApi : about.animalPadApi;
+    if (api6) { var u6 = api6.toDataURL(); if (u6) { if (w6 === "food") { profile.favFoodImageUrl = u6; about.foodDrawMode = false; } else { profile.favAnimalImageUrl = u6; about.animalDrawMode = false; } renderPicArea(w6); } }
+  }
+  else if (action === "rec-start") { startRecording(); }
+  else if (action === "rec-stop") { if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop(); }
+  /* Folder */
+  else if (action === "folder-open") { var id = Number(t.getAttribute("data-id")); state.folderEntryId = state.folderEntryId === id ? null : id; renderFolder(); }
+  else if (action === "folder-close-entry") { state.folderEntryId = null; renderFolder(); }
+  else if (action === "folder-reopen") {
+    var eid = Number(t.getAttribute("data-id"));
+    var entry = null;
+    state.entries.forEach(function(en){ if (en.id === eid) entry = en; });
+    if (entry) {
+      var pk = parsePicks(entry);
+      state.sel = { emotion: pk.emotion || null, weather: pk.weather || null, day: pk.day || null, date: pk.date || null, month: pk.month || null, year: pk.year || null, season: pk.season || null, went: pk.went || null, ate: pk.ate || null, iam: pk.iam || null };
+      state.ownText = entry.ownText || "";
+      state.ownImageUrl = entry.ownImageUrl || null;
+      ownDrawn = false;
+      setView("board");
+      renderBoard(); renderPockets();
+    }
+  }
+  else if (action === "print-entry") {
+    var pid = Number(t.getAttribute("data-id"));
+    state.entries.forEach(function(en){ if (en.id === pid) printEntry(en); });
+  }
+  else if (action === "print-fijian") { printFijian(); }
+  else if (action === "close-print") { closePrint(); }
+  /* Taniela */
+  else if (action === "check-edit") {
+    var k = t.getAttribute("data-key");
+    tanielaUI[k] = { editing: true, confirmRemove: false, err: null, draft: null };
+    renderTaniela();
+    var inp = document.querySelector('[data-check-input="' + CSS.escape(k) + '"]');
+    if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+  }
+  else if (action === "check-cancel") { tanielaUI[t.getAttribute("data-key")] = {}; renderTaniela(); }
+  else if (action === "check-save") {
+    var k2 = t.getAttribute("data-key");
+    var inp2 = document.querySelector('[data-check-input="' + CSS.escape(k2) + '"]');
+    var val = inp2 ? inp2.value.trim() : "";
+    if (!val) { tanielaUI[k2] = { editing: true, err: "Type the Fijian wording first — or use “Take this word out” below." }; renderTaniela(); return; }
+    state.checks[k2] = { fijian: val };
+    tanielaUI[k2] = {};
+    renderTaniela();
+  }
+  else if (action === "check-remove") { var k3 = t.getAttribute("data-key"); tanielaUI[k3] = { confirmRemove: true, err: null }; renderTaniela(); }
+  else if (action === "check-remove-no") { tanielaUI[t.getAttribute("data-key")] = {}; renderTaniela(); }
+  else if (action === "check-remove-yes") { var k4 = t.getAttribute("data-key"); state.checks[k4] = { removed: true }; tanielaUI[k4] = {}; renderTaniela(); }
+  else if (action === "check-restore") { var k5 = t.getAttribute("data-key"); delete state.checks[k5]; tanielaUI[k5] = {}; renderTaniela(); }
+});
+function refreshCardBgSwatches(){
+  document.querySelectorAll('[data-action="card-bg"]').forEach(function(b){
+    b.setAttribute("aria-checked", String(b.getAttribute("data-hex") === about.cardBg));
+  });
+  var frame = document.querySelector("#name-draw-area .pad-frame");
+  if (frame) frame.style.background = about.cardBg;
+}
+function startRecording(){
+  about.recError = null;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+    about.recError = "Recording isn't available here — this device or browser can't reach a microphone.";
+    renderNameRecArea();
+    var errP = document.querySelector("#view-about .soft-panel p[style*='B91C1C']");
+    renderAboutSoft();
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+    recChunks = [];
+    try {
+      mediaRecorder = new MediaRecorder(stream);
+    } catch (err) {
+      about.recError = "Recording isn't available here — this device or browser can't reach a microphone.";
+      stream.getTracks().forEach(function(tr){ tr.stop(); });
+      renderAboutSoft();
+      return;
+    }
+    mediaRecorder.ondataavailable = function(ev){ if (ev.data && ev.data.size) recChunks.push(ev.data); };
+    mediaRecorder.onstop = function(){
+      stream.getTracks().forEach(function(tr){ tr.stop(); });
+      about.recording = false;
+      if (recChunks.length) {
+        if (profile.audioUrl) URL.revokeObjectURL(profile.audioUrl);
+        profile.audioUrl = URL.createObjectURL(new Blob(recChunks, { type: mediaRecorder.mimeType || "audio/webm" }));
+      }
+      renderNameRecArea();
+    };
+    mediaRecorder.start();
+    about.recording = true;
+    renderNameRecArea();
+  }).catch(function(){
+    about.recError = "Recording needs microphone permission — allow it and try again.";
+    renderAboutSoft();
+  });
+}
+
+/* ============ INIT ============ */
+renderTabs();
+renderAbout();
+renderStory();
+renderBoard();
+renderPockets();
+renderBoardArea();
+setView("about");
+</script>
+</body>
+</html>
