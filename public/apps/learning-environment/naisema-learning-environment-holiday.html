@@ -464,6 +464,12 @@
   #resViewer .rvtitle{font-weight:800;color:var(--teal);flex:1;min-width:140px}
   #resViewerOut{font-size:13px;font-weight:700;color:var(--teal)}
   #resViewerFrame{width:100%;height:62vh;border:1.5px solid #e2d7ba;border-radius:9px;background:#fff}
+  #feedViewer{border:2px solid var(--teal);border-radius:13px;background:#fffef9;padding:10px 12px;margin:0 0 14px}
+  #feedViewer .rvhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  #feedViewer .rvtitle{font-weight:800;color:var(--teal);flex:1;min-width:140px}
+  #feedViewerOut{font-size:13px;font-weight:700;color:var(--teal)}
+  #feedViewerFrame{width:100%;height:62vh;border:1.5px solid #e2d7ba;border-radius:9px;background:#fff}
+  .feedsec{font-weight:800;color:var(--teal);font-size:17px;margin:18px 0 8px}
   .resopen{background:none;border:none;padding:0;font:inherit;color:var(--teal);font-weight:600;font-size:13.5px;cursor:pointer;text-decoration:underline;text-align:left;word-break:break-all}
   /* song space */
   .songgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:14px}
@@ -1922,6 +1928,7 @@
       <button class="mod" data-panel="postcard" type="button"><span class="t">Postcard, Note or Photo</span><span class="s">A postcard, a note, or a photo — your choice.</span></button>
       <button class="mod" data-panel="checklist" type="button"><span class="t">Reading Checklist</span><span class="s">Signed by a parent or carer.</span></button>
       <button class="mod" data-panel="mapping" type="button"><span class="t">Mapping</span><span class="s">The provinces of Fiji, one by one.</span></button>
+      <button class="mod" data-panel="feed" type="button"><span class="t">Feed</span><span class="s">News from Fiji and from our diaspora.</span></button>
     </div>
 
     <div class="centre" id="centre">
@@ -2219,6 +2226,7 @@ $("ageSel").addEventListener("change", function(){
   save(); applyProfile();
   if(currentPanel === "carer"){ closePanel(); }
   if(currentPanel === "identity"){ RENDER.identity($("panelBody")); }
+  if(currentPanel === "feed"){ RENDER.feed($("panelBody")); }
 });
 $("skinSel").addEventListener("change", function(){ S.skin = this.value; save(); applyProfile(); });
 
@@ -2305,6 +2313,7 @@ var MODICONS = {
   goals:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>',
   hints:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.7.6 1.1 1.2 1.3 2.1h4.4c.2-.9.6-1.5 1.3-2.1A6 6 0 0 0 12 3z"/></svg>',
   prompts:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg>',
+  feed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M17 9h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h6"/></svg>',
   carer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3.4"/><path d="M3.2 20c.8-3.8 2.9-5.6 5.8-5.6 1 0 2 .2 2.8.7"/><path d="M17.3 19.4s-3.8-2.3-3.8-4.6c0-1.3 1-2.2 2.1-2.2.7 0 1.3.3 1.7.8.4-.5 1-.8 1.7-.8 1.1 0 2.1.9 2.1 2.2 0 2.3-3.8 4.6-3.8 4.6z"/></svg>'
 };
 Array.prototype.forEach.call(document.querySelectorAll(".mod[data-panel]"), function(b){
@@ -2624,6 +2633,7 @@ var PANELS = {
   hints:{title:"Hints and Tips", sub:"Ways to make words stick."},
   prompts:{title:"Prompt Cards", sub:"Things to talk about, together."},
   carer:{title:"Parent / Carer", sub:"For the parent or carer who oversees this family's learning."},
+  feed:{title:"Feed", sub:"What is happening in Fiji, and in our diaspora."},
   helper:{title:"Your Helper", sub:"A helping hand for words and learning."},
   contact:{title:"Feedback, art, requests, collabs, questions, IT help", sub:"Write to NAISEMA from here."}
 };
@@ -4240,6 +4250,101 @@ RENDER.prompts = function(body){
   body.innerHTML = h;
   var bs = body.querySelectorAll("[data-openpanel]");
   for(var i=0;i<bs.length;i++){ bs[i].addEventListener("click", function(){ openPanel(this.getAttribute("data-openpanel")); }); }
+};
+/* ================= FEED (2026-12-10) ================= */
+/* A news feed, decided by the user on 2026-12-10: current events
+   from Fiji and current events from the diaspora, each item with a
+   link back to the website it was sourced from, plus a version
+   adapted to children's learning. It is NOT a social feed — nothing
+   here is posted by families. NAISEMA gathers the items by hand and
+   adds them to FEED_ITEMS below; automatic live updating comes when
+   registration opens (Stage 2 with Taia), and the panel says so
+   plainly. AGE RULE (the user's hard rule, 2026-12-10): the feed is
+   age appropriate up to 12 and age appropriate for the higher ages —
+   in the 2-6 and 6-11 views the panel shows ONLY the adapted For
+   children items, with no links out; children up to 12 never see the
+   unfiltered news items. In the 12-18, Adult and Parent / Carer
+   views the panel shows the full feed, with the children's section
+   still there for parents reading with their children. The
+   age-group handler re-renders this panel when the group changes
+   while it is open, the same pattern as Where I'm From. Source
+   links open in the inside viewer, the same as the Resource Log;
+   sites that block opening inside a page fall back to the viewer's
+   "Open in a new window" link. The children's items are NAISEMA's
+   own adaptations of the seeded stories, and say where the story
+   came from. */
+var FEED_ITEMS = [
+  {sec:"fiji", headline:"Fiji's El Niño drought exposes the limits of its climate resilience plans",
+   summary:"Fiji has declared a nationwide state of disaster as a long dry spell linked to El Niño leaves many of the country's water sources running low. The government has set aside FJ$20 million to help affected households, farmers and livestock owners.",
+   source:"Lowy Institute", date:"4 December 2026",
+   url:"https://www.lowyinstitute.org/the-interpreter/fiji-s-el-nino-drought-exposes-the-limits-of-its-climate-resilience-plans"},
+  {sec:"fiji", headline:"Fiji clears a week for its biggest vote: a new Constitution, and possibly its first referendum",
+   summary:"Parliament has set aside an extra week, from 14 to 18 December, to consider the Constitution Amendment Bill. If the bill passes, Fijians will vote in the country's first-ever national referendum.",
+   source:"Business Melanesia", date:"1 December 2026",
+   url:"https://businessmelanesia.news/2026/12/01/fiji-clears-a-week-for-its-biggest-vote-a-new-constitution-and-possibly-its-first-referendum/"},
+  {sec:"fiji", headline:"Fiji Navy conducts urgent nighttime medical evacuation from Totoya Island",
+   summary:"The Republic of Fiji Navy sailed through the night to bring a young child from Totoya Island, in the Lau Group, to urgent medical care.",
+   source:"Mai TV", date:"9 December 2026",
+   url:"https://maitv.maitv.workers.dev/tag/fiji/"},
+  {sec:"diaspora", headline:"A midnight flight to Nadi for Western Sydney's Fijian families",
+   summary:"From 19 March 2027, Fiji Airways will fly from the new Western Sydney International Airport to Nadi three times a week. More than 70 per cent of Sydney's Fijian population lives in Western Sydney, so the trip to the airport is about to get much shorter.",
+   source:"Leqo", date:"8 December 2026",
+   url:"https://leqo.huri-translations.pf/a-midnight-flight-to-nadi-for-western-sydneys-fijian-families.html"}
+];
+var FEED_CHILDREN = [
+  {headline:"A navy boat helped a child on Totoya Island",
+   text:"Totoya is an island in the Lau Group, a long way from the big hospitals. One night, a child on Totoya needed a doctor quickly. The Fiji Navy sailed through the dark to bring the child safely to care.",
+   talk:"Talk about it: who helps people where you live, when someone is sick at night?",
+   from:"Mai TV", url:"https://maitv.maitv.workers.dev/tag/fiji/"},
+  {headline:"A new airport brings Fiji a little closer",
+   text:"A new airport has opened in Western Sydney, where many Fijian families live. Soon, planes will fly from there straight to Nadi, in Fiji. They leave late at night and arrive early in the morning, while most people are asleep.",
+   talk:"Talk about it: who would you visit, if you could fly to Fiji tonight?",
+   from:"Leqo", url:"https://leqo.huri-translations.pf/a-midnight-flight-to-nadi-for-western-sydneys-fijian-families.html"}
+];
+RENDER.feed = function(body){
+  var young = (S.age === "2-6" || S.age === "6-11");
+  var h = "";
+  if(young){
+    h += '<p>Bula. Here is some news from Fiji, and from Fijian families around the world, told for children.</p>';
+  } else {
+    h += '<p>What is happening in Fiji, and in Fijian communities around the world. Every item links back to the website it came from, so you can read the full story at its source.</p>';
+    h += '<div id="feedViewer" style="display:none"><div class="rvhead"><span class="rvtitle" id="feedViewerTitle"></span><a id="feedViewerOut" href="#" target="_blank" rel="noopener">Open in a new window &#8599;</a><button type="button" class="smallbtn" id="feedViewerClose">Close</button></div><iframe id="feedViewerFrame" title="News viewer" src="about:blank"></iframe><p class="savednote">If the space above stays blank, that site does not allow opening inside another page. Use "Open in a new window" for that one instead.</p></div>';
+    function feedSection(title, sec){
+      var s = '<div class="feedsec">' + title + '</div>';
+      FEED_ITEMS.forEach(function(it){
+        if(it.sec !== sec) return;
+        s += '<div class="hintcard"><div style="font-weight:800;color:var(--maroon);margin-bottom:6px">' + esc(it.headline) + '</div><p style="margin:0 0 8px">' + esc(it.summary) + '</p><p style="margin:0 0 8px;font-size:13.5px;color:var(--ink2)">' + esc(it.source) + ' &middot; ' + esc(it.date) + '</p><button type="button" class="resopen" data-openurl="' + esc(it.url) + '" data-openname="' + esc(it.headline) + '">Read the full story at ' + esc(it.source) + '</button></div>';
+      });
+      return s;
+    }
+    h += feedSection("From Fiji", "fiji");
+    h += feedSection("From the diaspora", "diaspora");
+  }
+  h += '<div class="feedsec">For children</div>';
+  h += '<p>The same news, told simply for younger learners.</p>';
+  FEED_CHILDREN.forEach(function(c){
+    h += '<div class="hintcard"><div style="font-weight:800;color:var(--maroon);margin-bottom:6px">' + esc(c.headline) + '</div><p style="margin:0 0 8px">' + esc(c.text) + '</p><p style="margin:0 0 8px">' + esc(c.talk) + '</p>';
+    if(young){
+      h += '<p style="margin:0;font-size:13.5px;color:var(--ink2)">Adapted by NAISEMA from a story by ' + esc(c.from) + '.</p>';
+    } else {
+      h += '<p style="margin:0 0 8px;font-size:13.5px;color:var(--ink2)">Adapted by NAISEMA from a story by ' + esc(c.from) + '.</p><button type="button" class="resopen" data-openurl="' + esc(c.url) + '" data-openname="' + esc(c.headline) + '">Read the original story at ' + esc(c.from) + '</button>';
+    }
+    h += '</div>';
+  });
+  h += '<div class="voiceslot">NAISEMA gathers this feed by hand, and adds new items as they come. When registration opens, the feed will update on its own. This feed carries news only — it is not a social feed, and nothing here is posted by other families.</div>';
+  body.innerHTML = h;
+  if(!young){
+    function openFeedViewer(name, url){
+      $("feedViewerTitle").textContent = name || "News story";
+      $("feedViewerOut").href = url;
+      $("feedViewerFrame").src = url;
+      var v = $("feedViewer"); v.style.display = "";
+      v.scrollIntoView({block:"nearest"});
+    }
+    $("feedViewerClose").addEventListener("click", function(){ $("feedViewer").style.display = "none"; $("feedViewerFrame").src = "about:blank"; });
+    var os = body.querySelectorAll("[data-openurl]");
+    for(var j=0;j<os.length;j++){ os[j].addEventListener("click", function(){ openFeedViewer(this.getAttribute("data-openname"), this.getAttribute("data-openurl")); }); }
+  }
 };
 /* ================= PARENT / CARER (2026-12-10) ================= */
 /* The carer's own space, reached from the age-group dropdown (the
