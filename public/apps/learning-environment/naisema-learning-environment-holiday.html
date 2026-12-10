@@ -1286,6 +1286,31 @@
   html.icons-only .mod{width:48px;height:48px;min-height:48px;min-width:0;padding:0;flex:0 0 auto}
   html.icons-only .rail .rail-title{font-size:9px;letter-spacing:.05em;text-align:center;line-height:1.5}
 
+  /* ---------- Icons only on a narrow screen: give the centre its room back ----------
+     Found by the user on her phone (2026-12-10, Plain Black): tapping
+     "Icons only" crushed the scene into a thin strip and cut the scene
+     name down to "The V…". The 60px rails were not the problem — the
+     room was gone before the grid ever saw it. On a 390px phone the
+     frame surround takes 110px of the width before the grid starts
+     (body padding 24px a side in the dark skins, console padding 16px
+     a side, grid margins 14px a side), leaving the grid just 280px;
+     the two 60px rails and gaps then left the centre only 136px.
+     Words mode never showed it because under 980px it stacks into one
+     full-width column. So, in icons-only mode on a narrow screen only,
+     the surround insets slim down (the same trick Maximise already
+     uses with its 6px body padding) and the centre takes the freed
+     width. Icons+words mode, wider screens, Maximise and Hide the
+     panels are all untouched: the grid rule keeps the same selector
+     shape as the second pass above, so the panels-hidden override
+     (more specific) still wins when the panels are hidden. */
+  @media (max-width:700px){
+    html.icons-only:not(.maximised) body{padding:8px}
+    html.icons-only:not(.maximised) .console{padding-left:8px;padding-right:8px}
+    html.icons-only:not(.maximised) .maingrid{grid-template-columns:60px minmax(0,1fr) 60px;gap:8px;margin:0 4px}
+    html.icons-only:not(.maximised) .topbar{margin-left:4px;margin-right:4px}
+    html.icons-only:not(.maximised) .bottombar{margin-left:4px;margin-right:4px}
+  }
+
   /* ---------- Pinned notes on the wall (the scene itself) ----------
      A message pinned from the Family Messages panel sits here, on the
      scene area — never over the top bar. Drag by its top strip to move
