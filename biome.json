@@ -17,7 +17,8 @@
       "!pnpm-lock.yaml",
       "!DESIGN.md",
       "!public/apps",
-      "!app/fijian-apps/pages"
+      "!app/fijian-apps/pages",
+      "!checking"
     ]
   },
   "formatter": {
