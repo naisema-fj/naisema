@@ -1786,6 +1786,7 @@ $("ageSel").addEventListener("change", function(){
   if(currentPanel === "carer"){ closePanel(); }
   if(currentPanel === "identity"){ RENDER.identity($("panelBody")); }
   if(currentPanel === "feed"){ RENDER.feed($("panelBody")); }
+  if(currentPanel === "reading"){ RENDER.reading($("panelBody")); }
 });
 $("skinSel").addEventListener("change", function(){ S.skin = this.value; save(); applyProfile(); });
 
@@ -2303,7 +2304,18 @@ RENDER.reading = function(body){
   h += '<div class="readbox"><h3>Look after them</h3>';
   for(var j=0;j<CARE_POINTS.length;j++){ h += '<p>'+esc(CARE_POINTS[j])+'</p>'; }
   h += '<p style="margin-top:8px"><b>Then take the words home:</b> talk with your family about these creatures. Ask your elders — did you ever meet one of these when you were growing up. Where were you, and what happened.</p></div>';
+  /* Suggested Reading (2026-12-11): only this learner's own age
+     group, rendered from the same SUGGESTED_READING list whose home
+     is in Resources — no second copy. The Parent / Carer mode
+     (S.carer, over the Adult group) shows the Parent / Carer list. */
+  var srAge = S.carer ? "carer" : S.age;
+  h += '<div class="readbox"><h3>Suggested reading — '+esc(srGroupLabel(srAge))+'</h3>';
+  h += '<p>Reading NAISEMA suggests for your age group. The full list, for every age group, lives in <b>Resources</b>.</p>';
+  h += suggestedReadingEntriesHTML(srAge);
+  h += '</div>';
   body.innerHTML = h;
+  var srlinks = body.querySelectorAll("[data-openurl]");
+  for(var sl=0;sl<srlinks.length;sl++){ srlinks[sl].addEventListener("click", function(){ window.location.href = this.getAttribute("data-openurl"); }); }
   var items = body.querySelectorAll("[data-read]");
   for(var k=0;k<items.length;k++){ items[k].addEventListener("click", function(){
     var r = READINGS[Number(this.getAttribute("data-read"))];
@@ -3578,6 +3590,87 @@ var MR = [];
 try{ var mrsaved = JSON.parse(localStorage.getItem(MRKEY)||"null"); if(Array.isArray(mrsaved)) MR = mrsaved; }catch(e){}
 function saveMyResources(){ try{ localStorage.setItem(MRKEY, JSON.stringify(MR)); }catch(e){} }
 var MR_KINDS = ["Digital","Book","Worksheet","Workbook","Other"];
+/* ================= SUGGESTED READING (2026-12-11) =================
+   Approved by the user 2026-12-11 ("Yes — Resources home, shown in
+   Reading by age"). ONE list, held here: the Resources panel shows
+   every age group under a "Suggested Reading" section (under
+   Grammar, above the general directory), and the Reading panel
+   shows only the learner's own age group, rendered from this same
+   array — there is no second copy of the list. These are central
+   NAISEMA suggestions: their rows carry NO remove control, and
+   families cannot take them off (families add their own reading
+   under "Our own resources" instead). Titles and draft markings
+   are exactly as in the approved draft list of 2026-12-11 — no
+   invented titles, and Asalei is never listed. Links are given
+   only where the draft gave one; the rest say where to find the
+   book in words. */
+var SR_GROUPS = [
+  {age:"2-6", label:"Ages 2–6"},
+  {age:"6-11", label:"Ages 6–11"},
+  {age:"12-18", label:"Ages 12–18"},
+  {age:"adult", label:"Adult"},
+  {age:"carer", label:"Parent / Carer — reading with a child"}
+];
+var SUGGESTED_READING = [
+  {age:"2-6", title:"Bula! My First Fijian Words — Ages 3 to 6 Course Book", by:"NAISEMA",
+   note:"A 22-page course book with 26 Fijian words, with a big picture and a short play prompt for each word. Bula and Vinaka are checked. The other 24 words are draft for Taniela to check."},
+  {age:"2-6", title:"Who Am I Connected To?", by:"NAISEMA",
+   note:"A 19-leaf kinship storybook, one big picture per page. Read together with a parent or carer. The Fijian in it is draft for Taniela to check.",
+   url:"who-am-i-connected-to.html", urlLabel:"Open the book"},
+  {age:"2-6", title:"Ask the Elders — the five Fiji books", by:"Reading Warrior",
+   note:"Bilingual stories in English and Vosa VakaViti, written by Fijian young people with their families. Each book has a QR code to hear the story read aloud by Nemai Tagicakibau, Fijian radio announcer. The five titles are Na Siwa kei Bubu — Fishing with Aji; Na Yaqona e Koro — Kava on Koro; Na Viakana Cawaki — Hungry for Cawaki; Na Tuturu ni Wainimata mai Nagigi — Tears in Nagigi; Sigatabu ni Curu Vaka Tui e Saineai — Palm Sunday in Saineai. Buy from readingwarrior.com, Oceania Heritage section, New Zealand dollars."},
+  {age:"6-11", title:"Ask the Elders — the five Fiji books", by:"Reading Warrior",
+   note:"Bilingual stories in English and Vosa VakaViti, written by Fijian young people with their families, with a QR code to hear each story read aloud by Nemai Tagicakibau, Fijian radio announcer. These suit 6–11 as well as the younger group, read together or read alone. Buy from readingwarrior.com, Oceania Heritage section, New Zealand dollars."},
+  {age:"6-11", title:"Who Am I Connected To?", by:"NAISEMA",
+   note:"A 19-leaf kinship storybook, one big picture per page — for the older end of this group too. The Fijian in it is draft for Taniela to check.",
+   url:"who-am-i-connected-to.html", urlLabel:"Open the book"},
+  {age:"6-11", title:"Na volivolitaki ena makete", by:"Tuipulotu Vugakoto, illustrated by Anare Somumu",
+   note:"Fijian-language juvenile fiction, published in Suva by RFTA / IISF, 2022. No shop link was verified, so no buy link is given here yet."},
+  {age:"6-11", title:"Te Papa — Na vosa vakaviti: Fijian Language Activity Book", by:"Museum of New Zealand Te Papa Tongarewa",
+   note:"Free PDF, ages 5–10 as stated by Te Papa. Word searches, colouring pages, stories, Fijian words, numbers and phrases. Free from the Te Papa website."},
+  {age:"6-11", title:"FijiLearn — Vosa Vakaviti course, ages 7–10", by:"FijiLearn",
+   note:"Free, four lessons: Greetings, Counting in Fijian 1–10, Everyday Words, plus a Year 8 exam practice lesson that will not suit younger children. This is a course, not a book — listed here as the one verified free interactive course for this age. Website: fijilearn.com."},
+  {age:"12-18", title:"Fijian Grammar Handbook and Workbooks, Part 2 — Workbook A, Ages 12+", by:"Made on Google",
+   note:"Word order, pronouns, tense, verb endings and possession, negation and directionals, with an answer key. Held, not ready to put in front of learners yet: the pronoun table and the tense section are layout-garbled in the PDF, and everything in it is draft for Taniela to check. Tidy the tables first."},
+  {age:"12-18", title:"Sala Ni Yalo: Path of the Shades", by:"Clarence Dass",
+   note:"A graphic novel in Vosa VakaViti, with English translation. A man's journey into the spiritual realm after death. For older readers. No shop link was verified, so no buy link is given here yet."},
+  {age:"12-18", title:"Na volivolitaki ena makete", by:"Tuipulotu Vugakoto",
+   note:"Fijian-language juvenile fiction, published in Suva by RFTA / IISF, 2022. For a confident reader in this group too. No shop link was verified, so no buy link is given here yet."},
+  {age:"adult", title:"Fijian Grammar Handbook and Workbooks, Part 3 — Workbook B, Adult Self-Study", by:"Made on Google",
+   note:"Parsing, pronoun choice in real situations, tense and aspect nuance, composition and passive voice, with an answer key. Same hold as Workbook A: the tables need tidying, and everything in it is draft for Taniela to check."},
+  {age:"adult", title:"Sala Ni Yalo: Path of the Shades", by:"Clarence Dass",
+   note:"A graphic novel in Vosa VakaViti, with English translation. A man's journey into the spiritual realm after death. No shop link was verified, so no buy link is given here yet."},
+  {age:"adult", title:"Moving Through the Streets", by:"Joseph C. Veramu, 1994",
+   note:"A novel by a Fijian writer, in English, not in Vosa VakaViti. Listed here only so it is not mistaken for a Fijian-language novel. It is English reading about Fiji, not Fijian reading."},
+  {age:"carer", title:"Ask the Elders — the five Fiji books", by:"Reading Warrior",
+   note:"Bilingual stories in English and Vosa VakaViti, written by Fijian young people with their families. The QR-code read-aloud is the point for this group: a parent who does not speak Fijian confidently does not have to read the Fijian aloud alone — each book has a QR code to hear the story read aloud by Nemai Tagicakibau, Fijian radio announcer. Buy from readingwarrior.com, Oceania Heritage section, New Zealand dollars."},
+  {age:"carer", title:"Who Am I Connected To?", by:"NAISEMA",
+   note:"A 19-leaf kinship storybook, one big picture per page, to read together. The Fijian in it is draft for Taniela to check.",
+   url:"who-am-i-connected-to.html", urlLabel:"Open the book"},
+  {age:"carer", title:"Bula! My First Fijian Words — Ages 3 to 6 Course Book", by:"NAISEMA",
+   note:"A 22-page course book with 26 Fijian words, a big picture and a short play prompt for each word. The note for parents and carers is on page 2 of the book. Bula and Vinaka are checked. The other 24 words are draft for Taniela to check."},
+  {age:"carer", title:"Te Papa — Na vosa vakaviti: Fijian Language Activity Book", by:"Museum of New Zealand Te Papa Tongarewa",
+   note:"Free PDF, ages 5–10. Word searches, colouring pages, stories, Fijian words, numbers and phrases. Free from the Te Papa website."}
+];
+function srGroupLabel(age){
+  for(var i=0;i<SR_GROUPS.length;i++){ if(SR_GROUPS[i].age === age) return SR_GROUPS[i].label; }
+  return age;
+}
+function suggestedReadingEntriesHTML(age){
+  var hh = "";
+  SUGGESTED_READING.forEach(function(r){
+    if(r.age !== age) return;
+    var inner = '<div class="dn">' + esc(r.title) + '</div>'
+      + '<div class="dd">' + esc(r.note) + '</div>'
+      + (r.by ? '<div class="dc">' + esc(r.by) + '</div>' : '');
+    if(r.url){
+      hh += '<button type="button" class="dirrow" data-openurl="' + esc(r.url) + '" data-openname="' + esc(r.title) + '">' + inner + '<span class="dirgo">' + esc(r.urlLabel || "Open here, inside") + '</span></button>';
+    } else {
+      hh += '<div class="dirrow" style="cursor:default">' + inner + '</div>';
+    }
+  });
+  return hh;
+}
 /* ================= RESOURCES + RESOURCE LOG — one panel, two tabs (2026-12-11) =================
    Resources holds the stored material: the grammar reference home,
    the family's own added resources, and the directory of resources
@@ -3612,6 +3705,15 @@ RENDER.resources = function(body){
      (data-openurl, opens in the inside viewer) with NO remove control —
      central resources are NAISEMA's and families cannot take them off. */
   h += '<button type="button" class="dirrow" id="grammarFbLink" data-openurl="https://www.facebook.com/vosavakaviti" data-openname="Fijian Grammar — Taniela Seruvatu"><div class="dn">Fijian Grammar — Taniela Seruvatu</div><div class="dd">Taniela\'s Fijian grammar page on Facebook.</div><span class="dirgo">Open here, inside</span></button>';
+  /* Suggested Reading (2026-12-11): its home is here in Resources,
+     under Grammar and above the general directory, grouped by the
+     existing age groups. Central NAISEMA suggestions — the rows are
+     rendered from SUGGESTED_READING and carry no remove control. */
+  h += '<h3 class="ressec">Suggested Reading</h3>';
+  h += '<p>Reading NAISEMA suggests, grouped by age. In <b>Reading</b>, you see the list for your own age group.</p>';
+  h += '<div id="sugReadBox">';
+  SR_GROUPS.forEach(function(g){ h += '<h4 class="dircat">' + esc(g.label) + '</h4>' + suggestedReadingEntriesHTML(g.age); });
+  h += '</div>';
   h += '<h3 class="ressec">Our own resources</h3>';
   h += '<p>Resources of your own, added by your family — digital things, books, worksheets, workbooks, whatever you are learning from.</p>';
   h += '<div class="formrow"><input type="text" class="txtin grow" id="myResTitle" placeholder="Title of the resource"><select class="txtin grow" id="myResKind" aria-label="What kind of resource is it?">';
@@ -3660,6 +3762,8 @@ RENDER.resources = function(body){
   for(var k=0;k<db.length;k++){ db[k].addEventListener("click", function(){ openViewer(this.getAttribute("data-openname"), this.getAttribute("data-openurl")); }); }
   var fg = $("grammarFbLink");
   if(fg){ fg.addEventListener("click", function(){ openViewer(this.getAttribute("data-openname"), this.getAttribute("data-openurl")); }); }
+  var srb = body.querySelectorAll("#sugReadBox [data-openurl]");
+  for(var sri=0;sri<srb.length;sri++){ srb[sri].addEventListener("click", function(){ openViewer(this.getAttribute("data-openname"), this.getAttribute("data-openurl")); }); }
   function showResTab(which){
     var res = (which === "res");
     $("resPaneRes").style.display = res ? "" : "none";
@@ -4480,6 +4584,13 @@ RENDER.carer = function(body){
   h += '<div class="navrow" style="justify-content:flex-start;margin:0 0 4px"><a class="toolbtn" href="who-am-i-connected-to.html" style="text-decoration:none;display:inline-block">The kinship book</a><button type="button" class="toolbtn alt" data-readtogether="reading">Reading stories</button><button type="button" class="toolbtn alt" data-readtogether="words">Word cards</button></div>';
   h += '<p class="savednote">These open in your child\'s age group, and the dropdown at the top changes with you. Choose Parent / Carer in the dropdown when you want to come back here.</p>';
 
+  /* Suggested Reading — the Parent / Carer list (2026-12-11),
+     rendered from the same SUGGESTED_READING list as Resources and
+     Reading; this is the Parent / Carer view of it. */
+  h += '<h3 style="color:var(--maroon);margin:18px 0 6px">Suggested reading — Parent / Carer</h3>';
+  h += '<p>Reading to share with your child, from the Suggested Reading list in Resources.</p>';
+  h += '<div id="carerSugRead">' + suggestedReadingEntriesHTML("carer") + '</div>';
+
   h += '<h3 style="color:var(--maroon);margin:18px 0 6px">Questions?</h3>';
   h += '<p>Questions, feedback, IT help and the rest — write to NAISEMA from here.</p>';
   h += '<div class="navrow" style="justify-content:flex-start;margin:0"><button type="button" class="toolbtn" data-openpanel="contact">Contact NAISEMA</button></div>';
@@ -4487,6 +4598,8 @@ RENDER.carer = function(body){
   body.innerHTML = h;
   var bs = body.querySelectorAll("[data-openpanel]");
   for(var i=0;i<bs.length;i++){ bs[i].addEventListener("click", function(){ openPanel(this.getAttribute("data-openpanel")); }); }
+  var csr = body.querySelectorAll("#carerSugRead [data-openurl]");
+  for(var ci=0;ci<csr.length;ci++){ csr[ci].addEventListener("click", function(){ window.location.href = this.getAttribute("data-openurl"); }); }
   var rts = body.querySelectorAll("[data-readtogether]");
   for(var j=0;j<rts.length;j++){ rts[j].addEventListener("click", function(){
     /* Read together: step into the child's view of the material, in the
