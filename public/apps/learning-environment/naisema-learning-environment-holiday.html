@@ -2332,7 +2332,7 @@ function resetOrder(){ wordState.order = currentSet().words.map(function(_,i){re
    Vakaviti glossary) — Taniela Seruvatu's terms, the authority
    for NAISEMA's grammar references. Stored pos values are internal keys ("Noun", "Verb",
    "Adjective", "Kilavu", "Number", "Nauni Sosomi", "Taukeni",
-   "Ikurau", "Greeting"); MW_POS_LABEL / MW_POS_SHORT give the
+   "Ikurau", "Conjunction", "Greeting"); MW_POS_LABEL / MW_POS_SHORT give the
    Tuvavosa display names, so words saved before the terms arrived
    keep working unchanged. Up to 40 new words a week. Everything is
    stored on this device only, under its own key. ---- */
@@ -2342,11 +2342,11 @@ try{ var mwsaved = JSON.parse(localStorage.getItem(MWKEY)||"null");
   if(mwsaved && Array.isArray(mwsaved.words)){ MW = {words:mwsaved.words, sentences:(mwsaved.sentences||[]), tests:(mwsaved.tests||[])}; }
 }catch(e){}
 function saveMyWords(){ try{ localStorage.setItem(MWKEY, JSON.stringify(MW)); }catch(e){} }
-var MW_POS = ["Noun","Verb","Adjective","Kilavu","Number","Nauni Sosomi","Taukeni","Ikurau","Greeting"];
-var MW_POS_ALL = ["Noun","Verb","Adjective","Kilavu","Number","Nauni Sosomi","Taukeni","Ikurau","Greeting","Not sure yet"];
+var MW_POS = ["Noun","Verb","Adjective","Kilavu","Number","Nauni Sosomi","Taukeni","Ikurau","Conjunction","Greeting"];
+var MW_POS_ALL = ["Noun","Verb","Adjective","Kilavu","Number","Nauni Sosomi","Taukeni","Ikurau","Conjunction","Greeting","Not sure yet"];
 /* Tuvavosa display names for the internal pos keys (Taniela Seruvatu's terms — the authority). */
-var MW_POS_LABEL = {"Noun":"Nauni — noun","Verb":"Vu — verb","Adjective":"Kilanauni — describes a noun","Kilavu":"Kilavu — describes an action","Number":"Wiliwili — number or quantity","Nauni Sosomi":"Nauni Sosomi — pronoun","Taukeni":"Taukeni — possessive","Ikurau":"Ikurau — interjection","Greeting":"Greeting","Not sure yet":"Not sure yet"};
-var MW_POS_SHORT = {"Noun":"Nauni (noun)","Verb":"Vu (verb)","Adjective":"Kilanauni (describes a noun)","Kilavu":"Kilavu (describes an action)","Number":"Wiliwili (number or quantity)","Nauni Sosomi":"Nauni Sosomi (pronoun)","Taukeni":"Taukeni (possessive)","Ikurau":"Ikurau (interjection)","Greeting":"Greeting","Not sure yet":"Not sure yet"};
+var MW_POS_LABEL = {"Noun":"Nauni — noun","Verb":"Vu — verb","Adjective":"Kilanauni — describes a noun","Kilavu":"Kilavu — describes an action","Number":"Wiliwili — number or quantity","Nauni Sosomi":"Nauni Sosomi — pronoun","Taukeni":"Taukeni — possessive","Ikurau":"Ikurau — interjection","Conjunction":"Isema — joining word (conjunction)","Greeting":"Greeting","Not sure yet":"Not sure yet"};
+var MW_POS_SHORT = {"Noun":"Nauni (noun)","Verb":"Vu (verb)","Adjective":"Kilanauni (describes a noun)","Kilavu":"Kilavu (describes an action)","Number":"Wiliwili (number or quantity)","Nauni Sosomi":"Nauni Sosomi (pronoun)","Taukeni":"Taukeni (possessive)","Ikurau":"Ikurau (interjection)","Conjunction":"Isema (conjunction)","Greeting":"Greeting","Not sure yet":"Not sure yet"};
 function mwPosLabel(k){ return MW_POS_LABEL[k] || k; }
 function mwPosShort(k){ return MW_POS_SHORT[k] || k; }
 var MW_THEMES = ["Greetings","Sea Life Words","Days of the Week","The Village Walk","Body Words","Counting","Colours","Household Objects","Verbs","Adjectives"];
@@ -2365,7 +2365,7 @@ function mwWeekCount(){ var w = mwThisWeek(); var n = 0; MW.words.forEach(functi
 function mwToday(){ return new Date().toLocaleDateString("en-AU",{weekday:"long", day:"numeric", month:"long", year:"numeric"}); }
 function mwNorm(t){ return (t||"").toLowerCase().replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim(); }
 function mwSentenceUses(norm){ var n = 0; MW.sentences.forEach(function(x){ if(x.norm === norm) n++; }); return n; }
-var mwState = {pending:null, msg:"", tab:"All", mode:"practice", card:0, flipped:false, tally:{right:0, wrong:0}, test:null};
+var mwState = {pending:null, msg:"", tab:"All", mode:"practice", card:0, flipped:false, tally:{right:0, wrong:0}, test:null, editing:null, editPos:null, editDraft:null, confirmDel:null};
 function mwGroupWords(tab){
   if(tab === "All") return MW.words.slice();
   return MW.words.filter(function(w){ return (w.pos||[]).indexOf(tab) !== -1; });
@@ -2395,7 +2395,13 @@ function drawMyWords(body){
     h += '<div class="formrow"><button type="button" class="toolbtn" id="mwAdd">Add this word</button></div>';
   }
   if(mwState.msg){ h += '<p class="savednote" id="mwMsg">' + esc(mwState.msg) + '</p>'; }
-  /* words, grouped under their headings */
+  /* words, grouped under their theme headings only (her direction,
+     2026-12-11): the list never groups by part of speech and has no
+     "Not sure yet" section — a word whose part of speech is unknown
+     sits under its theme heading like every other word, with its
+     part of speech (or "Not sure yet") shown on its own card, and a
+     word in two groups appears once, under its theme. Part-of-speech
+     grouping lives in the flashcard tabs and the test, not the list. */
   var themes = MW_THEMES.slice();
   MW.words.forEach(function(w){ if(themes.indexOf(w.theme) === -1) themes.push(w.theme); });
   themes.forEach(function(t){
@@ -2404,10 +2410,30 @@ function drawMyWords(body){
     h += '<h4 class="dircat">' + esc(t) + '</h4>';
     ws.forEach(function(w){
       var i = MW.words.indexOf(w);
+      if(mwState.editing === i){
+        var d = mwState.editDraft || {fj:w.fj, en:w.en, theme:w.theme, sentence:(w.sentence||"")};
+        h += '<div class="resrow"><div class="g" style="flex:1">'
+          + '<div class="formrow"><input type="text" class="txtin grow" id="mwEditFj" placeholder="Fijian word" value="' + esc(d.fj) + '"><input type="text" class="txtin grow" id="mwEditEn" placeholder="What it means (English)" value="' + esc(d.en) + '"></div>'
+          + '<p class="mwtestq">What part of speech is this?</p><div class="chips">';
+        MW_POS.forEach(function(pp){ h += '<button type="button" class="chip' + (mwState.editPos === pp ? ' active' : '') + '" data-mweditpos="' + pp + '">' + esc(mwPosLabel(pp)) + '</button>'; });
+        h += '<button type="button" class="chip' + (mwState.editPos === "dontknow" ? ' active' : '') + '" data-mweditpos="dontknow">I don\'t know</button></div>'
+          + '<div class="formrow"><label style="font-weight:700">Under which heading?</label><select class="txtin grow" id="mwEditTheme">';
+        var eth = MW_THEMES.slice(); if(eth.indexOf(d.theme) === -1) eth.push(d.theme);
+        eth.forEach(function(t){ h += '<option value="' + t + '"' + (t === d.theme ? ' selected' : '') + '>' + t + '</option>'; });
+        h += '</select></div>'
+          + '<div class="formrow"><input type="text" class="txtin grow" id="mwEditSentence" placeholder="My sentence with this word" value="' + esc(d.sentence) + '"></div>'
+          + '<div class="formrow"><button type="button" class="toolbtn" id="mwEditSave">Save changes</button><button type="button" class="smallbtn" id="mwEditCancel">Cancel</button></div>'
+          + '</div></div>';
+        return;
+      }
       h += '<div class="resrow"><div class="g" style="flex:1"><span style="font-weight:800;font-size:16px;color:var(--maroon)">' + esc(w.fj) + '</span> <span style="font-weight:600">' + esc(w.en) + '</span><br><span style="font-size:13px;color:var(--ink2)">' + esc((w.pos||[]).map(mwPosLabel).join(" / ")) + '</span>'
         + (w.sentence ? '<br><span style="font-size:14px">“' + esc(w.sentence) + '”</span>' : '')
         + '<div class="formrow" style="margin-top:8px"><input type="text" class="txtin grow" data-mwinput="' + i + '" placeholder="My sentence with this word" value="' + (w.sentence ? esc(w.sentence) : '') + '"><button type="button" class="smallbtn" data-mwsave="' + i + '">Save my sentence</button></div>'
-        + '</div><button type="button" class="smallbtn" data-mwdel="' + i + '">Remove</button></div>';
+        + '</div><div style="display:flex;flex-direction:column;gap:6px;align-items:stretch"><button type="button" class="smallbtn" data-mwedit="' + i + '">Edit</button>'
+        + (mwState.confirmDel === i
+            ? '<button type="button" class="smallbtn" data-mwdelconfirm="' + i + '">Yes, take it out</button><button type="button" class="smallbtn" data-mwdelcancel="1">Keep it</button>'
+            : '<button type="button" class="smallbtn" data-mwdelask="' + i + '">Remove</button>')
+        + '</div></div>';
     });
   });
   if(!MW.words.length){ h += '<p class="savednote">No words yet. Add the first word you have learned.</p>'; }
@@ -2434,8 +2460,22 @@ function drawMyWords(body){
   for(var b=0;b<posBtns.length;b++){ posBtns[b].addEventListener("click", function(){ mwAnswerPos(this.getAttribute("data-mwpos"), body); }); }
   var sv = box.querySelectorAll("[data-mwsave]");
   for(var s2=0;s2<sv.length;s2++){ sv[s2].addEventListener("click", function(){ mwSaveSentence(Number(this.getAttribute("data-mwsave")), body); }); }
-  var dl = box.querySelectorAll("[data-mwdel]");
-  for(var d2=0;d2<dl.length;d2++){ dl[d2].addEventListener("click", function(){ MW.words.splice(Number(this.getAttribute("data-mwdel")),1); saveMyWords(); mwState.msg = "Word taken out of your list."; drawMyWords(body); }); }
+  var eb = box.querySelectorAll("[data-mwedit]");
+  for(var e2=0;e2<eb.length;e2++){ eb[e2].addEventListener("click", function(){ mwStartEdit(Number(this.getAttribute("data-mwedit")), body); }); }
+  var ep = box.querySelectorAll("[data-mweditpos]");
+  for(var p2=0;p2<ep.length;p2++){ ep[p2].addEventListener("click", function(){
+    mwState.editPos = this.getAttribute("data-mweditpos");
+    for(var q2=0;q2<ep.length;q2++){ ep[q2].classList.remove("active"); }
+    this.classList.add("active");
+  }); }
+  if($("mwEditSave")){ $("mwEditSave").addEventListener("click", function(){ mwSaveEdit(mwState.editing, body); }); }
+  if($("mwEditCancel")){ $("mwEditCancel").addEventListener("click", function(){ mwState.editing = null; mwState.editPos = null; mwState.editDraft = null; mwState.msg = ""; drawMyWords(body); }); }
+  var da = box.querySelectorAll("[data-mwdelask]");
+  for(var d2=0;d2<da.length;d2++){ da[d2].addEventListener("click", function(){ mwState.confirmDel = Number(this.getAttribute("data-mwdelask")); mwState.editing = null; mwState.editPos = null; mwState.editDraft = null; drawMyWords(body); }); }
+  var dc = box.querySelectorAll("[data-mwdelconfirm]");
+  for(var d3=0;d3<dc.length;d3++){ dc[d3].addEventListener("click", function(){ mwRemoveWord(Number(this.getAttribute("data-mwdelconfirm")), body); }); }
+  var dk = box.querySelectorAll("[data-mwdelcancel]");
+  for(var d4=0;d4<dk.length;d4++){ dk[d4].addEventListener("click", function(){ mwState.confirmDel = null; drawMyWords(body); }); }
   var md = box.querySelectorAll("[data-mwmode]");
   for(var m2=0;m2<md.length;m2++){ md[m2].addEventListener("click", function(){ mwState.mode = this.getAttribute("data-mwmode"); mwState.flipped = false; drawMyWords(body); }); }
   var tb = box.querySelectorAll("[data-mwtab]");
@@ -2474,6 +2514,69 @@ function mwSaveSentence(i, body){
   MW.sentences.push({text:text, norm:norm, when:mwDateStr(new Date())});
   saveMyWords();
   mwState.msg = "Sentence saved.";
+  drawMyWords(body);
+}
+/* Editing (2026-12-11): everything he puts in can be changed. The Edit
+   form re-asks the part of speech under the same rules as adding, so a
+   word waiting in "Not sure yet" can be moved into its proper group
+   once he learns what it is; the meaning and the word itself can be
+   corrected too. Editing never counts toward the 40-a-week cap and
+   never changes the date the word was added. Removing asks first,
+   then takes the word and its card sentence out together. */
+function mwStartEdit(i, body){
+  var w = MW.words[i]; if(!w) return;
+  mwState.editing = i; mwState.confirmDel = null; mwState.msg = "";
+  mwState.editDraft = {fj:w.fj, en:w.en, theme:w.theme, sentence:(w.sentence||"")};
+  var pos = w.pos || [];
+  if(!pos.length || (pos.length === 1 && pos[0] === "Not sure yet")) mwState.editPos = "dontknow";
+  else mwState.editPos = pos[pos.length-1];
+  drawMyWords(body);
+}
+function mwSaveEdit(i, body){
+  var w = (i == null) ? null : MW.words[i]; if(!w) return;
+  var fj = $("mwEditFj") ? $("mwEditFj").value.trim() : w.fj;
+  var en = $("mwEditEn") ? $("mwEditEn").value.trim() : w.en;
+  var theme = $("mwEditTheme") ? $("mwEditTheme").value : w.theme;
+  var sent = $("mwEditSentence") ? $("mwEditSentence").value.trim() : (w.sentence||"");
+  mwState.editDraft = {fj:fj, en:en, theme:theme, sentence:sent};
+  if(!fj || !en){ mwState.msg = "Put in the Fijian word and what it means."; drawMyWords(body); return; }
+  if(sent && sent !== (w.sentence||"") && mwSentenceUses(mwNorm(sent)) >= 5){
+    mwState.msg = "That sentence has had its five uses — try a different one."; drawMyWords(body); return;
+  }
+  var kn = mwKnown(fj);
+  var pick = mwState.editPos, pos, msg;
+  if(pick === "dontknow" || !pick){
+    if(kn){ pos = [kn.pos]; msg = "No trouble — the word list has it: " + fj + " is " + mwPosShort(kn.pos) + "."; }
+    else { pos = ["Not sure yet"]; msg = "No trouble — " + fj + " waits in Not sure yet, until it can be checked."; }
+  } else if(kn && pick !== kn.pos){
+    pos = [kn.pos, pick];
+    msg = "Good thinking. In NAISEMA's word cards, " + fj + " is " + mwPosShort(kn.pos) + " — and it can work as " + mwPosShort(pick) + " too, so it sits in both groups.";
+  } else {
+    pos = [pick];
+    msg = kn ? ("That's right — " + fj + " is " + mwPosShort(pick) + ".") : ("Saved — " + fj + " is in your " + mwPosShort(pick) + " group.");
+  }
+  w.fj = fj; w.en = en; w.theme = theme; w.pos = pos;
+  if(sent !== (w.sentence||"")){
+    w.sentence = sent;
+    if(sent) MW.sentences.push({text:sent, norm:mwNorm(sent), when:mwDateStr(new Date())});
+  }
+  saveMyWords();
+  mwState.editing = null; mwState.editPos = null; mwState.editDraft = null;
+  mwState.msg = msg;
+  drawMyWords(body);
+}
+function mwRemoveWord(i, body){
+  var w = MW.words[i]; if(!w) return;
+  if(w.sentence){
+    var nrm = mwNorm(w.sentence);
+    for(var k=MW.sentences.length-1;k>=0;k--){
+      if(MW.sentences[k].norm === nrm && MW.sentences[k].text === w.sentence){ MW.sentences.splice(k,1); break; }
+    }
+  }
+  MW.words.splice(i,1);
+  saveMyWords();
+  mwState.confirmDel = null; mwState.editing = null; mwState.editPos = null; mwState.editDraft = null;
+  mwState.msg = "Word taken out of your list.";
   drawMyWords(body);
 }
 function drawMwCards(body){
@@ -3499,6 +3602,11 @@ RENDER.resources = function(body){
   h += '<p>A sentence built from interacting phrases.</p>';
   h += '<p>Example: <b>E lako mai o Mere.</b> = Mere comes toward the speaker. Matavu: E = Durusau, lako = Vu, mai = Durumuri. Matanauni: o = Mata, Mere = Nauni.</p>';
   h += '<p class="savednote">English categories are only approximations. A descriptive root such as totoka can function as the core of a matavu. Durugauna is not a simple past / present / future translation chart.</p>';
+  /* Taniela's Fijian Grammar Facebook page, added 2026-12-11 as a central
+     NAISEMA resource in this Grammar section: a built-in directory-style row
+     (data-openurl, opens in the inside viewer) with NO remove control —
+     central resources are NAISEMA's and families cannot take them off. */
+  h += '<button type="button" class="dirrow" id="grammarFbLink" data-openurl="https://www.facebook.com/vosavakaviti" data-openname="Fijian Grammar — Taniela Seruvatu"><div class="dn">Fijian Grammar — Taniela Seruvatu</div><div class="dd">Taniela\'s Fijian grammar page on Facebook.</div><span class="dirgo">Open here, inside</span></button>';
   h += '<h3 class="ressec">Our own resources</h3>';
   h += '<p>Resources of your own, added by your family — digital things, books, worksheets, workbooks, whatever you are learning from.</p>';
   h += '<div class="formrow"><input type="text" class="txtin grow" id="myResTitle" placeholder="Title of the resource"><select class="txtin grow" id="myResKind" aria-label="What kind of resource is it?">';
@@ -3545,6 +3653,8 @@ RENDER.resources = function(body){
   $("resViewerClose").addEventListener("click", function(){ $("resViewer").style.display = "none"; $("resViewerFrame").src = "about:blank"; });
   var db = body.querySelectorAll(".dirbox [data-openurl]");
   for(var k=0;k<db.length;k++){ db[k].addEventListener("click", function(){ openViewer(this.getAttribute("data-openname"), this.getAttribute("data-openurl")); }); }
+  var fg = $("grammarFbLink");
+  if(fg){ fg.addEventListener("click", function(){ openViewer(this.getAttribute("data-openname"), this.getAttribute("data-openurl")); }); }
   function showResTab(which){
     var res = (which === "res");
     $("resPaneRes").style.display = res ? "" : "none";
