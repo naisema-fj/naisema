@@ -1650,6 +1650,16 @@ var S = {name:"", age:"6-11", skin:"steel", scene:"yard", max:false, icons:false
   resources:[], goals:[], messages:[], counts:{}, signer:"", grid:{}, mapping:{}, identity:{}, familytree:{}, tutor:null, tutoringFile:[], ytSongs:[], quickNotes:[], notePad:"", notePadInk:"", journalAudio:[], scrap26:{text:"", img:"", audio:[]}, scrap611:{text:"", img:"", audio:[]}};
 try{ var saved = JSON.parse(localStorage.getItem(KEY)||"null"); if(saved){ for(var k in S){ if(saved[k]!==undefined) S[k]=saved[k]; } } }catch(e){}
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+/* ---- Phone default (2026-12-11, user direction): on a phone-width
+   screen — the same max-width:700px breakpoint the phone layout CSS
+   uses — the environment OPENS in Icons only mode, because the
+   word-labelled button rails take up the whole screen on a phone.
+   This applies only when there is no saved state on this device at
+   all: any saved state is respected exactly as before, including a
+   saved "Icons + words" choice (icons:false), and the Icons only
+   button still switches either way and saves the choice like
+   everything else. Wide screens are unchanged. ---- */
+if(!saved && window.matchMedia && window.matchMedia("(max-width:700px)").matches){ S.icons = true; }
 /* ---- Parent / Carer (2026-12-10): a MODE layered on the Adult group,
    chosen from the age-group dropdown ("Parent / Carer", under Adult) —
    never a fifth age group. S.age always stays a real group and is
