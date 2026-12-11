@@ -442,6 +442,15 @@
   /* digital resources directory */
   .dirbox{margin-top:24px;border-top:2px solid #e2d7ba;padding-top:16px}
   .dirbox>h3{color:var(--maroon);margin-bottom:6px;font-size:19px}
+  .mwbox{margin-top:26px;border-top:2px solid #e2d7ba;padding-top:16px}
+  .mwbox>h3{color:var(--maroon);margin-bottom:6px;font-size:19px}
+  .mwq{background:#fffef9;border:1.5px solid #e2d7ba;border-radius:12px;padding:14px 16px;margin:12px 0}
+  .mwq .mwbig{font-size:21px;font-weight:900;color:var(--maroon)}
+  .mwtestq{font-size:17.5px;font-weight:800;color:var(--ink);margin:10px 0}
+  .restabs{display:flex;gap:8px;margin-bottom:16px}
+  .restab{flex:1;font:inherit;font-weight:800;font-size:15.5px;padding:11px 10px;border-radius:11px;border:1.5px solid #e2d7ba;background:#fffef9;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:rgba(20,82,74,.18)}
+  .restab.active{background:var(--teal);border-color:var(--teal);color:#fff}
+  .ressec{color:var(--maroon);margin:20px 0 6px;font-size:19px}
   .dircat{color:var(--maroon);margin:18px 0 8px;font-size:16.5px}
   .dirrow{display:block;width:100%;text-align:left;font:inherit;border:1.5px solid #e2d7ba;background:#fffef9;border-radius:11px;padding:11px 14px;margin-bottom:9px;text-decoration:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:rgba(20,82,74,.18)}
   .dirrow:hover{border-color:var(--teal)}
@@ -1523,10 +1532,10 @@
     <div class="rail" id="railRight">
       <div class="rail-title">My Space</div>
       <button class="mod" data-panel="journal" type="button"><span class="t">My Journal</span><span class="s">Write and draw on one page.</span></button>
+      <button class="mod" data-panel="resources" type="button"><span class="t">Resource Log</span><span class="s">My learning things, from anywhere.<span class="badge" id="resBadge" style="display:none"></span></span></button>
       <button class="mod" data-panel="identity" type="button"><span class="t">Where I'm From</span><span class="s">About me — my family and my village.</span></button>
       <button class="mod" data-panel="wall" type="button"><span class="t">Family Messages</span><span class="s">Notes on my wall.<span class="badge" id="wallBadge" style="display:none"></span></span></button>
       <button class="mod" data-panel="tutors" type="button"><span class="t">Tutors</span><span class="s">Our family's conversation partner, and NAISEMA's verified tutors.</span></button>
-      <button class="mod" data-panel="resources" type="button"><span class="t">Resource Log</span><span class="s">My learning things, from anywhere.<span class="badge" id="resBadge" style="display:none"></span></span></button>
       <button class="mod" data-panel="goals" type="button"><span class="t">Learning Goals</span><span class="s">What I am working towards.<span class="badge" id="goalBadge" style="display:none"></span></span></button>
       <button class="mod" data-panel="hints" type="button"><span class="t">Hints and Tips</span><span class="s">Ways to make words stick.</span></button>
       <button class="mod" id="notesBtn" type="button" title="Notes" aria-label="Notes"><span class="modicon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h5M9 16h3"/></svg></span><span class="t">Notes</span><span class="s">A quick place to write things down.</span></button>
@@ -2309,14 +2318,286 @@ RENDER.reading = function(body){
 var wordState = {set:0, idx:0, flipped:false, order:[]};
 function currentSet(){ return WORD_SETS[wordState.set]; }
 function resetOrder(){ wordState.order = currentSet().words.map(function(_,i){return i;}); wordState.idx = 0; wordState.flipped = false; }
+/* ---- My Word List (2026-12-11): the learner's own vocabulary list,
+   inside the Word Cards panel, beside the seven sets. Words are added
+   line by line; as each word goes in, the list asks "What part of
+   speech is this?" — the asking is part of the learning, not
+   spoon-feeding. Words NAISEMA already has (the seven sets) carry
+   their part of speech with them, from the set they sit in; if his
+   pick differs, the word sits in BOTH groups and the list says so
+   gently. If he doesn't know, the list assigns the group itself when
+   it knows the word; a word nobody knows waits in "Not sure yet".
+   The word classes use the Tuvavosa terms (from Natasha's Tuvavosa
+   visual; sources Tuvavosa Wase 3 and 4 and Na Lololo ni Vosa
+   Vakaviti glossary) — Taniela Seruvatu's terms, the authority
+   for NAISEMA's grammar references. Stored pos values are internal keys ("Noun", "Verb",
+   "Adjective", "Kilavu", "Number", "Nauni Sosomi", "Taukeni",
+   "Ikurau", "Greeting"); MW_POS_LABEL / MW_POS_SHORT give the
+   Tuvavosa display names, so words saved before the terms arrived
+   keep working unchanged. Up to 40 new words a week. Everything is
+   stored on this device only, under its own key. ---- */
+var MWKEY = "naisema-mywords-v1";
+var MW = {words:[], sentences:[], tests:[]};
+try{ var mwsaved = JSON.parse(localStorage.getItem(MWKEY)||"null");
+  if(mwsaved && Array.isArray(mwsaved.words)){ MW = {words:mwsaved.words, sentences:(mwsaved.sentences||[]), tests:(mwsaved.tests||[])}; }
+}catch(e){}
+function saveMyWords(){ try{ localStorage.setItem(MWKEY, JSON.stringify(MW)); }catch(e){} }
+var MW_POS = ["Noun","Verb","Adjective","Kilavu","Number","Nauni Sosomi","Taukeni","Ikurau","Greeting"];
+var MW_POS_ALL = ["Noun","Verb","Adjective","Kilavu","Number","Nauni Sosomi","Taukeni","Ikurau","Greeting","Not sure yet"];
+/* Tuvavosa display names for the internal pos keys (Taniela Seruvatu's terms — the authority). */
+var MW_POS_LABEL = {"Noun":"Nauni — noun","Verb":"Vu — verb","Adjective":"Kilanauni — describes a noun","Kilavu":"Kilavu — describes an action","Number":"Wiliwili — number or quantity","Nauni Sosomi":"Nauni Sosomi — pronoun","Taukeni":"Taukeni — possessive","Ikurau":"Ikurau — interjection","Greeting":"Greeting","Not sure yet":"Not sure yet"};
+var MW_POS_SHORT = {"Noun":"Nauni (noun)","Verb":"Vu (verb)","Adjective":"Kilanauni (describes a noun)","Kilavu":"Kilavu (describes an action)","Number":"Wiliwili (number or quantity)","Nauni Sosomi":"Nauni Sosomi (pronoun)","Taukeni":"Taukeni (possessive)","Ikurau":"Ikurau (interjection)","Greeting":"Greeting","Not sure yet":"Not sure yet"};
+function mwPosLabel(k){ return MW_POS_LABEL[k] || k; }
+function mwPosShort(k){ return MW_POS_SHORT[k] || k; }
+var MW_THEMES = ["Greetings","Sea Life Words","Days of the Week","The Village Walk","Body Words","Counting","Colours","Household Objects","Verbs","Adjectives"];
+var MW_SET_POS = {greet:"Greeting", sea:"Noun", days:"Noun", walk:"Noun", body:"Noun", count:"Number", colour:"Adjective"};
+var MW_ART = {}; /* No per-word artwork exists in this file to reuse, so the English side of a card shows the English word large, with no picture. */
+function mwKnown(fj){
+  var f = (fj||"").trim().toLowerCase(); if(!f) return null;
+  for(var i=0;i<WORD_SETS.length;i++){ var set = WORD_SETS[i];
+    for(var j=0;j<set.words.length;j++){ if(set.words[j][0].toLowerCase() === f) return {pos:(MW_SET_POS[set.id]||"Noun"), theme:set.name, en:set.words[j][1]}; }
+  }
+  return null;
+}
+function mwDateStr(d){ return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
+function mwThisWeek(){ var x = new Date(); var day = (x.getDay()+6)%7; x.setDate(x.getDate()-day); return mwDateStr(x); }
+function mwWeekCount(){ var w = mwThisWeek(); var n = 0; MW.words.forEach(function(x){ if(x.week === w) n++; }); return n; }
+function mwToday(){ return new Date().toLocaleDateString("en-AU",{weekday:"long", day:"numeric", month:"long", year:"numeric"}); }
+function mwNorm(t){ return (t||"").toLowerCase().replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim(); }
+function mwSentenceUses(norm){ var n = 0; MW.sentences.forEach(function(x){ if(x.norm === norm) n++; }); return n; }
+var mwState = {pending:null, msg:"", tab:"All", mode:"practice", card:0, flipped:false, tally:{right:0, wrong:0}, test:null};
+function mwGroupWords(tab){
+  if(tab === "All") return MW.words.slice();
+  return MW.words.filter(function(w){ return (w.pos||[]).indexOf(tab) !== -1; });
+}
+function drawMyWords(body){
+  var box = $("myWords"); if(!box) return;
+  var wk = mwWeekCount();
+  var h = '<div class="mwbox"><h3>My Word List</h3>';
+  h += '<p>Your own words, added by you as you learn them — up to 40 new words a week. The list asks you about each word as it goes in, so the grammar grows with the words.</p>';
+  h += '<p class="savednote">' + esc(mwToday()) + ' · Words this week: ' + wk + ' of 40 · Words in your list: ' + MW.words.length + '. Your word list is kept on this device for now.</p>';
+  h += '<p class="savednote">The grammar terms are from Tuvavosa — Taniela Seruvatu, Chief Language Advisor.</p>';
+  if(mwState.pending){
+    var p = mwState.pending, kn = mwKnown(p.fj);
+    h += '<div class="mwq"><div class="mwbig">' + esc(p.fj) + '</div><p style="margin:4px 0">' + esc(p.en) + '</p>';
+    h += '<p class="mwtestq">What part of speech is this?</p><div class="chips">';
+    MW_POS.forEach(function(pp){ h += '<button type="button" class="chip" data-mwpos="' + pp + '">' + esc(mwPosLabel(pp)) + '</button>'; });
+    h += '<button type="button" class="chip" data-mwpos="dontknow">I don\'t know</button></div>';
+    h += '<div class="formrow"><label style="font-weight:700">Under which heading?</label><select class="txtin grow" id="mwTheme">';
+    MW_THEMES.forEach(function(t){ h += '<option value="' + t + '"' + (t === p.theme ? ' selected' : '') + '>' + t + '</option>'; });
+    h += '</select></div>';
+    if(kn){ h += '<p class="savednote">This word is in NAISEMA\'s word cards already, under ' + esc(kn.theme) + '.</p>'; }
+    h += '<button type="button" class="smallbtn" id="mwCancel">Not this word</button></div>';
+  } else if(wk >= 40){
+    h += '<p class="savednote">That is 40 words for this week — a full week. New words can go in from next week.</p>';
+  } else {
+    h += '<div class="formrow"><input type="text" class="txtin grow" id="mwFj" placeholder="Fijian word"><input type="text" class="txtin grow" id="mwEn" placeholder="What it means (English)"></div>';
+    h += '<div class="formrow"><button type="button" class="toolbtn" id="mwAdd">Add this word</button></div>';
+  }
+  if(mwState.msg){ h += '<p class="savednote" id="mwMsg">' + esc(mwState.msg) + '</p>'; }
+  /* words, grouped under their headings */
+  var themes = MW_THEMES.slice();
+  MW.words.forEach(function(w){ if(themes.indexOf(w.theme) === -1) themes.push(w.theme); });
+  themes.forEach(function(t){
+    var ws = MW.words.filter(function(w){ return w.theme === t; });
+    if(!ws.length) return;
+    h += '<h4 class="dircat">' + esc(t) + '</h4>';
+    ws.forEach(function(w){
+      var i = MW.words.indexOf(w);
+      h += '<div class="resrow"><div class="g" style="flex:1"><span style="font-weight:800;font-size:16px;color:var(--maroon)">' + esc(w.fj) + '</span> <span style="font-weight:600">' + esc(w.en) + '</span><br><span style="font-size:13px;color:var(--ink2)">' + esc((w.pos||[]).map(mwPosLabel).join(" / ")) + '</span>'
+        + (w.sentence ? '<br><span style="font-size:14px">“' + esc(w.sentence) + '”</span>' : '')
+        + '<div class="formrow" style="margin-top:8px"><input type="text" class="txtin grow" data-mwinput="' + i + '" placeholder="My sentence with this word" value="' + (w.sentence ? esc(w.sentence) : '') + '"><button type="button" class="smallbtn" data-mwsave="' + i + '">Save my sentence</button></div>'
+        + '</div><button type="button" class="smallbtn" data-mwdel="' + i + '">Remove</button></div>';
+    });
+  });
+  if(!MW.words.length){ h += '<p class="savednote">No words yet. Add the first word you have learned.</p>'; }
+  /* flashcards + test */
+  h += '<h3 class="ressec">Practise and test</h3>';
+  h += '<div class="chips"><button type="button" class="chip' + (mwState.mode === "practice" ? " active" : "") + '" data-mwmode="practice">Practising</button><button type="button" class="chip' + (mwState.mode === "testing" ? " active" : "") + '" data-mwmode="testing">Testing</button></div>';
+  h += '<div class="chips">';
+  ["All"].concat(MW_POS_ALL).forEach(function(t){ h += '<button type="button" class="chip' + (mwState.tab === t ? " active" : "") + '" data-mwtab="' + t + '">' + esc(mwPosLabel(t)) + '</button>'; });
+  h += '</div><div id="mwCards"></div>';
+  h += '<div class="formrow"><button type="button" class="toolbtn alt" id="mwTestGroup">Test myself on these words</button><button type="button" class="toolbtn" id="mwTestWeekly">Weekly test — all my words</button></div>';
+  h += '<div id="mwTest"></div>';
+  h += '</div>';
+  box.innerHTML = h;
+  /* wiring */
+  if($("mwAdd")){ $("mwAdd").addEventListener("click", function(){
+    var fj = $("mwFj").value.trim(), en = $("mwEn").value.trim();
+    if(!fj || !en){ mwState.msg = "Put in the Fijian word and what it means."; drawMyWords(body); return; }
+    var kn = mwKnown(fj);
+    mwState.pending = {fj:fj, en:en, theme: kn ? kn.theme : "Household Objects"};
+    mwState.msg = ""; drawMyWords(body);
+  }); }
+  if($("mwCancel")){ $("mwCancel").addEventListener("click", function(){ mwState.pending = null; mwState.msg = ""; drawMyWords(body); }); }
+  var posBtns = box.querySelectorAll("[data-mwpos]");
+  for(var b=0;b<posBtns.length;b++){ posBtns[b].addEventListener("click", function(){ mwAnswerPos(this.getAttribute("data-mwpos"), body); }); }
+  var sv = box.querySelectorAll("[data-mwsave]");
+  for(var s2=0;s2<sv.length;s2++){ sv[s2].addEventListener("click", function(){ mwSaveSentence(Number(this.getAttribute("data-mwsave")), body); }); }
+  var dl = box.querySelectorAll("[data-mwdel]");
+  for(var d2=0;d2<dl.length;d2++){ dl[d2].addEventListener("click", function(){ MW.words.splice(Number(this.getAttribute("data-mwdel")),1); saveMyWords(); mwState.msg = "Word taken out of your list."; drawMyWords(body); }); }
+  var md = box.querySelectorAll("[data-mwmode]");
+  for(var m2=0;m2<md.length;m2++){ md[m2].addEventListener("click", function(){ mwState.mode = this.getAttribute("data-mwmode"); mwState.flipped = false; drawMyWords(body); }); }
+  var tb = box.querySelectorAll("[data-mwtab]");
+  for(var t2=0;t2<tb.length;t2++){ tb[t2].addEventListener("click", function(){ mwState.tab = this.getAttribute("data-mwtab"); mwState.card = 0; mwState.flipped = false; drawMyWords(body); }); }
+  if($("mwTestGroup")){ $("mwTestGroup").addEventListener("click", function(){ mwStartTest(mwGroupWords(mwState.tab), "group", body); }); }
+  if($("mwTestWeekly")){ $("mwTestWeekly").addEventListener("click", function(){ mwStartTest(MW.words.slice(), "weekly", body); }); }
+  drawMwCards(body);
+  drawMwTest(body);
+}
+function mwAnswerPos(pick, body){
+  var p = mwState.pending; if(!p) return;
+  var kn = mwKnown(p.fj);
+  var theme = $("mwTheme") ? $("mwTheme").value : p.theme;
+  var pos, msg;
+  if(pick === "dontknow"){
+    if(kn){ pos = [kn.pos]; msg = "No trouble — the word list has it: " + p.fj + " is " + mwPosShort(kn.pos) + "."; }
+    else { pos = ["Not sure yet"]; msg = "No trouble — " + p.fj + " waits in Not sure yet, until it can be checked."; }
+  } else if(kn && pick !== kn.pos){
+    pos = [kn.pos, pick];
+    msg = "Good thinking. In NAISEMA's word cards, " + p.fj + " is " + mwPosShort(kn.pos) + " — and it can work as " + mwPosShort(pick) + " too, so it sits in both groups.";
+  } else {
+    pos = [pick];
+    msg = kn ? ("That's right — " + p.fj + " is " + mwPosShort(pick) + ".") : ("Added — " + p.fj + " is in your " + mwPosShort(pick) + " group.");
+  }
+  MW.words.push({fj:p.fj, en:p.en, pos:pos, theme:theme, sentence:"", week:mwThisWeek(), when:mwDateStr(new Date())});
+  saveMyWords();
+  mwState.pending = null; mwState.msg = msg;
+  drawMyWords(body);
+}
+function mwSaveSentence(i, body){
+  var inp = document.querySelector('[data-mwinput="' + i + '"]'); if(!inp) return;
+  var text = inp.value.trim(); if(!text) return;
+  var norm = mwNorm(text);
+  if(mwSentenceUses(norm) >= 5){ mwState.msg = "That sentence has had its five uses — try a different one."; drawMyWords(body); return; }
+  MW.words[i].sentence = text;
+  MW.sentences.push({text:text, norm:norm, when:mwDateStr(new Date())});
+  saveMyWords();
+  mwState.msg = "Sentence saved.";
+  drawMyWords(body);
+}
+function drawMwCards(body){
+  var area = $("mwCards"); if(!area) return;
+  var list = mwGroupWords(mwState.tab);
+  if(!list.length){ area.innerHTML = '<p class="savednote">No words in this group yet.</p>'; return; }
+  if(mwState.card >= list.length) mwState.card = 0;
+  var w = list[mwState.card];
+  var h = '<div class="flashwrap"><div class="flash" id="mwFlash">';
+  if(mwState.flipped){
+    var art = MW_ART[(w.en||"").toLowerCase()];
+    if(art){ h += '<img src="' + art + '" alt="" style="max-width:70%;border-radius:12px"><div class="e">' + esc(w.en) + '</div>'; }
+    else { h += '<div class="e" style="font-size:34px">' + esc(w.en) + '</div>'; }
+    h += '<div class="hintline">Tap to turn back</div>';
+  } else {
+    h += '<div class="w">' + esc(w.fj) + '</div><div class="hintline">' + (mwState.mode === "testing" ? "Say what it means, then tap to check" : "Tap the card to see what it means") + '</div>';
+  }
+  h += '</div>';
+  if(mwState.flipped && mwState.mode === "testing"){
+    h += '<div class="navrow"><button type="button" class="toolbtn" id="mwGot">I got it</button><button type="button" class="toolbtn alt" id="mwNot">Not yet</button></div>';
+    h += '<p class="savednote">This go: ' + mwState.tally.right + ' right, ' + mwState.tally.wrong + ' not yet.</p>';
+  }
+  h += '<div class="navrow"><button type="button" class="toolbtn alt" id="mwPrev">← Back</button><span class="counter">' + (mwState.card+1) + ' of ' + list.length + '</span><button type="button" class="toolbtn" id="mwNext">Next →</button></div></div>';
+  area.innerHTML = h;
+  $("mwFlash").addEventListener("click", function(){ mwState.flipped = !mwState.flipped; drawMwCards(body); });
+  $("mwPrev").addEventListener("click", function(){ mwState.card = (mwState.card - 1 + list.length) % list.length; mwState.flipped = false; drawMwCards(body); });
+  $("mwNext").addEventListener("click", function(){ mwState.card = (mwState.card + 1) % list.length; mwState.flipped = false; drawMwCards(body); });
+  if($("mwGot")){ $("mwGot").addEventListener("click", function(){ mwState.tally.right++; mwState.card = (mwState.card + 1) % list.length; mwState.flipped = false; drawMwCards(body); }); }
+  if($("mwNot")){ $("mwNot").addEventListener("click", function(){ mwState.tally.wrong++; mwState.card = (mwState.card + 1) % list.length; mwState.flipped = false; drawMwCards(body); }); }
+}
+function mwShuffle(a){ for(var i=a.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function mwStartTest(list, kind, body){
+  if(!list.length){ mwState.msg = "Add some words first — then the test can use them."; drawMyWords(body); return; }
+  var qs = [];
+  list.forEach(function(w){ qs.push({t:"fj2en", w:w}); });
+  list.forEach(function(w){ qs.push({t:"en2fj", w:w}); });
+  list.forEach(function(w){ qs.push({t:"pos", w:w}); });
+  mwState.test = {qs:qs, i:0, score:0, kind:kind, phase:"quiz", msg:""};
+  drawMwTest(body);
+  var t = $("mwTest"); if(t) t.scrollIntoView({block:"nearest"});
+}
+function mwOptionsFor(q){
+  if(q.t === "pos") return MW_POS_ALL.slice();
+  var correct = (q.t === "fj2en") ? q.w.en : q.w.fj;
+  var pool = MW.words.filter(function(x){ return x !== q.w; });
+  mwShuffle(pool);
+  var opts = [correct];
+  for(var i=0;i<pool.length && opts.length<4;i++){ var v = (q.t === "fj2en") ? pool[i].en : pool[i].fj; if(opts.indexOf(v) === -1) opts.push(v); }
+  return mwShuffle(opts);
+}
+function drawMwTest(body){
+  var area = $("mwTest"); if(!area) return;
+  var T = mwState.test;
+  if(!T){ area.innerHTML = ""; return; }
+  var h = '<div class="mwq">';
+  if(T.phase === "quiz"){
+    var q = T.qs[T.i];
+    h += '<p class="savednote">' + (T.kind === "weekly" ? "Weekly test — all your words" : "Test — these words") + ' · Question ' + (T.i+1) + ' of ' + T.qs.length + ' · Score so far: ' + T.score + '</p>';
+    if(q.t === "fj2en"){ h += '<p class="mwtestq">What does <b>' + esc(q.w.fj) + '</b> mean?</p>'; }
+    else if(q.t === "en2fj"){ h += '<p class="mwtestq">What is the Fijian word for <b>' + esc(q.w.en) + '</b>?</p>'; }
+    else { h += '<p class="mwtestq">What part of speech is <b>' + esc(q.w.fj) + '</b>?</p>'; }
+    h += '<div class="chips">';
+    mwOptionsFor(q).forEach(function(o){ h += '<button type="button" class="chip" data-mwans="' + esc(o) + '">' + esc(q.t === "pos" ? mwPosLabel(o) : o) + '</button>'; });
+    h += '</div>';
+    if(T.msg){ h += '<p class="savednote">' + esc(T.msg) + '</p>'; }
+    h += '<button type="button" class="smallbtn" id="mwTestStop">Finish the test here</button>';
+  } else if(T.phase === "sentences"){
+    h += '<p class="mwtestq">Last part — write sentences</p>';
+    h += '<p>Write about three sentences, using any of your words. A sentence you have used five times before cannot be used again — the list keeps count.</p>';
+    if(T.msg){ h += '<p class="savednote">' + esc(T.msg) + '</p>'; }
+    h += '<div class="formrow"><input type="text" class="txtin grow" id="mwTS1" placeholder="Sentence 1"></div>';
+    h += '<div class="formrow"><input type="text" class="txtin grow" id="mwTS2" placeholder="Sentence 2"></div>';
+    h += '<div class="formrow"><input type="text" class="txtin grow" id="mwTS3" placeholder="Sentence 3"></div>';
+    h += '<button type="button" class="toolbtn" id="mwTestFinish">Finish the test</button>';
+  } else if(T.phase === "done"){
+    h += '<p class="mwtestq">Test finished</p>';
+    h += '<p>You scored ' + T.score + ' of ' + T.total + '. Your result is saved, and it shows in the Parent / Carer overview.</p>';
+    h += '<button type="button" class="smallbtn" id="mwTestClose">Close</button>';
+  }
+  h += '</div>';
+  area.innerHTML = h;
+  var ans = area.querySelectorAll("[data-mwans]");
+  for(var a=0;a<ans.length;a++){ ans[a].addEventListener("click", function(){ mwAnswerTest(this.getAttribute("data-mwans"), body); }); }
+  if($("mwTestStop")){ $("mwTestStop").addEventListener("click", function(){ T.total = T.i; T.phase = "sentences"; T.msg = ""; drawMwTest(body); }); }
+  if($("mwTestFinish")){ $("mwTestFinish").addEventListener("click", function(){ mwFinishTest(body); }); }
+  if($("mwTestClose")){ $("mwTestClose").addEventListener("click", function(){ mwState.test = null; drawMwTest(body); }); }
+}
+function mwAnswerTest(choice, body){
+  var T = mwState.test; if(!T || T.phase !== "quiz") return;
+  var q = T.qs[T.i];
+  var right = (q.t === "pos") ? ((q.w.pos||[]).indexOf(choice) !== -1) : (choice === ((q.t === "fj2en") ? q.w.en : q.w.fj));
+  if(right) T.score++;
+  T.i++;
+  if(T.i >= T.qs.length){ T.total = T.qs.length; T.phase = "sentences"; }
+  T.msg = "";
+  drawMwTest(body);
+}
+function mwFinishTest(body){
+  var T = mwState.test; if(!T) return;
+  var texts = [$("mwTS1").value.trim(), $("mwTS2").value.trim(), $("mwTS3").value.trim()].filter(function(x){ return !!x; });
+  if(!texts.length){ T.msg = "Write at least one sentence to finish the test."; drawMwTest(body); return; }
+  var batch = {};
+  for(var i=0;i<texts.length;i++){
+    var norm = mwNorm(texts[i]);
+    var used = mwSentenceUses(norm) + (batch[norm] || 0);
+    if(used >= 5){ T.msg = "The sentence “" + texts[i] + "” has had its five uses — try a different one."; drawMwTest(body); return; }
+    batch[norm] = (batch[norm] || 0) + 1;
+  }
+  texts.forEach(function(t){ MW.sentences.push({text:t, norm:mwNorm(t), when:mwDateStr(new Date())}); });
+  MW.tests.push({when:mwToday(), score:T.score, total:(T.total != null ? T.total : T.i), kind:T.kind});
+  saveMyWords();
+  T.phase = "done";
+  drawMwTest(body);
+  drawMyWords(body);
+}
 RENDER.words = function(body){
   var h = '<div class="chips">';
   for(var i=0;i<WORD_SETS.length;i++){ h += '<button type="button" class="chip'+(i===wordState.set?" active":"")+'" data-set="'+i+'">'+esc(WORD_SETS[i].name)+'</button>'; }
-  h += '</div><div id="wordArea"></div>';
+  h += '</div><div id="wordArea"></div><div id="myWords"></div>';
   body.innerHTML = h;
   var chips = body.querySelectorAll("[data-set]");
   for(var c=0;c<chips.length;c++){ chips[c].addEventListener("click", function(){ wordState.set = Number(this.getAttribute("data-set")); resetOrder(); RENDER.words(body); }); }
   drawFlash(body);
+  drawMyWords(body);
 };
 function drawFlash(body){
   var area = $("wordArea"); if(!area) return;
@@ -3176,16 +3457,66 @@ function directoryHTML(){
   h += '</div>';
   return h;
 }
-/* ================= RESOURCE LOG ================= */
+/* ---- A family's own resources (2026-12-11): in the Resources tab of
+   the Resource Log panel, a family adds resources of their own —
+   digital things, books, worksheets, workbooks, whatever — beside the
+   resources NAISEMA points to. The list has its OWN storage key and
+   lives on this device only: nothing is sent anywhere from this file,
+   and an addition shows on this device only. Resources NAISEMA adds
+   for everyone arrive with the published file, as everything in this
+   single-file environment does. ---- */
+var MRKEY = "naisema-my-resources-v1";
+var MR = [];
+try{ var mrsaved = JSON.parse(localStorage.getItem(MRKEY)||"null"); if(Array.isArray(mrsaved)) MR = mrsaved; }catch(e){}
+function saveMyResources(){ try{ localStorage.setItem(MRKEY, JSON.stringify(MR)); }catch(e){} }
+var MR_KINDS = ["Digital","Book","Worksheet","Workbook","Other"];
+/* ================= RESOURCES + RESOURCE LOG — one panel, two tabs (2026-12-11) =================
+   Resources holds the stored material: the grammar reference home,
+   the family's own added resources, and the directory of resources
+   NAISEMA points to. Resource Log keeps the family's own log of what
+   they have been learning from. Same page, two tabs. */
 RENDER.resources = function(body){
-  var h = '<p>Your learning things can come from anywhere — a book at home, a video, a song, a page someone sent you. Log them here by name, so everything stays in one place: your place.</p>';
+  var h = '<div class="restabs" role="tablist" aria-label="Resources and Resource Log"><button type="button" class="restab active" id="resTabBtnRes" role="tab" aria-selected="true">Resources</button><button type="button" class="restab" id="resTabBtnLog" role="tab" aria-selected="false">Resource Log</button></div>';
+    h += '<div id="resViewer" style="display:none"><div class="rvhead"><span class="rvtitle" id="resViewerTitle"></span><a id="resViewerOut" href="#" target="_blank" rel="noopener">Open in a new window &#8599;</a><button type="button" class="smallbtn" id="resViewerClose">Close</button></div><iframe id="resViewerFrame" title="Resource viewer" src="about:blank"></iframe><p class="savednote">If the space above stays blank, that site does not allow opening inside another page. Use "Open in a new window" for that one instead.</p></div>';
+  h += '<div id="resPaneRes">';
+  h += '<h3 class="ressec">Tuvavosa — grammar terms</h3>';
+  h += '<p class="savednote">How Fijian words, markers and phrases build a sentence. Sources: Tuvavosa Wase 3 and 4; Na Lololo ni Vosa Vakaviti glossary. <b>Grammar terms: Tuvavosa — Taniela Seruvatu, Chief Language Advisor.</b></p>';
+  h += '<h4 class="dircat">Core building blocks</h4>';
+  h += '<p><b>YAVU</b> — Lexical base / meaningful head. Carries the central lexical meaning. Can occur on its own in suitable contexts. Examples: qasi, vale, totoka.</p>';
+  h += '<p><b>DURU</b> — Supporting grammatical element. Adds or limits meaning around a yavu. Includes elements before or after it. Examples: rau, sa, na, tiko, mai.</p>';
+  h += '<p><b>MATAVOSA</b> — Phrase: yavu together with any accompanying duru. Two major types: Matanauni and Matavu.</p>';
+  h += '<p><b>IKURAU</b> — Interjections / exclamations. Examples: Isa!, Sobo! — often stand apart from ordinary phrase building.</p>';
+  h += '<h4 class="dircat">Matanauni — noun phrase</h4>';
+  h += '<p>Nominal expressions and their parts. Parts may be present according to the phrase type:</p>';
+  h += '<p><b>MATA</b> — Noun-phrase marker. Examples: na, o.<br><b>NAUNI</b> — Noun / lexical head. Examples: vale, Mere.<br><b>KILANAUNI</b> — Noun modifier. Examples: levu, qo.<br><b>WILIWILI</b> — Quantity / numeral. Examples: e dua, levu.<br><b>TAUKENI</b> — Possessive expression. Examples: noqu, nei Luke.<br><b>NAUNI SOSOMI</b> — Nominal pronoun form. Examples: koya, iko.</p>';
+  h += '<p>Matanauni types: raraba, toka, gauna, dusi, yatuvosa.</p>';
+  h += '<p>Example — a noun phrase: <b>na vale levu qo</b> = this big house (near the speaker). na = Mata, vale = Nauni, levu = Kilanauni, qo = Dusi / Kilanauni.</p>';
+  h += '<h4 class="dircat">Matavu — verbal / predicate phrase</h4>';
+  h += '<p>Typically centred on a vu. The parts build a predicate and its grammatical meaning:</p>';
+  h += '<p><b>ISEMA</b> — Clause connector. Examples: ni, me, ke.<br><b>DURUSAU</b> — Actor / person marker. Examples: rau, au, e.<br><b>DURUGAUNA</b> — Time, state &amp; aspect. Examples: sa, a, na, se.<br><b>VU</b> — Lexical predicate head. Examples: qasi, lako, totoka.<br><b>KILAVU</b> — Predicate modifier. Examples: vinaka, vakatotolo.<br><b>DURUMURI</b> — Following particle. Examples: tiko, sobu, mai.<br><b>DEWA</b> — Transitive suffix. Examples: -a, -i, -aka, -aki.<br><b>IKURILIU / DRUA</b> — Prefix / reduplication. Examples: vei-, vaka-, culacula.</p>';
+  h += '<p>Example — a verbal phrase: <b>Rau qasi sobu mai.</b> = The two crawl down towards me. Rau = Durusau, qasi = Yavu / Vu, sobu = Durumuri, mai = Durumuri.</p>';
+  h += '<h4 class="dircat">Iyatuvosa — a sentence</h4>';
+  h += '<p>A sentence built from interacting phrases.</p>';
+  h += '<p>Example: <b>E lako mai o Mere.</b> = Mere comes toward the speaker. Matavu: E = Durusau, lako = Vu, mai = Durumuri. Matanauni: o = Mata, Mere = Nauni.</p>';
+  h += '<p class="savednote">English categories are only approximations. A descriptive root such as totoka can function as the core of a matavu. Durugauna is not a simple past / present / future translation chart.</p>';
+  h += '<h3 class="ressec">Our own resources</h3>';
+  h += '<p>Resources of your own, added by your family — digital things, books, worksheets, workbooks, whatever you are learning from.</p>';
+  h += '<div class="formrow"><input type="text" class="txtin grow" id="myResTitle" placeholder="Title of the resource"><select class="txtin grow" id="myResKind" aria-label="What kind of resource is it?">';
+  for(var ki=0; ki<MR_KINDS.length; ki++){ h += '<option value="' + MR_KINDS[ki] + '">' + MR_KINDS[ki] + '</option>'; }
+  h += '</select></div>';
+  h += '<div class="formrow"><input type="url" class="txtin grow" id="myResLink" placeholder="Link (if it has one)"><button type="button" class="toolbtn" id="myResAdd">Add a resource</button></div>';
+  h += '<p class="savednote">Your own resources are kept on this device for now.</p>';
+  h += '<div id="myResList"></div>';
+  h += directoryHTML();
+  h += '</div>';
+  h += '<div id="resPaneLog" style="display:none">';
+  h += '<p>Your learning things can come from anywhere — a book at home, a video, a song, a page someone sent you. Log them here by name, so everything stays in one place: your place.</p>';
   h += '<p>Like the old reading logs, this one keeps more than the name — the chapter or pages you looked at, the topic, and what you did with it.</p>';
-  h += '<div id="resViewer" style="display:none"><div class="rvhead"><span class="rvtitle" id="resViewerTitle"></span><a id="resViewerOut" href="#" target="_blank" rel="noopener">Open in a new window &#8599;</a><button type="button" class="smallbtn" id="resViewerClose">Close</button></div><iframe id="resViewerFrame" title="Resource viewer" src="about:blank"></iframe><p class="savednote">If the space above stays blank, that site does not allow opening inside another page. Use "Open in a new window" for that one instead.</p></div>';
   h += '<div class="formrow"><input type="text" class="txtin grow" id="resName" placeholder="Name of the resource"><input type="url" class="txtin grow" id="resLink" placeholder="Link (if it has one)"></div>';
   h += '<div class="formrow"><input type="text" class="txtin grow" id="resPages" placeholder="Chapter or pages"><input type="text" class="txtin grow" id="resTopic" placeholder="Topic"></div>';
   h += '<div class="formrow"><input type="text" class="txtin grow" id="resDid" placeholder="What I did with it"><button type="button" class="toolbtn" id="resAdd">Add to learning log</button></div>';
   h += '<div id="resList"></div>';
-  h += directoryHTML();
+  h += '</div>';
   body.innerHTML = h;
   function draw(){
     var L = $("resList");
@@ -3214,7 +3545,37 @@ RENDER.resources = function(body){
   $("resViewerClose").addEventListener("click", function(){ $("resViewer").style.display = "none"; $("resViewerFrame").src = "about:blank"; });
   var db = body.querySelectorAll(".dirbox [data-openurl]");
   for(var k=0;k<db.length;k++){ db[k].addEventListener("click", function(){ openViewer(this.getAttribute("data-openname"), this.getAttribute("data-openurl")); }); }
-  draw();
+  function showResTab(which){
+    var res = (which === "res");
+    $("resPaneRes").style.display = res ? "" : "none";
+    $("resPaneLog").style.display = res ? "none" : "";
+    $("resTabBtnRes").classList.toggle("active", res);
+    $("resTabBtnLog").classList.toggle("active", !res);
+    $("resTabBtnRes").setAttribute("aria-selected", res ? "true" : "false");
+    $("resTabBtnLog").setAttribute("aria-selected", res ? "false" : "true");
+  }
+  $("resTabBtnRes").addEventListener("click", function(){ showResTab("res"); });
+  $("resTabBtnLog").addEventListener("click", function(){ showResTab("log"); });
+  function drawMine(){
+    var L = $("myResList");
+    if(!MR.length){ L.innerHTML = '<p class="savednote">No resources of your own yet. Add the first one above.</p>'; return; }
+    var hh = "";
+    MR.forEach(function(r, i){
+      hh += '<div class="resrow"><div class="g" style="flex:1;font-weight:700">'+esc(r.title)+(r.kind ? '<br><span style="font-weight:500;font-size:13.5px;color:var(--ink2)">'+esc(r.kind)+'</span>' : '')+(r.link ? '<br><button type="button" class="resopen" data-openurl="'+esc(r.link)+'" data-openname="'+esc(r.title)+'">'+esc(r.link)+'</button>' : '')+(r.when ? '<br><span style="font-weight:500;font-size:12.5px;color:var(--ink2)">Added '+esc(r.when)+'</span>' : '')+'</div><button type="button" class="smallbtn" data-delmyres="'+i+'">Remove</button></div>';
+    });
+    L.innerHTML = hh;
+    var ds = L.querySelectorAll("[data-delmyres]");
+    for(var i=0;i<ds.length;i++){ ds[i].addEventListener("click", function(){ MR.splice(Number(this.getAttribute("data-delmyres")),1); saveMyResources(); drawMine(); }); }
+    var os = L.querySelectorAll("[data-openurl]");
+    for(var j=0;j<os.length;j++){ os[j].addEventListener("click", function(){ openViewer(this.getAttribute("data-openname"), this.getAttribute("data-openurl")); }); }
+  }
+  $("myResAdd").addEventListener("click", function(){
+    var t = $("myResTitle").value.trim(); if(!t) return;
+    MR.unshift({title:t, link: $("myResLink").value.trim(), kind: $("myResKind").value, when: new Date().toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"})});
+    saveMyResources(); drawMine();
+    $("myResTitle").value = ""; $("myResLink").value = ""; $("myResKind").selectedIndex = 0;
+  });
+  draw(); drawMine();
   $("resAdd").addEventListener("click", function(){
     var n = $("resName").value.trim(); if(!n) return;
     S.resources.unshift({name:n, link: $("resLink").value.trim(), pages: $("resPages").value.trim(), topic: $("resTopic").value.trim(), did: $("resDid").value.trim(), when: new Date().toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"})});
@@ -3970,6 +4331,10 @@ RENDER.carer = function(body){
   } else {
     h += '<p style="margin:0"><b>Learning goals:</b> none set yet.</p>';
   }
+  var mwCount = MW.words.length;
+  var mwLast = MW.tests.length ? MW.tests[MW.tests.length-1] : null;
+  h += '<p style="margin:8px 0 4px"><b>My Word List:</b> ' + mwCount + ' word' + (mwCount === 1 ? '' : 's') + ' saved in the list.</p>';
+  h += '<p style="margin:0 0 4px"><b>Latest word test:</b> ' + (mwLast ? (mwLast.score + ' of ' + mwLast.total + ' · ' + esc(mwLast.when)) : 'no test yet.') + '</p>';
   h += '</div>';
   h += '<div class="navrow" style="justify-content:flex-start;margin:0 0 4px"><button type="button" class="toolbtn" data-openpanel="checklist">Open the Reading Checklist</button><button type="button" class="toolbtn alt" data-openpanel="goals">Open Learning Goals</button></div>';
   h += '<p class="savednote">This overview is counted from what is saved on this device, and it changes as the record and the goals change.</p>';
