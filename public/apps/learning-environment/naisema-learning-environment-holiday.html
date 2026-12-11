@@ -3873,6 +3873,17 @@ var FEED_CHILDREN = [
    talk:"Talk about it: how does your family save water at home?",
    from:"Lowy Institute", url:"https://www.lowyinstitute.org/the-interpreter/fiji-s-el-nino-drought-exposes-the-limits-of-its-climate-resilience-plans"}
 ];
+/* FOR 12 AND UP (2026-12-11, user direction): items for the older
+   group only. This section renders ONLY in the 12-18 view — never
+   in the 2-6 or 6-11 views, and not in the Adult or Parent / Carer
+   views either (both of those run with S.age "adult", so the
+   S.age === "12-18" test in RENDER.feed keeps them out). */
+var FEED_12PLUS = [
+  {headline:"Life of Udre Udre",
+   summary:"The story of Ratu Udre Udre, a chief from Fiji's past. A look at the history behind the legend.",
+   source:"The Social Plug · YouTube",
+   url:"https://www.youtube.com/watch?v=f-Hua9kP4Jk"}
+];
 RENDER.feed = function(body){
   var young = (S.age === "2-6" || S.age === "6-11");
   var h = "";
@@ -3891,6 +3902,12 @@ RENDER.feed = function(body){
     }
     h += feedSection("From Fiji", "fiji");
     h += feedSection("From the diaspora", "diaspora");
+    if(S.age === "12-18"){
+      h += '<div class="feedsec">For 12 and up</div>';
+      FEED_12PLUS.forEach(function(it){
+        h += '<div class="hintcard"><div style="font-weight:800;color:var(--maroon);margin-bottom:6px">' + esc(it.headline) + '</div><p style="margin:0 0 8px">' + esc(it.summary) + '</p><p style="margin:0 0 8px;font-size:13.5px;color:var(--ink2)">' + esc(it.source) + '</p><button type="button" class="resopen" data-openurl="' + esc(it.url) + '" data-openname="' + esc(it.headline) + '">Watch the video at ' + esc(it.source) + '</button></div>';
+      });
+    }
   }
   h += '<div class="feedsec">For children</div>';
   h += '<p>The same news, told simply for younger learners.</p>';
