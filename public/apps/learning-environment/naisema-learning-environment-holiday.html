@@ -2345,7 +2345,7 @@ function saveMyWords(){ try{ localStorage.setItem(MWKEY, JSON.stringify(MW)); }c
 var MW_POS = ["Noun","Verb","Adjective","Kilavu","Number","Nauni Sosomi","Taukeni","Ikurau","Conjunction","Greeting"];
 var MW_POS_ALL = ["Noun","Verb","Adjective","Kilavu","Number","Nauni Sosomi","Taukeni","Ikurau","Conjunction","Greeting","Not sure yet"];
 /* Tuvavosa display names for the internal pos keys (Taniela Seruvatu's terms — the authority). */
-var MW_POS_LABEL = {"Noun":"Nauni — noun","Verb":"Vu — verb","Adjective":"Kilanauni — describes a noun","Kilavu":"Kilavu — describes an action","Number":"Wiliwili — number or quantity","Nauni Sosomi":"Nauni Sosomi — pronoun","Taukeni":"Taukeni — possessive","Ikurau":"Ikurau — interjection","Conjunction":"Isema — joining word (conjunction)","Greeting":"Greeting","Not sure yet":"Not sure yet"};
+var MW_POS_LABEL = {"All":"All words","New":"New words","Noun":"Nauni — noun","Verb":"Vu — verb","Adjective":"Kilanauni — describes a noun","Kilavu":"Kilavu — describes an action","Number":"Wiliwili — number or quantity","Nauni Sosomi":"Nauni Sosomi — pronoun","Taukeni":"Taukeni — possessive","Ikurau":"Ikurau — interjection","Conjunction":"Isema — joining word (conjunction)","Greeting":"Greeting","Not sure yet":"Not sure yet"};
 var MW_POS_SHORT = {"Noun":"Nauni (noun)","Verb":"Vu (verb)","Adjective":"Kilanauni (describes a noun)","Kilavu":"Kilavu (describes an action)","Number":"Wiliwili (number or quantity)","Nauni Sosomi":"Nauni Sosomi (pronoun)","Taukeni":"Taukeni (possessive)","Ikurau":"Ikurau (interjection)","Conjunction":"Isema (conjunction)","Greeting":"Greeting","Not sure yet":"Not sure yet"};
 function mwPosLabel(k){ return MW_POS_LABEL[k] || k; }
 function mwPosShort(k){ return MW_POS_SHORT[k] || k; }
@@ -2368,6 +2368,11 @@ function mwSentenceUses(norm){ var n = 0; MW.sentences.forEach(function(x){ if(x
 var mwState = {pending:null, msg:"", tab:"All", mode:"practice", card:0, flipped:false, tally:{right:0, wrong:0}, test:null, editing:null, editPos:null, editDraft:null, confirmDel:null};
 function mwGroupWords(tab){
   if(tab === "All") return MW.words.slice();
+  /* "New words" (her direction, 2026-12-11): just this week's words as
+     their own set, so he can focus on the newest group without the
+     whole list mixed in — the same week the 40-a-week cap counts.
+     The weekly set test stays cumulative over ALL his words. */
+  if(tab === "New") return MW.words.filter(function(w){ return w.week === mwThisWeek(); });
   return MW.words.filter(function(w){ return (w.pos||[]).indexOf(tab) !== -1; });
 }
 function drawMyWords(body){
@@ -2441,7 +2446,7 @@ function drawMyWords(body){
   h += '<h3 class="ressec">Practise and test</h3>';
   h += '<div class="chips"><button type="button" class="chip' + (mwState.mode === "practice" ? " active" : "") + '" data-mwmode="practice">Practising</button><button type="button" class="chip' + (mwState.mode === "testing" ? " active" : "") + '" data-mwmode="testing">Testing</button></div>';
   h += '<div class="chips">';
-  ["All"].concat(MW_POS_ALL).forEach(function(t){ h += '<button type="button" class="chip' + (mwState.tab === t ? " active" : "") + '" data-mwtab="' + t + '">' + esc(mwPosLabel(t)) + '</button>'; });
+  ["All","New"].concat(MW_POS_ALL).forEach(function(t){ h += '<button type="button" class="chip' + (mwState.tab === t ? " active" : "") + '" data-mwtab="' + t + '">' + esc(mwPosLabel(t)) + '</button>'; });
   h += '</div><div id="mwCards"></div>';
   h += '<div class="formrow"><button type="button" class="toolbtn alt" id="mwTestGroup">Test myself on these words</button><button type="button" class="toolbtn" id="mwTestWeekly">Weekly test — all my words</button></div>';
   h += '<div id="mwTest"></div>';
