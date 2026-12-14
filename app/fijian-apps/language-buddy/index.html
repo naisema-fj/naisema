@@ -1,0 +1,28 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NAISEMA Language Buddy</title><link rel="stylesheet" href="/admin/language-buddy/style.css"><script defer src="/admin/language-buddy/buddy.js"></script></head><body data-ready="BUDDY_SETUP_STATUS"><main>
+<header><p class="eyebrow">NAISEMA · STAFF STAGING</p><h1>Language Buddy</h1><p>Speak freely in Vosa Vakaviti. Check what it heard, then keep the talanoa going.</p><p><strong>Next: </strong><span id="nextStep" aria-live="polite">Record a little Fijian, or type in the text box.</span></p></header>
+<section class="panel setup" aria-label="Staging setup">
+<p><a href="/admin">Back to Staff home</a></p>
+<p id="connection"></p>
+<p class="small">Audio you choose to transcribe goes to Azure. The checked text and recent turns go to OpenAI. The voice runs in this browser and downloads about 125 MB on first use. The Buddy does not save your chat or recordings.</p>
+<div class="row"><button type="button" class="secondary" id="prepare">Prepare Meta voice</button><span id="voiceStatus">Not loaded</span></div>
+</section>
+<section class="panel" aria-labelledby="hear"><h2 id="hear">1 · Speak</h2>
+<div class="row"><button type="button" id="rec">Record Fijian</button><button type="button" class="secondary" id="fileBtn">Choose WAV</button><input id="file" type="file" accept=".wav,audio/wav" hidden></div>
+<p id="micStatus" class="small" role="status" aria-live="polite">Up to 45 seconds. Recording stops before anything is sent.</p>
+<!-- biome-ignore lint/a11y/useMediaCaption: User recording; the editable transcript follows. -->
+<audio id="recording" controls hidden></audio><button type="button" id="transcribe" disabled>Transcribe with Azure</button>
+</section>
+<section class="panel" aria-labelledby="check"><h2 id="check">2 · Check the words</h2>
+<label for="transcript">What you said</label><textarea id="transcript" rows="4" maxlength="2500" placeholder="Azure’s transcript will appear here. You can also type in Fijian."></textarea>
+<div class="row"><button type="button" id="send">Send to Language Buddy</button><button type="button" class="secondary" id="beach">Try an example</button></div>
+</section>
+<section class="panel" aria-labelledby="continue"><h2 id="continue">3 · Keep talking</h2>
+<div class="row options"><label><input type="checkbox" id="auto" checked> Read replies aloud (loads Meta voice on first use)</label><button type="button" class="secondary" id="reset">New conversation</button></div>
+<div id="chat" aria-live="polite"><p class="small" id="empty">Your conversation will appear here.</p></div>
+<div class="row"><button type="button" class="secondary" id="replay" disabled>Play latest reply</button></div>
+<!-- biome-ignore lint/a11y/useMediaCaption: The spoken response is shown in the conversation above. -->
+<audio id="player" controls hidden></audio>
+</section>
+<p id="status" role="status" aria-live="polite"></p>
+<footer>Vosa Vakaviti · Follow-up first, grammar only when you ask · Not a pronunciation score</footer>
+</main></body></html>

@@ -27,6 +27,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const url = new URL(request.url);
   return {
     name: actor.name,
+    canTryBuddy: env.ENVIRONMENT === "staging" && can(actor, "staff.manage"),
     roles: actor.roles,
     canWrite: can(actor, "content.edit") || can(actor, "video.edit"),
     canUpload: can(actor, "media.upload"),
@@ -58,6 +59,11 @@ export default function StaffHome({ loaderData }: Route.ComponentProps) {
           <a href="/admin/media" className="button button-quiet">
             <Icon icon={Upload} />
             Upload media
+          </a>
+        )}
+        {loaderData.canTryBuddy && (
+          <a href="/admin/language-buddy" className="button button-quiet">
+            Open Language Buddy pilot
           </a>
         )}
         <a href={loaderData.publicSite} className="button button-quiet">

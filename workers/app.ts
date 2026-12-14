@@ -1,5 +1,6 @@
 import { createRequestHandler, RouterContextProvider } from "react-router";
 import { cloudflareContext } from "~/lib/cloudflare";
+import { isBuddyPath, serveLanguageBuddy } from "~/lib/language-buddy.server";
 import { logError, logInfo } from "~/lib/log.server";
 
 const requestHandler = createRequestHandler(() => import("virtual:react-router/server-build"), import.meta.env.MODE);
@@ -54,6 +55,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       return Response.redirect(new URL("/admin", url), 302);
     }
   }
+  if (isBuddyPath(path)) return serveLanguageBuddy(request, env, path);
   const context = new RouterContextProvider();
   context.set(cloudflareContext, { env, ctx });
   return requestHandler(request, context);
