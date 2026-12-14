@@ -15,6 +15,7 @@ import { WhatsThis } from "~/components/whats-this";
 import { cloudflareContext } from "~/lib/cloudflare";
 import { attention } from "~/lib/dashboard.server";
 import { getDb } from "~/lib/db.server";
+import { canTryLanguageBuddy } from "~/lib/language-buddy.server";
 import { formatDay } from "~/lib/rights-rules";
 import { can, ROLE_NAMES } from "~/lib/roles";
 import { requireStaff } from "~/lib/staff.server";
@@ -27,7 +28,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const url = new URL(request.url);
   return {
     name: actor.name,
-    canTryBuddy: env.ENVIRONMENT === "staging" && can(actor, "staff.manage"),
+    canTryBuddy: canTryLanguageBuddy(env, actor),
     roles: actor.roles,
     canWrite: can(actor, "content.edit") || can(actor, "video.edit"),
     canUpload: can(actor, "media.upload"),

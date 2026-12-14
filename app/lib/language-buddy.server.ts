@@ -3,6 +3,7 @@ import buddyPage from "~/fijian-apps/language-buddy/index.html?raw";
 import buddyStyle from "~/fijian-apps/language-buddy/style.css?raw";
 import buddyTokens from "~/fijian-apps/language-buddy/tokens.txt?raw";
 import voiceWorker from "~/fijian-apps/language-buddy/tts.js?raw";
+import { can, type Staff } from "./roles";
 import { requireStaff } from "./staff.server";
 
 const PATH = "/admin/language-buddy";
@@ -22,7 +23,19 @@ type BuddyEnv = Env & {
   BUDDY_AZURE_HOST?: string;
   BUDDY_OPENAI_KEY?: string;
   BUDDY_PILOT_EMAIL?: string;
+  BUDDY_PILOT_EMAILS?: string;
 };
+function pilotEmails(env: BuddyEnv) {
+  return (env.BUDDY_PILOT_EMAILS || env.BUDDY_PILOT_EMAIL || "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+}
+export function canTryLanguageBuddy(env: BuddyEnv, actor: Staff) {
+  if (env.ENVIRONMENT !== "staging") return false;
+  const allowed = pilotEmails(env);
+  return allowed.length > 0 ? allowed.includes(actor.email.toLowerCase()) : can(actor, "staff.manage");
+}
 type Turn = { role: "user" | "assistant"; content: string };
 function failure(error: string, status: number) {
   return Response.json({ error }, { status, headers });
@@ -83,22 +96,20 @@ export async function serveLanguageBuddy(request: Request, env: BuddyEnv, path: 
   if (env.ENVIRONMENT !== "staging" || url.hostname !== env.ADMIN_HOSTNAME) return failure("Not found.", 404);
   let actor: Awaited<ReturnType<typeof requireStaff>>;
   try {
-    actor = await requireStaff(env, request, "staff.manage");
+    actor = await requireStaff(env, request);
   } catch (error) {
     if (error instanceof Response) {
-      if (request.method === "POST") return failure("Sign in as an authorised staging administrator.", 403);
+      if (request.method === "POST") return failure("Sign in with an approved staging account.", 403);
       if (error.status === 302)
         return new Response(null, { status: 302, headers: { ...headers, Location: "/admin/sign-in" } });
-      return failure("This pilot is for staging administrators.", 403);
+      return failure("This pilot is for approved staging staff.", 403);
     }
     return failure("Staging sign-in is temporarily unavailable.", 503);
   }
-  const pilotEmail = env.BUDDY_PILOT_EMAIL?.trim().toLowerCase();
-  if (pilotEmail && actor.email.toLowerCase() !== pilotEmail)
-    return failure("This pilot is not enabled for this account.", 403);
+  if (!canTryLanguageBuddy(env, actor)) return failure("This pilot is not enabled for this account.", 403);
   const azureHost = env.BUDDY_AZURE_HOST?.trim().toLowerCase() ?? "";
   const ready = Boolean(
-    pilotEmail &&
+    pilotEmails(env).length > 0 &&
       env.BUDDY_AZURE_KEY &&
       env.BUDDY_OPENAI_KEY &&
       /^[a-z0-9][a-z0-9-]*\.cognitiveservices\.azure\.com$/.test(azureHost),

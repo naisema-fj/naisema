@@ -10,6 +10,7 @@ const setup = () => ({
   ENVIRONMENT: "staging",
   ADMIN_HOSTNAME: host,
   BUDDY_PILOT_EMAIL: "owner@example.test",
+  BUDDY_PILOT_EMAILS: "",
   BUDDY_AZURE_KEY: "fake-azure-key",
   BUDDY_AZURE_HOST: "fixture.cognitiveservices.azure.com",
   BUDDY_OPENAI_KEY: "fake-openai-key",
@@ -44,6 +45,19 @@ describe("staff-only staging language buddy", () => {
     expect((await serveLanguageBuddy(reply(), env(), `${path}/reply`)).status).toBe(403);
     auth.mockResolvedValue({ email: "other@example.test" });
     expect((await serveLanguageBuddy(get(), env(), path)).status).toBe(403);
+  });
+
+  it("gives named staff access without granting admin rights, and denies unlisted admins", async () => {
+    const staging = env({
+      ...setup(),
+      BUDDY_PILOT_EMAILS: "owner@example.test, reviewer@example.test , editor@example.test",
+    });
+    auth.mockResolvedValue({ email: "reviewer@example.test", roles: ["reviewer"] });
+    expect((await serveLanguageBuddy(get(), staging, path)).status).toBe(200);
+    auth.mockResolvedValue({ email: "editor@example.test", roles: ["editor"] });
+    expect((await serveLanguageBuddy(get(), staging, path)).status).toBe(200);
+    auth.mockResolvedValue({ email: "other@example.test", roles: ["admin"] });
+    expect((await serveLanguageBuddy(get(), staging, path)).status).toBe(403);
   });
 
   it("never includes the staging secrets in the browser and does not call providers while unset", async () => {
