@@ -148,8 +148,12 @@ export async function serveLanguageBuddy(request: Request, env: BuddyEnv, path: 
   } catch {
     return failure("That turn is too large. Try a shorter one.", 413);
   }
+  const provider = transcribe ? "Azure Speech" : "OpenAI";
+  const route = transcribe ? "transcribe" : "reply";
+  let phase: "prepare" | "connect" | "read" = "prepare";
+  let signal: AbortSignal | undefined;
   try {
-    const signal = AbortSignal.timeout(55_000);
+    signal = AbortSignal.timeout(55_000);
     let r: Response;
     if (transcribe) {
       const view = new DataView(body.buffer);
@@ -162,21 +166,23 @@ export async function serveLanguageBuddy(request: Request, env: BuddyEnv, path: 
         "definition",
         JSON.stringify({ locales: ["fj-FJ"], enhancedMode: { enabled: true, task: "transcribe" } }),
       );
+      phase = "connect";
       r = await fetch(`https://${azureHost}/speechtotext/transcriptions:transcribe?api-version=2025-10-15`, {
         method: "POST",
         body: form,
-        headers: { "Ocp-Apim-Subscription-Key": env.BUDDY_AZURE_KEY ?? "" },
+        headers: { "Ocp-Apim-Subscription-Key": env.BUDDY_AZURE_KEY?.trim() ?? "" },
         signal,
         redirect: "error",
       });
     } else {
       const input = checkedTurns(body);
       if (!input) return failure("Add some Fijian text before sending.", 400);
+      phase = "connect";
       r = await fetch("https://api.openai.com/v1/responses", {
         method: "POST",
         signal,
         redirect: "error",
-        headers: { Authorization: `Bearer ${env.BUDDY_OPENAI_KEY}`, "Content-Type": "application/json" },
+        headers: { Authorization: `Bearer ${env.BUDDY_OPENAI_KEY?.trim()}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           model: "gpt-6.2-sol",
           instructions: TEACHING_BRIEF,
@@ -186,11 +192,18 @@ export async function serveLanguageBuddy(request: Request, env: BuddyEnv, path: 
         }),
       });
     }
-    if (!r.ok)
-      return failure(
-        r.status === 429 ? "The speech service is busy or at its limit." : "The speech service rejected this request.",
-        502,
-      );
+    if (!r.ok) {
+      // Only provider label and numeric status: never log payloads, headers, or provider bodies.
+      console.warn("[language-buddy]", route, "provider-http", r.status);
+      const hint =
+        r.status === 401 || r.status === 403
+          ? "Check the staging key and provider permissions."
+          : r.status === 429
+            ? "Check the provider’s quota, credit or usage limit."
+            : "The provider declined the request.";
+      return failure(`${provider} returned HTTP ${r.status}. ${hint}`, 502);
+    }
+    phase = "read";
     const j = (await r.json()) as {
       combinedPhrases?: { text?: string }[];
       phrases?: { text?: string }[];
@@ -213,6 +226,11 @@ export async function serveLanguageBuddy(request: Request, env: BuddyEnv, path: 
       ? Response.json({ text }, { headers })
       : failure("No words came back. Try speaking a little longer, or type your answer.", 422);
   } catch {
-    return failure("The speech service could not finish. Please try again.", 502);
+    const timedOut = signal?.aborted === true;
+    console.warn("[language-buddy]", route, timedOut ? "timeout" : phase);
+    if (timedOut) return failure(`${provider} did not respond before the staging timeout.`, 504);
+    if (phase === "prepare") return failure(`Staging could not prepare the ${provider} request.`, 502);
+    if (phase === "read") return failure(`Staging could not read the ${provider} response.`, 502);
+    return failure(`The staging server could not connect to ${provider}.`, 502);
   }
 }

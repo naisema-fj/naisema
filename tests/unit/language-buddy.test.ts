@@ -116,4 +116,22 @@ describe("staff-only staging language buddy", () => {
       JSON.parse(String(options?.body instanceof FormData ? options.body.get("definition") : "null")),
     ).toMatchObject({ locales: ["fj-FJ"] });
   });
+
+  it("identifies a staging connection error without exposing its details", async () => {
+    owner();
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("provider-private-details")));
+    const response = await serveLanguageBuddy(reply(), env(), `${path}/reply`);
+    expect(response.status).toBe(502);
+    expect(await response.json()).toEqual({ error: "The staging server could not connect to OpenAI." });
+  });
+
+  it("reports the provider and status without copying its response body", async () => {
+    owner();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("provider-private-details", { status: 401 })));
+    const response = await serveLanguageBuddy(reply(), env(), `${path}/reply`);
+    expect(response.status).toBe(502);
+    expect(await response.json()).toEqual({
+      error: "OpenAI returned HTTP 401. Check the staging key and provider permissions.",
+    });
+  });
 });

@@ -44,6 +44,8 @@
   "env": {
     "staging": {
       "name": "naisema-staging",
+      // Preserve non-secret staging entries set in Cloudflare, such as the Buddy speech host.
+      "keep_vars": true,
       "routes": [
         { "pattern": "staging.naisema.com", "custom_domain": true },
         { "pattern": "admin.staging.naisema.com", "custom_domain": true }
