@@ -21,7 +21,8 @@ let history = [],
 const say = (t) => (el("status").textContent = t);
 const micNote = (t) => (el("micStatus").textContent = t);
 async function call(path, data) {
-  if (!serviceReady && path !== "/connection-check") throw Error("Staging is waiting for its server credentials. No key entry is needed on this page.");
+  if (!serviceReady && path !== "/connection-check")
+    throw Error("Staging is waiting for its server credentials. No key entry is needed on this page.");
   const transcribing = path === "/transcribe";
   const r = await fetch(`/admin/language-buddy${path}`, {
     method: "POST",

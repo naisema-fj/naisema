@@ -136,7 +136,8 @@ export async function serveLanguageBuddy(request: Request, env: BuddyEnv, path: 
   const transcribe = path === `${PATH}/transcribe`;
   const probe = path === `${PATH}/connection-check`;
   if (!probe && !transcribe && path !== `${PATH}/reply`) return failure("Not found.", 404);
-  if ((!probe && !ready) || (probe && pilotEmails(env).length === 0)) return failure("Staging credentials are not configured yet.", 503);
+  if ((!probe && !ready) || (probe && pilotEmails(env).length === 0))
+    return failure("Staging credentials are not configured yet.", 503);
   const limiter = await env.FORM_RATE_LIMIT.limit({ key: `language-buddy|${actor.email}` }).catch(() => null);
   if (!limiter) return failure("The Buddy is temporarily unavailable.", 503);
   if (!limiter.success) return failure("Please wait one minute before the next request.", 429);
