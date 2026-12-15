@@ -3,6 +3,8 @@
 <section class="panel setup" aria-label="Staging setup">
 <p><a href="/admin">Back to Staff home</a></p>
 <p id="connection"></p>
+<div class="row"><button type="button" class="secondary" id="connectionCheck">Check OpenAI connection</button></div>
+<p id="connectionResult" class="small" role="status" aria-live="polite"></p>
 <p class="small">Audio you choose to transcribe goes to Azure. The checked text and recent turns go to OpenAI. The voice runs in this browser and downloads about 125 MB on first use. The Buddy does not save your chat or recordings.</p>
 <div class="row"><button type="button" class="secondary" id="prepare">Prepare Meta voice</button><span id="voiceStatus">Not loaded</span></div>
 </section>

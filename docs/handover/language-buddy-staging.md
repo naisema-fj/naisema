@@ -14,13 +14,17 @@ add these bindings under **Settings → Variables and Secrets**:
 | BUDDY_PILOT_EMAILS | Secret | Comma-separated list of the approved testers’ existing staffing emails |
 | BUDDY_OPENAI_KEY | Secret | Dedicated staging OpenAI key with Model capabilities Request access and a low spend cap |
 | BUDDY_AZURE_KEY | Secret | Dedicated Azure Speech key for the Fijian-capable resource |
-| BUDDY_AZURE_HOST | Text variable | The resource's custom Azure host ending in .cognitiveservices.azure.com, without https or a path |
+| BUDDY_AZURE_HOST | Secret | The resource's custom Azure host ending in .cognitiveservices.azure.com, without https or a path |
 
+Store the hostname as a secret binding so a code deployment cannot drop a dashboard text variable.
 Do not put these values in a commit, browser bundle, or transcript. The voice
 and reply buttons stay inactive when the server credentials are unset; local
 recording is still possible. The tester’s identity and keys are checked
 only in the server. Speech requests are rate-limited by signed-in identity. The
 pilot does not store the conversation or recording.
+
+If a live reply fails to connect, **Check OpenAI connection** sends an unauthenticated GET from
+staging. It sends no keys or content. A 401 is expected and confirms the endpoint answered.
 
 ## Smoke check after enabling
 

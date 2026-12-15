@@ -21,7 +21,7 @@ let history = [],
 const say = (t) => (el("status").textContent = t);
 const micNote = (t) => (el("micStatus").textContent = t);
 async function call(path, data) {
-  if (!serviceReady) throw Error("Staging is waiting for its server credentials. No key entry is needed on this page.");
+  if (!serviceReady && path !== "/connection-check") throw Error("Staging is waiting for its server credentials. No key entry is needed on this page.");
   const transcribing = path === "/transcribe";
   const r = await fetch(`/admin/language-buddy${path}`, {
     method: "POST",
@@ -38,6 +38,20 @@ async function call(path, data) {
     throw Error(j?.error || "The Buddy could not finish that step. Please try again.");
   return j;
 }
+el("connectionCheck").onclick = async () => {
+  const button = el("connectionCheck");
+  const result = el("connectionResult");
+  if (button.disabled) return;
+  button.disabled = true;
+  result.textContent = "Checking the staging connection…";
+  try {
+    result.textContent = (await call("/connection-check", {})).text;
+  } catch (error) {
+    result.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+};
 async function status() {
   const j = { voice: voiceState };
   el("connection").textContent = serviceReady

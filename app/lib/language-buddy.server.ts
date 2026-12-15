@@ -134,11 +134,28 @@ export async function serveLanguageBuddy(request: Request, env: BuddyEnv, path: 
   if (request.method !== "POST") return failure("Method not allowed.", 405);
   if (request.headers.get("Origin") !== url.origin) return failure("Cross-site request refused.", 403);
   const transcribe = path === `${PATH}/transcribe`;
-  if (!transcribe && path !== `${PATH}/reply`) return failure("Not found.", 404);
-  if (!ready) return failure("Staging credentials are not configured yet.", 503);
+  const probe = path === `${PATH}/connection-check`;
+  if (!probe && !transcribe && path !== `${PATH}/reply`) return failure("Not found.", 404);
+  if ((!probe && !ready) || (probe && pilotEmails(env).length === 0)) return failure("Staging credentials are not configured yet.", 503);
   const limiter = await env.FORM_RATE_LIMIT.limit({ key: `language-buddy|${actor.email}` }).catch(() => null);
   if (!limiter) return failure("The Buddy is temporarily unavailable.", 503);
   if (!limiter.success) return failure("Please wait one minute before the next request.", 429);
+  if (probe) {
+    // Fixed unauthenticated GET: no key, learner text, cookies, or audio.
+    try {
+      const response = await fetch("https://api.openai.com/v1/models", {
+        method: "GET",
+        redirect: "manual",
+        signal: AbortSignal.timeout(8_000),
+      });
+      console.info("[language-buddy]", "openai-keyless", "http", response.status);
+      await response.body?.cancel().catch(() => {});
+      return Response.json({ text: `OpenAI answered the keyless check (HTTP ${response.status}).` }, { headers });
+    } catch {
+      console.warn("[language-buddy]", "openai-keyless", "connect");
+      return failure("Staging could not reach OpenAI even without a key or message.", 502);
+    }
+  }
   const contentType = request.headers.get("Content-Type")?.split(";")[0].trim();
   if (contentType !== (transcribe ? "audio/wav" : "application/json"))
     return failure("Unexpected request format.", 415);
@@ -172,7 +189,7 @@ export async function serveLanguageBuddy(request: Request, env: BuddyEnv, path: 
         body: form,
         headers: { "Ocp-Apim-Subscription-Key": env.BUDDY_AZURE_KEY?.trim() ?? "" },
         signal,
-        redirect: "error",
+        redirect: "manual",
       });
     } else {
       const input = checkedTurns(body);
@@ -181,7 +198,7 @@ export async function serveLanguageBuddy(request: Request, env: BuddyEnv, path: 
       r = await fetch("https://api.openai.com/v1/responses", {
         method: "POST",
         signal,
-        redirect: "error",
+        redirect: "manual",
         headers: { Authorization: `Bearer ${env.BUDDY_OPENAI_KEY?.trim()}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           model: "gpt-6.2-sol",

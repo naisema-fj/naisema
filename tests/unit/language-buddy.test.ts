@@ -134,4 +134,26 @@ describe("staff-only staging language buddy", () => {
       error: "OpenAI returned HTTP 401. Check the staging key and provider permissions.",
     });
   });
+
+  it("probes OpenAI without sending a secret, conversation, or audio", async () => {
+    owner();
+    const outbound = vi.fn(async (_url: string, _opts: RequestInit) => new Response("not authorised", { status: 401 }));
+    vi.stubGlobal("fetch", outbound);
+    const probe = () =>
+      new Request(`${origin}${path}/connection-check`, { method: "POST", headers: { Origin: origin } });
+    const r = await serveLanguageBuddy(probe(), env(), `${path}/connection-check`);
+    expect(await r.json()).toEqual({ text: "OpenAI answered the keyless check (HTTP 401)." });
+    expect(outbound).toHaveBeenCalledTimes(1);
+    expect(outbound.mock.calls[0]?.[0]).toBe("https://api.openai.com/v1/models");
+    expect(outbound.mock.calls[0]?.[1]).toMatchObject({ method: "GET", redirect: "manual" });
+    expect(outbound.mock.calls[0]?.[1]?.headers).toBeUndefined();
+    expect(outbound.mock.calls[0]?.[1]?.body).toBeUndefined();
+    const blocked = await serveLanguageBuddy(
+      probe(),
+      env({ ...setup(), ENVIRONMENT: "production" }),
+      `${path}/connection-check`,
+    );
+    expect(blocked.status).toBe(404);
+    expect(outbound).toHaveBeenCalledTimes(1);
+  });
 });
