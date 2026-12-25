@@ -19,6 +19,8 @@ export default [
     route(":area/:slug", "routes/public/item.tsx"),
     route(":area/:slug/language", "routes/public/player.tsx"),
   ]),
+  // Permanent entry to the branded interactive Learning Environment bundle.
+  route("learning-environment", "routes/public/learning-environment.ts"),
   // The Fijian apps' pages, at the addresses they had on apps.naisema.com, each running its own
   // script files from public/apps under the same strict policy (app/lib/fijian-app-pages.server.ts).
   layout("routes/public/apps-layout.tsx", [route("apps/*", "routes/public/fijian-app.tsx")]),
