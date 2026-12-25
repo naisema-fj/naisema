@@ -104,6 +104,18 @@ function Area({ area, items, more }: { area: PrimaryArea; items: ReturnType<type
           <nav aria-label="Learn sections" className="helper-links">
             <ul>
               <li>
+                <Link to="/learning-environment" reloadDocument className="helper">
+                  <span className="seat seat-small tone-learn-soft">
+                    <Icon icon={Smartphone} />
+                  </span>
+                  <span className="helper-text">
+                    <strong>Children’s Learning Environment:</strong> storybooks, games, quizzes, family cards and creative
+                    activities to enjoy together. More will be added and developed over time.
+                  </span>
+                  <Icon icon={ArrowRight} className="helper-arrow" />
+                </Link>
+              </li>
+              <li>
                 <Link to="/how-it-works" className="helper">
                   <span className="seat seat-small tone-learn-soft">
                     <Icon icon={CircleHelp} />
